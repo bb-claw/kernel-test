@@ -288,11 +288,13 @@ ci-test:
 # ── SH-042 — fleet-wide hook-commit / hook-push tier wrappers ─────────────────
 # Each tier name means the same thing on every fleet repo; step contents stay
 # repo-native (kernel-test's COMMIT_STEPS = shellcheck-staged; PUSH_STEPS =
-# lint + ci-test). Budgets: hook-commit ~15 s, hook-push ~2 min.
+# lint + check-docs). Budgets: hook-commit ~15 s, hook-push ~20 s (shellcheck-
+# bound). The heavy ci-test acceptance suite runs server-side in ci-branch
+# (BRANCH_STEPS), not on pre-push.
 # See shepherd docs/plan/IDEAS-dev-workflow-contract-v3.md Layer 3 for mapping.
 
 COMMIT_STEPS ?= shellcheck-staged
-PUSH_STEPS   ?= lint ci-test check-docs
+PUSH_STEPS   ?= lint check-docs
 
 hook-commit: $(COMMIT_STEPS)
 hook-push:   $(PUSH_STEPS)
