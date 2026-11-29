@@ -25,7 +25,7 @@ jobs:
       # SH-024: ccache keyed by kernel ref + config + toolchain. Hot-cache
       # defconfig rebuilds drop from ~647s to ~99s (Desaulniers 2018, 4-core).
       - name: Cache ccache (SH-024)
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.ccache
           key: ccache-nightly-${{ runner.os }}-${{ hashFiles('Makefile', 'tests/**') }}
