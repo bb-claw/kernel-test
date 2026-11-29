@@ -13,6 +13,6 @@ permissions:
   issues: write
 jobs:
   agent:
-    uses: bboortz/shepherd/.github/workflows/reusable-shepherd.yml@5c6befefb256c6ddeeaa7cdb68281fd4d9146d63 # v0.13.4-rc1
+    uses: bboortz/shepherd/.github/workflows/reusable-shepherd.yml@2b30a8071c7c8134a035dc99a1fe6ac2a53e0d64 # v0.13.6-rc2
     secrets:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
