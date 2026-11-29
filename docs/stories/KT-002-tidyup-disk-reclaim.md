@@ -64,14 +64,15 @@ make tidyup TIDY_AGE_DAYS=30   # more conservative cutoff
   are left untouched (`CCACHE_SHARED=0`); only Toybox would ever be kept anyway.
 - **A regenerable root is absent** (e.g. no `tftp/`) → skipped silently.
 - **A path vanishes mid-run** (concurrent build) → byte count falls back to 0, no error.
-- **reports/, config archives, bug-hunt/** → never touched (run artifacts; a
-  bug-hunt findings file cannot be regenerated identically / in DATA_REPO).
+- **reports/, config archives, bug-hunt/, dmesg/** → never touched (non-regenerable
+  run artifacts — a bug-hunt findings file or a dated host dmesg snapshot cannot be
+  reproduced / in DATA_REPO).
 
 ## 7. Out of scope
 
 - Deleting or GC-ing the shared ccache object store (bounded by its own cap).
-- Pruning `reports/`, `configs/archive_*`, `bug-hunt/`, or anything in `DATA_REPO`
-  (bug-hunt findings are non-regenerable analysis records).
+- Pruning `reports/`, `configs/archive_*`, `bug-hunt/`, `dmesg/`, or anything in
+  `DATA_REPO` (bug-hunt findings and dated dmesg snapshots are non-regenerable records).
 - Installing the cron job itself (documented; operator wires it per host).
 - Changing `make clean` semantics (kept as the manual sledgehammer).
 
