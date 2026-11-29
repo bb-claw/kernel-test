@@ -16,7 +16,8 @@ make_sandbox() {
     tmpdir
     local d="$_LAST_TMPDIR"
     mkdir -p "$d/build/oldconfig-x86_64" "$d/build/freshconfig-x86_64" \
-             "$d/cache/0" "$d/cache/lock" "$d/bisect/old-run" "$d/dmesg/old-cap"
+             "$d/cache/0" "$d/cache/lock" "$d/bisect/old-run" "$d/dmesg/old-cap" \
+             "$d/valgrind" "$d/bug-hunt"
     echo obj > "$d/build/oldconfig-x86_64/vmlinux"
     echo obj > "$d/build/freshconfig-x86_64/vmlinux"
     echo ccache > "$d/cache/0/abc"
@@ -25,12 +26,15 @@ make_sandbox() {
     echo 0.8.14 > "$d/cache/.toybox-x86_64-version"
     echo log > "$d/bisect/old-run/log"
     echo cap > "$d/dmesg/old-cap/dmesg.txt"
+    echo vg > "$d/valgrind/old-run.log"
+    echo finding > "$d/bug-hunt/findings-old.md"
     # Age the "old" set to 20 days; toybox is deliberately aged too, to prove the
     # name-based exclusion wins over the age filter.
     touch -d '20 days ago' \
         "$d/build/oldconfig-x86_64" "$d/cache/0" "$d/cache/lock" \
         "$d/cache/toybox-x86_64" "$d/cache/toybox-riscv64" \
-        "$d/cache/.toybox-x86_64-version" "$d/bisect/old-run" "$d/dmesg/old-cap"
+        "$d/cache/.toybox-x86_64-version" "$d/bisect/old-run" "$d/dmesg/old-cap" \
+        "$d/valgrind/old-run.log" "$d/bug-hunt/findings-old.md"
     SANDBOX="$d"
 }
 
@@ -53,6 +57,8 @@ exists build/oldconfig-x86_64        && fail "stale build dir NOT removed"      
 exists cache/0                       && fail "stale ccache object NOT removed"              || pass "stale ccache object removed"
 exists bisect/old-run                && fail "stale bisect dir NOT removed"                 || pass "stale bisect dir removed"
 exists dmesg/old-cap                 && fail "stale dmesg dir NOT removed"                  || pass "stale dmesg dir removed"
+exists valgrind/old-run.log          && fail "stale valgrind log NOT removed"              || pass "stale valgrind log removed"
+exists bug-hunt/findings-old.md      && pass "bug-hunt findings preserved (not a tidyup root)" || fail "bug-hunt findings deleted"
 
 # ── 2. DRY_RUN deletes nothing ───────────────────────────────────────────────
 begin_test "tidyup DRY_RUN=1 deletes nothing"

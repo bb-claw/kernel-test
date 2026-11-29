@@ -30,9 +30,10 @@ CACHE_DIR="${CACHE_DIR:-cache}"
 CCACHE_SHARED="${CCACHE_SHARED:-0}"
 
 # Regenerable scratch roots: pruned at the immediate-child level so a single old
-# build dir goes without taking the whole tree.  reports/ and the config archives
-# are intentionally absent — they are run artifacts / committed to DATA_REPO.
-ROOTS=("$BUILD_DIR" tftp bisect dmesg valgrind bug-hunt)
+# build dir goes without taking the whole tree.  reports/, the config archives,
+# and bug-hunt/ are intentionally absent — they are run artifacts (a bug-hunt
+# findings file cannot be regenerated identically) / committed to DATA_REPO.
+ROOTS=("$BUILD_DIR" tftp bisect dmesg valgrind)
 
 log() { printf '[tidyup] %s\n' "$*"; }
 

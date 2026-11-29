@@ -69,7 +69,8 @@ reads `CCACHE_MAX_SIZE` and re-persists the cap each build), report pipeline.
 ## Non-goals
 
 - GC-ing or age-sweeping the shared ccache object store (own cap handles it).
-- Pruning `reports/` or `DATA_REPO` content.
+- Pruning `reports/`, `bug-hunt/`, or `DATA_REPO` content (`bug-hunt/` holds
+  non-regenerable analysis records, so it is excluded from the tidyup roots).
 - Shipping the cron unit itself (documented; wired per host).
 
 ---
