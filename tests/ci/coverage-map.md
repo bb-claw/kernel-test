@@ -68,7 +68,7 @@ Updated whenever a new lib branch, config profile, or CI test is added.
 | K1  | CCACHE_DIR resolves to shared path when SHARED_CCACHE_DIR exists                            | fixed core via C9 (test-ccache-share.sh)    | K-ccache       |
 | K2  | CCACHE_DIR falls back to local cache/ when SHARED_CCACHE_DIR absent                         | fixed core via C9 (test-ccache-share.sh)    | K-ccache       |
 | K3  | make ccache-init is idempotent: ccache.conf unchanged on second run                         | fixed core via C9 (test-ccache-share.sh)    | K-ccache       |
-| K4  | ccache.conf after ccache-init contains max_size=75G and base_dir                            | fixed core via C9 (test-ccache-share.sh)    | K-ccache       |
+| K4  | ccache.conf after ccache-init contains max_size=30G and base_dir                            | fixed core via C9 (test-ccache-share.sh)    | K-ccache       |
 | N1  | install.sh: BOOT_SUFFIX has kt- prefix for stable-rc kernel                                 | fixed core via C9 (test-install-versioned-names.sh) | N-install |
 | N2  | install.sh: BOOT_SUFFIX includes full version (sublevel + extraversion, not major.minor)    | fixed core via C9 (test-install-versioned-names.sh) | N-install |
 | N3  | GRUB glob vmlinuz-*config*-x86_64 matches new kt- files and legacy short-named files        | fixed core via C9 (test-install-versioned-names.sh) | N-install |

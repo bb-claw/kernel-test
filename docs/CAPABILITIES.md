@@ -27,3 +27,13 @@ One-line description of what this capability guarantees.
 <!-- bzImage-only copy to /boot without mkinitcpio/grub-mkconfig.          -->
 <!-- - **Delivered by**: KT-001                                             -->
 <!-- - **Covered by**: `tests/ci/test-install-fast.sh`                     -->
+
+### cap.maint.tidyup
+
+Cron-safe disk reclaim: `make tidyup` deletes regenerable `build/` and scratch
+dirs older than `TIDY_AGE_DAYS` (default 14) plus the stale local `cache/` ccache
+fallback, always preserving the pinned Toybox binaries and never wiping the shared
+ccache object store (bounded by its own cap). `DRY_RUN=1` previews.
+
+- **Delivered by:** KT-002 (tidyup-disk-reclaim)
+- **Covered by:** `tests/ci/test-tidyup.sh`

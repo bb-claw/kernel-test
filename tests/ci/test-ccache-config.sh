@@ -8,10 +8,11 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # ── Makefile: variable defaults ───────────────────────────────────────────────
 
-begin_test "CCACHE_MAX_SIZE: 75G shared branch, 25G local fallback"
-lines=$(grep '^CCACHE_MAX_SIZE' "$REPO/Makefile")
-assert_contains "$lines" "75G" "CCACHE_MAX_SIZE ?= 75G present (shared branch)"
-assert_contains "$lines" "25G" "CCACHE_MAX_SIZE ?= 25G present (local fallback)"
+begin_test "CCACHE_MAX_SIZE: 30G shared cap, 25G local fallback"
+assert_contains "$(grep '^SHARED_CCACHE_MAX_SIZE' "$REPO/Makefile")" "30G" \
+    "SHARED_CCACHE_MAX_SIZE ?= 30G (shared cap)"
+assert_contains "$(grep '^CCACHE_MAX_SIZE' "$REPO/Makefile")" "25G" \
+    "CCACHE_MAX_SIZE ?= 25G present (local fallback)"
 
 begin_test "CCACHE_TUNE default is 1"
 line=$(grep '^CCACHE_TUNE' "$REPO/Makefile" | head -1)

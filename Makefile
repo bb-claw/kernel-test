@@ -75,12 +75,18 @@ TFTP_DIR       ?= $(CURDIR)/tftp
 # to the local cache/ dir on machines without the shared dir.
 # Override SHARED_CCACHE_DIR in local.mk to use a different path.
 SHARED_CCACHE_DIR ?= $(HOME)/git/kernel-test-ccache
+# Shared-cache cap (used by ccache-init and the shared branch below). 30G keeps
+# the combined footprint of all clones bounded on disk-tight hosts; raise in
+# local.mk on machines with plenty of space.
+SHARED_CCACHE_MAX_SIZE ?= 30G
 ifneq ($(wildcard $(SHARED_CCACHE_DIR)),)
 CCACHE_DIR      := $(SHARED_CCACHE_DIR)
-CCACHE_MAX_SIZE ?= 75G
+CCACHE_MAX_SIZE ?= $(SHARED_CCACHE_MAX_SIZE)
+CCACHE_SHARED   := 1
 else
 CCACHE_DIR      := $(CURDIR)/cache
 CCACHE_MAX_SIZE ?= 25G
+CCACHE_SHARED   := 0
 endif
 # 1 = enable time_macros sloppiness + zstd compression level 1 + base_dir per build
 # 0 = size increase only (no behaviour changes beyond max_size)
@@ -89,6 +95,11 @@ CCACHE_TUNE        ?= 1
 # ── Preflight thresholds (overridable in local.mk) ────────────────────────────
 MIN_BUILD_SPACE_GB ?= 5
 MIN_CACHE_SPACE_GB ?= 5
+
+# ── Tidyup (cron-safe disk reclaim) ───────────────────────────────────────────
+# make tidyup removes regenerable build/scratch older than TIDY_AGE_DAYS, always
+# preserving the pinned Toybox binaries in cache/.  DRY_RUN=1 previews.
+TIDY_AGE_DAYS      ?= 14
 # 1 = use ld.lld if present and ≥ kernel minimum (auto-detected by preflight)
 # 0 = always use BFD (set in local.mk when LLD causes issues)
 USE_LLD            ?= 1
@@ -191,7 +202,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status help
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -223,11 +234,11 @@ bootstrap:
 # at its default ($(HOME)/git/kernel-test-ccache) — no local.mk changes needed.
 ccache-init:
 	@mkdir -p $(SHARED_CCACHE_DIR)
-	@CCACHE_DIR=$(SHARED_CCACHE_DIR) ccache --set-config=max_size=75G
+	@CCACHE_DIR=$(SHARED_CCACHE_DIR) ccache --set-config=max_size=$(SHARED_CCACHE_MAX_SIZE)
 	@CCACHE_DIR=$(SHARED_CCACHE_DIR) ccache --set-config=sloppiness=time_macros
 	@CCACHE_DIR=$(SHARED_CCACHE_DIR) ccache --set-config=compression_level=1
 	@CCACHE_DIR=$(SHARED_CCACHE_DIR) ccache --zero-stats
-	@bash lib/mklog.sh "[ccache-init] shared cache: $(SHARED_CCACHE_DIR) (75G)" 2>/dev/null || true
+	@bash lib/mklog.sh "[ccache-init] shared cache: $(SHARED_CCACHE_DIR) ($(SHARED_CCACHE_MAX_SIZE))" 2>/dev/null || true
 	@bash lib/mklog.sh "[ccache-init] cross-tree hits via CCACHE_BASEDIR env var set per-build in build.sh" 2>/dev/null || true
 	@bash lib/mklog.sh "[ccache-init] run 'make monitor' during builds to see live cache stats" 2>/dev/null || true
 
@@ -855,6 +866,15 @@ clean:
 	@echo "[clean] Removing $(BUILD_DIR)/ $(CACHE_DIR)/"
 	$(Q)rm -rf $(BUILD_DIR) $(CACHE_DIR)
 
+# tidyup: cron-safe reclaim — delete regenerable build/scratch older than
+# TIDY_AGE_DAYS (default 14), ALWAYS preserving the pinned Toybox binaries in
+# cache/.  The shared ccache is bounded by its own cap, never age-swept here.
+# DRY_RUN=1 lists what would go without deleting.
+tidyup:
+	$(Q)TIDY_AGE_DAYS=$(TIDY_AGE_DAYS) DRY_RUN=$(DRY_RUN) \
+	    BUILD_DIR=$(BUILD_DIR) CACHE_DIR=$(CACHE_DIR) \
+	    CCACHE_SHARED=$(CCACHE_SHARED) lib/tidyup.sh
+
 distclean: clean
 	@echo "[distclean] Removing build/ and cache/ only."
 	@echo "[distclean] Reports and archives live in DATA_REPO ($(DATA_REPO)) — manage separately."
@@ -918,7 +938,8 @@ Targets:
   dev-test         ≤6-min branch verification gate: >70% of 41 decision paths; fixed core + random draw (SEED=N, BUDGET=N)
   hook-dev-test    Toggle dev-test in .githooks/pre-push (per-machine opt-in; run again to remove)
   bug-hunt         Claude Code bug hunt: find 3 high-severity bugs; results in bug-hunt/ (MAX_MINUTES=30 MAX_TURNS=80; requires claude CLI)
-  clean            Remove build/ and cache/
+  tidyup           Cron-safe reclaim: delete regenerable build/scratch older than TIDY_AGE_DAYS (14); keeps Toybox; DRY_RUN=1 previews
+  clean            Remove build/ and cache/ (also deletes Toybox binaries — use tidyup for routine reclaim)
   distclean        Remove build/ and cache/ (reports/archives in DATA_REPO — manage separately)
   help             Show this message
 

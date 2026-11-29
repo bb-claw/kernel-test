@@ -57,7 +57,7 @@ _shared="$_LAST_TMPDIR/shared-cache2"
 make -s -C "$REPO" ccache-init SHARED_CCACHE_DIR="$_shared" 2>/dev/null
 _conf=""
 [[ -f "$_shared/ccache.conf" ]] && _conf=$(cat "$_shared/ccache.conf")
-assert_contains "$_conf" "max_size = 75G"      "K4: max_size=75G in ccache.conf"
+assert_contains "$_conf" "max_size = 30G"      "K4: max_size=30G in ccache.conf"
 assert_contains "$_conf" "sloppiness = time_macros" "K4: sloppiness=time_macros in ccache.conf"
 
 finish
