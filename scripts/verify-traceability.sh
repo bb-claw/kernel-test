@@ -45,7 +45,12 @@ mapfile -t cap_headers < <(
     awk '/^## Registry/,0' "$CAPS" 2>/dev/null | grep '^### ' | sed 's/^### //' || true
 )
 for cap in "${cap_headers[@]}"; do
-    covered=$(awk "/^### $cap$/,/^###/" "$CAPS" | grep -m1 'Covered by:' | sed 's/.*Covered by:[[:space:]]*//' || true)
+    # Capture the body between this cap's "### <cap>" header and the next "### "
+    # header. (A /start/,/end/ range would collapse to the single header line,
+    # since the header also matches /^### /.) Exact-match avoids regex-dot issues
+    # from the dots in cap ids.
+    covered=$(awk -v c="### $cap" '$0==c{p=1;next} p&&/^### /{p=0} p' "$CAPS" \
+        | grep -m1 'Covered by:' | sed 's/.*Covered by:[[:space:]]*//' || true)
     if [[ -n $covered ]]; then
         pass "CAP $cap has Covered-by pointer"
     else
