@@ -1,7 +1,7 @@
 ---
 id: KT-002
 slug: tidyup-disk-reclaim
-status: in-progress    # draft → ready → in-progress → shipped
+status: shipped        # draft → ready → in-progress → shipped
 created: 2026-11-29
 owner: "@bb-claw"
 branch: "feat/KT-002-tidyup-disk-reclaim"

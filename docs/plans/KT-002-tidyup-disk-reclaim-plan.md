@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-002-tidyup-disk-reclaim.md`](../stories/KT-002-tidyup-disk-reclaim.md)
 **Branch**: `feat/KT-002-tidyup-disk-reclaim`
-**Status**: in-progress  # in-progress → shipped
+**Status**: shipped  # in-progress → shipped
 
 ---
 
