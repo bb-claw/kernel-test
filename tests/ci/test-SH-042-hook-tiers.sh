@@ -6,7 +6,7 @@
 # The tier names are fleet-uniform; the step contents are repo-native and live
 # in COMMIT_STEPS / PUSH_STEPS. For kernel-test:
 #   COMMIT_STEPS = shellcheck-staged
-#   PUSH_STEPS   = lint ci-test
+#   PUSH_STEPS   = lint check-docs
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=tests/ci/lib.sh
@@ -30,11 +30,14 @@ begin_test "hook-commit expands to shellcheck-staged"
 out=$(make -C "$REPO" -n hook-commit 2>&1)
 assert_contains "$out" "shellcheck-staged" "hook-commit dry-run mentions shellcheck-staged marker"
 
-# ── Scenario 4 — hook-push dry-run invokes lint and ci-test ─────────────────
-begin_test "hook-push expands to lint + ci-test"
+# ── Scenario 4 — hook-push dry-run runs the fast tier (lint + check-docs) ───
+# PUSH_STEPS is the <=20s push tier; the heavy ci-test acceptance suite runs
+# server-side in ci-branch (BRANCH_STEPS), NOT on pre-push.
+begin_test "hook-push expands to lint + check-docs (fast tier, no ci-test)"
 out=$(make -C "$REPO" -n hook-push 2>&1)
 assert_contains "$out" "ci-lint.sh"     "hook-push dry-run invokes ci-lint.sh (lint)"
-assert_contains "$out" "ci-run-tests.sh" "hook-push dry-run invokes ci-run-tests.sh (ci-test)"
+assert_contains "$out" "verify-index-status" "hook-push dry-run invokes check-docs (verify-index-status)"
+assert_not_contains "$out" "ci-run-tests.sh" "hook-push does NOT run heavy ci-test (runs server-side in ci-branch)"
 
 # ── Scenario 5 — shellcheck-staged is a no-op with nothing staged ───────────
 # When no *.sh files are staged, the target must exit 0 and print the skip

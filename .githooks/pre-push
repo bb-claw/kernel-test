@@ -1,6 +1,16 @@
 #!/bin/bash
-# Pre-push hook: full-repo sweep on all tracked files.
-# Complements pre-commit (which checks staged files only).
+# Pre-push hook — shepherd dev-cycle contract push tier (SH-042).
+#
+# Delegates the push-tier gate to `make hook-push` (PUSH_STEPS = `lint
+# check-docs`): shellcheck (bash + Toybox sh modes), bash -n, context-size,
+# test-inventory, and plan/index doc verification. The heavy ci-test acceptance
+# suite (53 files, ~1.5 min) runs server-side in ci-branch via BRANCH_STEPS, not
+# on pre-push — so the local gate stays on the fast static tier with no loss of
+# merge-gate coverage.
+#
+# A few project-specific gates that `make hook-push` does NOT cover still run
+# here first: the executable bit on test scripts, the feat/fix design-doc rule,
+# and the "no awk in Toybox VM test scripts" rule.
 # Installed by: make bootstrap  (git config core.hooksPath .githooks)
 set -euo pipefail
 
@@ -11,24 +21,7 @@ fail() { printf '[pre-push] FAIL: %s\n' "$*"; rc=1; }
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
-# ── 1. shellcheck ─────────────────────────────────────────────────────────────
-
-if ! command -v shellcheck &>/dev/null; then
-    printf '[pre-push] SKIP: shellcheck not installed — run: make bootstrap\n'
-else
-    mapfile -t SH_FILES < <(git ls-files '*.sh' | sed "s|^|$REPO_ROOT/|")
-    if [[ ${#SH_FILES[@]} -eq 0 ]]; then
-        ok "no .sh files tracked"
-    else
-        if shellcheck --severity=warning "${SH_FILES[@]}"; then
-            ok "shellcheck (${#SH_FILES[@]} files)"
-        else
-            fail "shellcheck found issues — fix before pushing"
-        fi
-    fi
-fi
-
-# ── 2. Executable bit on test scripts ────────────────────────────────────────
+# ── 1. Executable bit on test scripts ────────────────────────────────────────
 
 mapfile -t TEST_FILES < <(git ls-files 'tests/*.sh' 'tests/custom/*.sh' 'tests/hardware/*.sh' | sed "s|^|$REPO_ROOT/|")
 missing_x=()
@@ -44,26 +37,7 @@ else
     done
 fi
 
-# ── 3. Test script coverage in memory/test-inventory.md ──────────────────────
-# Every tracked test script must have its name appear in the inventory.
-# This catches tests added in a prior commit that were never documented.
-
-INVENTORY="$REPO_ROOT/memory/test-inventory.md"
-undoc=()
-while IFS= read -r f; do
-    name=$(basename "$f" .sh)
-    grep -q "$name" "$INVENTORY" 2>/dev/null || undoc+=("$name")
-done < <(git ls-files 'tests/custom/*.sh' 'tests/001_smoke.sh')
-if [[ ${#undoc[@]} -eq 0 ]]; then
-    n=$(git ls-files 'tests/custom/*.sh' 'tests/001_smoke.sh' | wc -l | tr -d ' ')
-    ok "test-inventory coverage ($n test scripts documented)"
-else
-    for name in "${undoc[@]}"; do
-        fail "undocumented test: $name — add entry to memory/test-inventory.md"
-    done
-fi
-
-# ── 4. Design doc (feat/* and fix/* branches) ────────────────────────────────
+# ── 2. Design doc (feat/* and fix/* branches) ────────────────────────────────
 # Every feat/ and fix/ branch must have docs/plans/<slug>-plan.md before the first push.
 
 BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || true)
@@ -82,11 +56,7 @@ case "$BRANCH" in
         ;;
 esac
 
-# ── 5. Context size enforcement (CLAUDE.md + memory/*.md) ────────────────────
-
-bash "$REPO_ROOT/scripts/lint-context.sh" || rc=1
-
-# ── 6. No awk in VM test scripts ─────────────────────────────────────────────
+# ── 3. No awk in VM test scripts ─────────────────────────────────────────────
 # awk is not compiled into the prebuilt Toybox binary; it silently skips on
 # stripped configs (field absent → grep finds nothing → exec path never reached)
 # but fails on full configs where the field exists.  Use grep|cut instead.
@@ -102,6 +72,13 @@ else
         fail "awk used in VM test script: $f  (use 'grep | cut' instead — awk not in Toybox)"
     done
 fi
+
+# ── 4. Fast push-tier gate — shepherd dev-cycle contract (make hook-push) ────
+# Runs shellcheck (all .sh, bash + sh modes), bash -n, context-size,
+# and plan/index doc verification. Supersedes the former bespoke shellcheck /
+# test-inventory / context-size sections, which duplicated ci-lint.sh exactly.
+
+make -C "$REPO_ROOT" hook-push || rc=1
 
 # ── Result ────────────────────────────────────────────────────────────────────
 
