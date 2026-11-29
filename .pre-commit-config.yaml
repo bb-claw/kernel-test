@@ -30,3 +30,9 @@ repos:
     hooks:
       - id: gitleaks-system
         stages: [pre-commit, pre-push]
+        # Upstream gitleaks-system OMITS pass_filenames (unlike `gitleaks`
+        # + `gitleaks-docker`), so pre-commit appends staged filenames to
+        # `gitleaks git ... --staged`, which takes no positional file args ->
+        # "accepts at most 1 arg(s)". Force it off so the hook scans staged
+        # content (SH-059 fleet fix).
+        pass_filenames: false
