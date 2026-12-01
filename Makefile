@@ -1162,23 +1162,12 @@ ci-patch:  ci-test                   # post-merge smoke (fast)
 
 # ci-release-promote: FF main to dev + tag from VERSION (SH-029).
 # Must run on `dev`. Mutates working tree; CI only.
+# Logic lives in scripts/ci-release-promote.sh (KT-004): a main push rejected
+# by a branch ruleset is diagnosed with the bypass remedy and leaves no
+# dangling local tag; the dev checkout is always restored.
 .PHONY: ci-release-promote
 ci-release-promote:
-	@current=$$(git branch --show-current); \
-	 [ "$$current" = "dev" ] || { echo "ci-release-promote must run on 'dev', got '$$current'"; exit 1; }
-	@[ -f VERSION ] || { echo "VERSION file missing — cannot determine tag"; exit 1; }
-	@version=$$(cat VERSION | tr -d '[:space:]'); \
-	 echo "SH-029 promote: dev → main as v$$version"; \
-	 if git rev-parse -q --verify "refs/tags/v$$version" >/dev/null; then \
-	   echo "ci-release-promote: tag v$$version already exists — bump VERSION on dev before releasing"; exit 1; \
-	 fi; \
-	 git fetch origin main && \
-	 git checkout main && \
-	 git merge --ff-only origin/dev && \
-	 git tag "v$$version" HEAD && \
-	 git push origin main && \
-	 git push origin "v$$version" && \
-	 git checkout dev
+	@sh scripts/ci-release-promote.sh
 
 ci-release: ci-release-promote       # FF dev → main + tag (SH-029); kernel-test ships no release artifact
 	@echo "ci-release: kernel-test ships no release artifact; tag is the release marker"
