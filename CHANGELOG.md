@@ -13,6 +13,7 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- repin shepherd reusable workflows to v0.13.6-rc8 (a115904).
 - SH-065/SH-066 fleet commit-tier + check-docs convergence: `COMMIT_STEPS` gains
   `secret-scan-staged` (a fast `gitleaks … --staged` commit gate) and
   `.pre-commit-config.yaml` now wires `make hook-commit` at the `pre-commit`
