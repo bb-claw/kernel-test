@@ -2,7 +2,13 @@
 
 **Story**: [`docs/stories/KT-004-ci-release-promote-bypass.md`](../stories/KT-004-ci-release-promote-bypass.md)
 **Branch**: `fix/KT-004-ci-release-promote-bypass`
-**Status**: in-progress  # in-progress → shipped
+**Status**: shipped  # in-progress → shipped
+
+> **Shipped scope:** the code hardening only. The one-time GitHub ruleset
+> bypass (Rollout item 1) is **deferred by decision** — not applied with this
+> story. Until it lands, `ci-release` still rejects the promote push but now
+> fails loudly with the remedy and leaves no dangling tag. The two end-to-end
+> Gherkin rows below stay ⚠️ (pending ruleset).
 
 ---
 
@@ -119,8 +125,9 @@ makes the failure *survivable and self-explaining*; the ruleset edit makes it
 
 ## Rollout
 
-- [ ] **Ruleset bypass (manual, repo-admin on `bb-claw/kernel-test`)** — read
-  the hub shape and mirror it:
+- [ ] **Ruleset bypass (manual, repo-admin on `bb-claw/kernel-test`)** —
+  **DEFERRED (not done with this story, by decision).** Remains the open action
+  that actually unblocks `ci-release`. Read the hub shape and mirror it:
   ```sh
   gh api repos/bboortz/shepherd/rulesets --jq '.[].id'      # inspect bypass_actors
   gh api repos/bb-claw/kernel-test/rulesets --jq '.[].id'   # find the main ruleset id
@@ -161,10 +168,10 @@ tag pushed → `make fleet-audit` cell `❌ → ✅`.
 
 | Scenario (from story §8) | Test pointer | Status |
 |---|---|---|
-| promote actor bypasses main's required-status-checks | ruleset edit — Rollout step (manual, repo-admin; not unit-testable) | ⚠️ manual |
-| ci-release promotes end-to-end on a fresh version | `tests/ci/test-KT-004-ci-release-promote-bypass.sh:85` | ✅ |
+| promote actor bypasses main's required-status-checks | ruleset edit — Rollout item 1 (repo-admin; not unit-testable) | ⚠️ deferred — ruleset not changed by decision |
+| ci-release promotes end-to-end on a fresh version | `tests/ci/test-KT-004-ci-release-promote-bypass.sh:85` (simulated accept); real run pending ruleset | ✅ code / ⚠️ e2e |
 | promote failure is diagnosed, not silently stranded | `tests/ci/test-KT-004-ci-release-promote-bypass.sh:94` | ✅ |
-| fleet-audit confirms the fix | `make fleet-audit` (shepherd) post-release | ⚠️ manual |
+| fleet-audit confirms the fix | `make fleet-audit` (shepherd) post-release | ⚠️ deferred — pending ruleset + next release |
 
 ### Lens 2 — Capability coverage
 

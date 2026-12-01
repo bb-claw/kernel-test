@@ -1,7 +1,7 @@
 ---
 id: KT-004
 slug: ci-release-promote-bypass
-status: in-progress    # draft → ready → in-progress → shipped
+status: shipped        # draft → ready → in-progress → shipped
 created: 2026-12-01
 owner: "@bb-claw"
 branch: "fix/KT-004-ci-release-promote-bypass"
@@ -20,6 +20,15 @@ the automation is broken and the next release will fail identically. This
 story makes the promote actor exempt from `main`'s required-status-checks
 (mirroring the shepherd hub) and hardens `ci-release-promote` so the failure
 is diagnosed loudly instead of silently stranding the tag push.
+
+> **Shipping note (2026-12-01):** The **code hardening** shipped (merged to
+> `dev`; `scripts/ci-release-promote.sh` + CI test). The **ruleset bypass** —
+> the actual unblock — is **deferred by decision** (not applied here): it is a
+> repo-admin GitHub settings change outside this repo. Until it is applied,
+> `ci-release` still rejects the promote push, but now fails loudly with the
+> remedy instead of silently stranding a tag. Tracked as the open Rollout item
+> in the plan; the two end-to-end acceptance scenarios remain unverified for
+> that reason.
 
 ## 1. Who is the operator/user?
 
