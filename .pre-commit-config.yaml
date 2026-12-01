@@ -1,21 +1,53 @@
-# shepherd pre-push convergence snippet (SH-033).
+# kernel-test — pre-commit framework config (SH-033 / SH-065).
+# Install both stages with:
+#   pre-commit install -t pre-commit -t pre-push
 #
-# Copy this as `.pre-commit-config.yaml` in your managed repo. Then:
-#   pre-commit install -t pre-push
+# Stages (fleet commit/push tier contract, SH-065):
+#   pre-commit  (<=15 s): `make hook-commit` = COMMIT_STEPS =
+#               shellcheck-staged + secret-scan-staged. Secret scanning of
+#               STAGED content lives here (secret-scan-staged), NOT in a
+#               framework gitleaks hook.
+#   pre-push    (<=20 s): `make hook-push` = PUSH_STEPS = lint + check-docs
+#               (the fleet fast gate). The heavy ci-test acceptance suite runs
+#               server-side in ci-branch, not duplicated here.
 #
-# The pre-push stage runs the fast `make hook-push` tier (PUSH_STEPS) locally
-# before each push, catching lint + traceability regressions in seconds instead
-# of waiting on CI round-trips. The heavy `make check` tier is NOT run on push
-# (SH-033/SH-057 — that work is deferred to ci-branch). `shepherd-bump
-# --verify-prepush` verifies this file is wired with a `make hook-push` hook.
+# gitleaks-system runs ONLY at pre-push as a bypass safety net (a commit made
+# with `git commit --no-verify` is still caught before it leaves the machine).
+# Commit-stage secret coverage is COMMIT_STEPS/secret-scan-staged;
+# `shepherd-bump --verify-secret-scan` asserts both halves.
 #
-# If your repo uses husky (Node.js ecosystem — e.g. HRC with eslint/prettier
-# in package.json), ship a `.husky/pre-push` script instead; the verifier
-# accepts either form.
-#
-# Bypass: `git push --no-verify` (document in PR body).
+# Bypass in emergencies (document in PR body):
+#   git commit --no-verify
+#   git push   --no-verify
 
 repos:
+  # ── pre-commit stage (<=15 s commit gate) ──────────────────────────────────
+  - repo: local
+    hooks:
+      - id: hook-commit
+        name: make hook-commit (pre-commit — fast <=15s local gate)
+        language: system
+        entry: make hook-commit
+        pass_filenames: false
+        stages: [pre-commit]
+
+  # ── secret scan (SH-059 → SH-065): pre-push bypass safety net ───────────────
+  # Commit-stage secret scanning is COMMIT_STEPS/secret-scan-staged (above).
+  # This framework hook stays ONLY at pre-push so a `--no-verify` commit's
+  # secrets are still caught before they leave the machine. Pinned by rev;
+  # enforced (with secret-scan-staged) by `shepherd-bump --verify-secret-scan`.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks-system
+        stages: [pre-push]
+        # Upstream gitleaks-system OMITS pass_filenames (unlike `gitleaks`
+        # + `gitleaks-docker`), so pre-commit appends staged filenames to
+        # `gitleaks git ... --staged`, which takes no positional file args ->
+        # "accepts at most 1 arg(s)". Force it off (SH-059 fix).
+        pass_filenames: false
+
+  # ── pre-push stage (primary gate, fast <=20s) ──────────────────────────────
   - repo: local
     hooks:
       - id: hook-push
@@ -24,16 +56,3 @@ repos:
         entry: make hook-push
         pass_filenames: false
         stages: [pre-push]
-
-  # SH-059 — fleet gitleaks secret-scan gate (staged scan, both stages).
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
-    hooks:
-      - id: gitleaks-system
-        stages: [pre-commit, pre-push]
-        # Upstream gitleaks-system OMITS pass_filenames (unlike `gitleaks`
-        # + `gitleaks-docker`), so pre-commit appends staged filenames to
-        # `gitleaks git ... --staged`, which takes no positional file args ->
-        # "accepts at most 1 arg(s)". Force it off so the hook scans staged
-        # content (SH-059 fleet fix).
-        pass_filenames: false

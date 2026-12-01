@@ -202,7 +202,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -287,13 +287,13 @@ ci-test:
 
 # ── SH-042 — fleet-wide hook-commit / hook-push tier wrappers ─────────────────
 # Each tier name means the same thing on every fleet repo; step contents stay
-# repo-native (kernel-test's COMMIT_STEPS = shellcheck-staged; PUSH_STEPS =
-# lint + check-docs). Budgets: hook-commit ~15 s, hook-push ~20 s (shellcheck-
+# repo-native (kernel-test's COMMIT_STEPS = shellcheck-staged + secret-scan-staged;
+# PUSH_STEPS = lint + check-docs). Budgets: hook-commit ~15 s, hook-push ~20 s
 # bound). The heavy ci-test acceptance suite runs server-side in ci-branch
 # (BRANCH_STEPS), not on pre-push.
 # See shepherd docs/plan/IDEAS-dev-workflow-contract-v3.md Layer 3 for mapping.
 
-COMMIT_STEPS ?= shellcheck-staged
+COMMIT_STEPS ?= shellcheck-staged secret-scan-staged
 PUSH_STEPS   ?= lint check-docs
 
 hook-commit: $(COMMIT_STEPS)
@@ -318,7 +318,17 @@ verify-index-status:
 verify-changelog:
 	@sh scripts/verify-changelog.sh
 
-check-docs: verify-plan-docs verify-index-status verify-changelog
+check-docs: verify-traceability verify-plan-docs verify-index-status verify-changelog
+
+# secret-scan-staged (SH-065) — the COMMIT_STEPS member. Scans only STAGED
+# content so the commit gate stays fast (<=15 s) and blocks a secret before it
+# enters a commit. Commit-stage secret coverage lives here; the framework
+# gitleaks hook stays at pre-push as the `--no-verify` safety net. Fails closed
+# if gitleaks is absent. Enforced with the pre-push hook by
+# `shepherd-bump --verify-secret-scan`.
+secret-scan-staged:
+	@command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan-staged: gitleaks not installed — https://github.com/gitleaks/gitleaks#installing"; exit 1; }
+	@gitleaks git . --staged --redact --no-banner
 
 # shellcheck only the staged *.sh files — no-op when nothing shell is staged.
 # Keeps hook-commit within the ~15 s budget by scoping to the diff.
