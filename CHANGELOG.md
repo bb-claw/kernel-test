@@ -17,6 +17,16 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   `check-docs`, so a missing/stale `CHANGELOG.md` entry now blocks the same
   gate as the plan-doc and INDEX-status checks.
 
+### Fixed
+
+- KT-004: hardened the SH-029 `ci-release-promote` step (now
+  `scripts/ci-release-promote.sh`). A `main` push rejected by the branch
+  ruleset is diagnosed with the concrete bypass-list remedy, the `dev`
+  checkout is always restored, and the tag is created only after `main` is
+  accepted — so a rejected promote no longer strands a local tag that blocks
+  the next retry (`cap.dev-cycle.ci-release-promote`). The one-time GitHub
+  ruleset bypass edit is documented in the KT-004 story/plan.
+
 ## [0.1.16]
 
 ### Added
