@@ -13,6 +13,14 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- SH-065/SH-066 fleet commit-tier + check-docs convergence: `COMMIT_STEPS` gains
+  `secret-scan-staged` (a fast `gitleaks … --staged` commit gate) and
+  `.pre-commit-config.yaml` now wires `make hook-commit` at the `pre-commit`
+  stage (the gitleaks framework hook moves to `pre-push` only, as the
+  `--no-verify` safety net); `check-docs` gains `verify-traceability` so the
+  drift tier fires all three fleet-mandatory gates (traceability + index-status
+  + changelog). `shepherd-bump --verify-{precommit,secret-scan,prepush,contract}`
+  all pass.
 - KT-003: fleet-standard `make verify-changelog` target (SH-063) wired into
   `check-docs`, so a missing/stale `CHANGELOG.md` entry now blocks the same
   gate as the plan-doc and INDEX-status checks.
