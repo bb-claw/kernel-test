@@ -202,7 +202,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -312,7 +312,13 @@ verify-plan-docs:
 verify-index-status:
 	@scripts/verify-index-status.sh
 
-check-docs: verify-plan-docs verify-index-status
+# verify-changelog: SH-063 fleet-standard CHANGELOG freshness check.
+# PASS when VERSION is documented via a stamped '## [vX]' heading or a
+# non-empty '## [Unreleased]' section. Bypass: SKIP_CHANGELOG=1.
+verify-changelog:
+	@sh scripts/verify-changelog.sh
+
+check-docs: verify-plan-docs verify-index-status verify-changelog
 
 # shellcheck only the staged *.sh files — no-op when nothing shell is staged.
 # Keeps hook-commit within the ~15 s budget by scoping to the diff.
@@ -932,6 +938,7 @@ Targets:
   kconfig-build    Exhaustive build+boot sweep for all options in a subsystem Kconfig  (requires SUBSYSTEM=; opt: DRIVER= ARCHS= DRY_RUN=1 GATE_CFGS=)
   verify-patch         Build FILES with GCC+Clang across VERIFY_ARCHS; optional before/after via BASE=  (requires FILES=; opt: BASE= COMPILER=gcc|clang|both VERIFY_ARCHS= CLEAN=1)
   verify-traceability  Check story CAP ids ↔ docs/CAPABILITIES.md ↔ test files are all consistent
+  verify-changelog  Fleet-standard (SH-063) CHANGELOG freshness check: VERSION must be documented via a stamped heading or a non-empty Unreleased section; SKIP_CHANGELOG=1 bypasses
   lint                 Tier 1 CI checks: shellcheck (bash + POSIX sh), bash -n, memory sizes, test-inventory, design doc, PR title
   ci-test          Tier 2 CI checks: fixture-based harness self-tests (no kernel build, no QEMU)
   hook-commit      Fleet tier — ~15 s commit-stage gate (SH-042): shellcheck-staged

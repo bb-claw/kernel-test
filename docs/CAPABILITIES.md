@@ -37,3 +37,14 @@ ccache object store (bounded by its own cap). `DRY_RUN=1` previews.
 
 - **Delivered by:** KT-002 (tidyup-disk-reclaim)
 - **Covered by:** `tests/ci/test-tidyup.sh`
+
+### cap.dev-cycle.verify-changelog
+
+Fleet-standard (SH-063) CHANGELOG freshness gate: `make verify-changelog`
+passes when the current `VERSION` is documented in `CHANGELOG.md`, either via
+a stamped `## [vX]` heading or a non-empty `## [Unreleased]` section. Wired
+into `check-docs` alongside `verify-plan-docs` and `verify-index-status`.
+`SKIP_CHANGELOG=1` bypasses for emergencies.
+
+- **Delivered by:** KT-003 (verify-changelog)
+- **Covered by:** `tests/ci/test-KT-003-verify-changelog.sh`
