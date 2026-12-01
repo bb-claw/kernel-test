@@ -55,12 +55,13 @@ if [ "$push_rc" -ne 0 ]; then
     if printf '%s' "$push_out" | grep -qiE 'rule violation|declined|required status check|protected branch'; then
         echo
         echo "ci-release-promote: '$REMOTE' rejected the direct push to main."
-        echo "  main's branch ruleset requires PR-only status checks that this"
-        echo "  fast-forward promote cannot carry, and the promote actor is not"
-        echo "  in the ruleset's bypass list."
-        echo "  Fix: add the promote actor (github-actions[bot]) to the main"
-        echo "  ruleset's bypass_actors — mirror bboortz/shepherd. Details in"
-        echo "  docs/stories/KT-004-ci-release-promote-bypass.md."
+        echo "  main's branch ruleset requires a status-check context that the"
+        echo "  promoted commit does not carry (a PR-only check never rides along"
+        echo "  with a merge commit), or the promote actor lacks a bypass."
+        echo "  Fix: require on main a check produced on push to dev/main — one"
+        echo "  the promoted SHA already carries (kernel-test uses 'patch' from"
+        echo "  ci-patch.yml) — or add the promote actor to the ruleset bypass."
+        echo "  Details in docs/stories/KT-004-ci-release-promote-bypass.md."
     fi
     exit 1
 fi

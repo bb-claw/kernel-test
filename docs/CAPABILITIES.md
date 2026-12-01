@@ -42,10 +42,12 @@ ccache object store (bounded by its own cap). `DRY_RUN=1` previews.
 
 Automated SH-029 release promote: `make ci-release` fast-forwards `main` to
 `dev` and pushes the `v<VERSION>` tag. The promote step pushes `main` directly,
-so it depends on the promote actor being a bypass of `main`'s PR-only required
-status checks. On a rejected push the recipe fails loudly with the concrete
-bypass-list remedy, restores the `dev` checkout, and leaves no dangling local
-tag that would block the next retry. Logic in `scripts/ci-release-promote.sh`.
+so `main`'s required status-check context must be one the promoted SHA already
+carries — kernel-test requires `patch` (from `ci-patch.yml` on push), not the
+`pull_request`-only `lint → programs → ci-test`, which a merge commit never
+carries. On a rejected push the recipe fails loudly with the remedy, restores
+the `dev` checkout, and leaves no dangling local tag that would block the next
+retry. Logic in `scripts/ci-release-promote.sh`.
 
 - **Delivered by:** KT-004 (ci-release-promote-bypass)
 - **Covered by:** `tests/ci/test-KT-004-ci-release-promote-bypass.sh`

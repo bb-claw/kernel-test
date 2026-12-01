@@ -20,12 +20,16 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 ### Fixed
 
 - KT-004: hardened the SH-029 `ci-release-promote` step (now
-  `scripts/ci-release-promote.sh`). A `main` push rejected by the branch
-  ruleset is diagnosed with the concrete bypass-list remedy, the `dev`
-  checkout is always restored, and the tag is created only after `main` is
-  accepted — so a rejected promote no longer strands a local tag that blocks
-  the next retry (`cap.dev-cycle.ci-release-promote`). The one-time GitHub
-  ruleset bypass edit is documented in the KT-004 story/plan.
+  `scripts/ci-release-promote.sh`) and fixed the `main` ruleset so the
+  automated promote succeeds. The ruleset's required status-check context was
+  changed from the `pull_request`-only `lint → programs → ci-test` (which a
+  merge commit never carries) to `patch` (produced by `ci-patch.yml` on push,
+  so the promoted SHA carries it); `dev` still enforces the full gate on PRs.
+  The recipe now diagnoses any future rejection loudly, always restores the
+  `dev` checkout, and creates the tag only after `main` is accepted — so a
+  rejected promote no longer strands a local tag (`cap.dev-cycle.ci-release-promote`).
+  Proven end-to-end: `ci-release` promoted `v0.1.18` to `main` via the promote
+  step (the first release not landed out-of-band).
 
 ## [0.1.16]
 
