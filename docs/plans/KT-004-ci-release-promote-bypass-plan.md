@@ -4,11 +4,13 @@
 **Branch**: `fix/KT-004-ci-release-promote-bypass`
 **Status**: shipped  # in-progress → shipped
 
-> **Shipped scope:** the code hardening only. The one-time GitHub ruleset
-> bypass (Rollout item 1) is **deferred by decision** — not applied with this
-> story. Until it lands, `ci-release` still rejects the promote push but now
-> fails loudly with the remedy and leaves no dangling tag. The two end-to-end
-> Gherkin rows below stay ⚠️ (pending ruleset).
+> **Shipped & verified (2026-12-01).** Code hardening + ruleset fix both
+> applied; proven by `ci-release` run `46698771626` promoting `v0.1.18` to
+> `main` via the promote step (`d91e4e6..9b2cd4f main -> main`).
+>
+> **Root-cause correction:** the handoff's bypass hypothesis was wrong — hub
+> and spoke had identical `bypass_actors`. The lever was the required
+> status-check *context* (see Design decisions / Rollout item 1 below).
 
 ---
 
@@ -28,10 +30,17 @@ recipe stops stranding state on rejection.
 
 ## Problems to solve
 
-1. **Ruleset rejects the promote push** — the promote actor lacks a bypass of
-   `main`'s PR-only required checks (the SH-029/SH-060 design in shepherd's
+1. **Ruleset rejects the promote push** — `main` requires the status-check
+   context `lint → programs → ci-test`, produced by `ci-branch.yml` only on
+   `pull_request` (on the merge-test SHA). kernel-test merges PRs into `dev`
+   with merge commits, so the commit that lands on `dev` — and is later
+   promoted to `main` — never carries that context, and the direct promote
+   push fails "is expected". (The SH-029/SH-060 design in shepherd's
    `DESIGN.md §12` assumes the promoted commit already carries the green check;
-   that assumption does not hold for kernel-test's PR-scoped checks).
+   that holds on the hub because its required `gate` context rides along, but
+   not on kernel-test's `pull_request`-only context. The handoff's "promote
+   actor lacks a bypass" theory was disproven: hub and spoke have identical
+   `bypass_actors`.)
 2. **`&&`-chained recipe strands state on rejection** — `tag … && push main &&
    push tag && checkout dev`: a rejected `main` push leaves a **local tag**
    already created (blocking the next retry with "tag already exists") and the
@@ -43,8 +52,10 @@ recipe stops stranding state on rejection.
 
 One-to-one with the story Gherkin Scenarios.
 
-1. The promote actor bypasses `main`'s required checks (one-time ruleset edit;
-   manual, repo-admin — see Design decisions / Rollout).
+1. `main`'s required status-check context is one the promoted SHA carries
+   (`patch`), so the promote push satisfies it (one-time ruleset edit;
+   repo-admin — see Design decisions / Rollout). *(Supersedes the original
+   "bypass the promote actor" framing — disproven; see Problems.)*
 2. `ci-release` promotes end-to-end on a fresh `VERSION`: `main` fast-forwarded
    by the promote step, `v<VERSION>` tag pushed, tree restored to `dev`.
 3. A ruleset-rejected `main` push is diagnosed with the concrete bypass remedy,
@@ -79,8 +90,11 @@ target names; the SH-029 promote design.
 ## Non-goals
 
 - Weakening `main` protection wholesale (would regress the SH-060 baseline the
-  audit enforces). The fix is a scoped per-actor bypass only.
-- Auto-detecting the ruleset bypass from CI (`fleet-audit`'s `branch-prot`
+  audit enforces). `deletion` + `non_fast_forward` + a required check all stay;
+  only the required *context* changed to one the promoted SHA carries.
+- Changing kernel-test's merge strategy (merge commits stay, per CLAUDE.md) —
+  the alternative way to make `lint → programs → ci-test` ride to `main`.
+- Auto-detecting the ruleset state from CI (`fleet-audit`'s `branch-prot`
   probe needs a repo-admin cross-org token; it shows `❔` without one).
 - The other items from the same audit (6 spokes behind `v0.13.6-rc6`;
   `ham-radio-compass` dep-alerts / PR #133).
@@ -105,12 +119,28 @@ Mirrors `scripts/test-affected.sh` and `scripts/verify-changelog.sh`. Makes the
 rejection/cleanup behaviour unit-testable against local bare remotes without a
 full Makefile copy, and keeps the recipe a one-liner.
 
-### The ruleset bypass is manual, not code
+### Require `patch`, not the PR-only check (the actual unblock)
 
-The actual unblock is a GitHub ruleset edit requiring repo-admin on
-`bb-claw/kernel-test`. It cannot be committed to this repo. The code change
-makes the failure *survivable and self-explaining*; the ruleset edit makes it
-*stop happening*. Both are required; the ruleset edit is tracked in Rollout.
+Investigation (empirical, not the handoff's hypothesis): the promoted SHA
+carries exactly one check-run, `patch` (from `ci-patch.yml` on `push:
+[dev, main]`), and never `lint → programs → ci-test` (from `ci-branch.yml` on
+`pull_request`, run on the merge-test SHA). So requiring `lint → programs →
+ci-test` on `main` can never be satisfied by a merge-commit promote.
+
+Changed `main`'s required context to `patch`. The promoted SHA already carries
+it from the push to `dev`, so the direct promote push passes. This is a GitHub
+ruleset edit (repo-admin) — it cannot live in this repo. The full
+`lint → programs → ci-test` gate remains mandatory on the **`dev`** ruleset, so
+PR protection is unchanged. Alternatives rejected: adding a GitHub-Actions
+bypass actor (less deterministic — needs an app-id; the existing admin bypass
+already matches the hub and is not the lever); switching merge strategy to make
+the PR check ride along (out of scope, repo-wide behaviour change).
+
+### The ruleset edit is config, not code
+
+The code change makes a rejection *survivable and self-explaining* (loud
+diagnosis, no stranded tag, `dev` restored); the ruleset edit makes it *stop
+happening*. Both shipped. The edit is recorded in Rollout for reproducibility.
 
 ---
 
@@ -125,14 +155,20 @@ makes the failure *survivable and self-explaining*; the ruleset edit makes it
 
 ## Rollout
 
-- [ ] **Ruleset bypass (manual, repo-admin on `bb-claw/kernel-test`)** —
-  **DEFERRED (not done with this story, by decision).** Remains the open action
-  that actually unblocks `ci-release`. Read the hub shape and mirror it:
+- [x] **Ruleset edit — DONE (2026-12-01, repo-admin on `bb-claw/kernel-test`).**
+  `main` ruleset `27823296`: required status-check context changed
+  `lint → programs → ci-test` → `patch`; `deletion`, `non_fast_forward`, and
+  `bypass_actors` (RepositoryRole admin) left intact. Applied via:
   ```sh
-  gh api repos/bboortz/shepherd/rulesets --jq '.[].id'      # inspect bypass_actors
-  gh api repos/bb-claw/kernel-test/rulesets --jq '.[].id'   # find the main ruleset id
-  gh api repos/bb-claw/kernel-test/rulesets/<id> -X PUT ...  # add the promote actor to bypass_actors
+  gh api repos/bb-claw/kernel-test/rulesets/27823296 > backup.json
+  jq '{name,enforcement,conditions,bypass_actors,
+       rules:[.rules[]|if .type=="required_status_checks"
+         then .parameters.required_status_checks=[{"context":"patch"}] else . end]}' \
+     backup.json > update.json
+  gh api -X PUT repos/bb-claw/kernel-test/rulesets/27823296 --input update.json
   ```
+  Verified: `ci-release` run `46698771626` promoted `v0.1.18` (`d91e4e6..9b2cd4f
+  main -> main`) — success.
 - [x] `README.md` — no change (no new/renamed public make target or variable;
   `ci-release-promote` is a CI-only contract entry point).
 - [x] `memory/` — no change (promote path is a shepherd dev-cycle contract, not
@@ -155,10 +191,11 @@ make lint && make verify-traceability && sh scripts/verify-changelog.sh
 # Expected: all exit 0
 ```
 
-Full end-to-end verification (needs the ruleset bypass in place, repo-admin):
-bump `VERSION` on `dev` via PR → `gh workflow run ci-release.yml -R
-bb-claw/kernel-test` → expect run success, `main` FF'd by the promote step, new
-tag pushed → `make fleet-audit` cell `❌ → ✅`.
+Full end-to-end verification (done 2026-12-01): ruleset edited → `gh workflow
+run ci-release.yml -R bb-claw/kernel-test` (run `46698771626`) → success,
+`main` FF'd by the promote step (`d91e4e6..9b2cd4f main -> main`), `v0.1.18`
+tag pushed. `make fleet-audit` re-run in shepherd should now show the
+`ci-release` cell `✅`.
 
 ---
 
@@ -168,10 +205,10 @@ tag pushed → `make fleet-audit` cell `❌ → ✅`.
 
 | Scenario (from story §8) | Test pointer | Status |
 |---|---|---|
-| promote actor bypasses main's required-status-checks | ruleset edit — Rollout item 1 (repo-admin; not unit-testable) | ⚠️ deferred — ruleset not changed by decision |
-| ci-release promotes end-to-end on a fresh version | `tests/ci/test-KT-004-ci-release-promote-bypass.sh:85` (simulated accept); real run pending ruleset | ✅ code / ⚠️ e2e |
+| main's required context is satisfiable by the promote (was: "bypass actor") | ruleset `27823296` edit — Rollout item 1; verified by run `46698771626` | ✅ |
+| ci-release promotes end-to-end on a fresh version | `tests/ci/test-KT-004-ci-release-promote-bypass.sh:85` (sim) + real run `46698771626` (`v0.1.18`) | ✅ |
 | promote failure is diagnosed, not silently stranded | `tests/ci/test-KT-004-ci-release-promote-bypass.sh:94` | ✅ |
-| fleet-audit confirms the fix | `make fleet-audit` (shepherd) post-release | ⚠️ deferred — pending ruleset + next release |
+| fleet-audit confirms the fix | `make fleet-audit` (shepherd) — re-run post-`v0.1.18` | ⚠️ pending re-run (ruleset + release both done) |
 
 ### Lens 2 — Capability coverage
 

@@ -21,14 +21,23 @@ story makes the promote actor exempt from `main`'s required-status-checks
 (mirroring the shepherd hub) and hardens `ci-release-promote` so the failure
 is diagnosed loudly instead of silently stranding the tag push.
 
-> **Shipping note (2026-12-01):** The **code hardening** shipped (merged to
-> `dev`; `scripts/ci-release-promote.sh` + CI test). The **ruleset bypass** —
-> the actual unblock — is **deferred by decision** (not applied here): it is a
-> repo-admin GitHub settings change outside this repo. Until it is applied,
-> `ci-release` still rejects the promote push, but now fails loudly with the
-> remedy instead of silently stranding a tag. Tracked as the open Rollout item
-> in the plan; the two end-to-end acceptance scenarios remain unverified for
-> that reason.
+> **Shipped & verified (2026-12-01).** Both deliverables are done and the
+> automation is proven end-to-end: `ci-release` run `46698771626` promoted
+> `v0.1.18` to `main` *through the promote step itself* (`d91e4e6..9b2cd4f
+> main -> main`), the first release not landed out-of-band.
+>
+> **Correction to the root cause.** Investigation disproved the handoff's
+> bypass hypothesis: the `main` and hub rulesets already had **identical**
+> `bypass_actors` (RepositoryRole admin). The real cause was the **required
+> status-check context**. `main` required `lint → programs → ci-test`, which
+> `ci-branch.yml` produces only on `pull_request` (on the merge-test SHA) — so
+> a merge commit landing on `dev` never carries it, and the promoted SHA
+> cannot satisfy it. **Fix applied to the ruleset:** require `patch` instead —
+> the context `ci-patch.yml` produces on `push: [dev, main]`, which the
+> promoted SHA already carries. PR protection is unchanged: the full
+> `lint → programs → ci-test` gate stays mandatory on the `dev` ruleset. The
+> code hardening (loud diagnosis, no stranded tag, `dev` restored) shipped in
+> the same story and still guards any future rejection.
 
 ## 1. Who is the operator/user?
 

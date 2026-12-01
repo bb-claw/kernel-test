@@ -103,7 +103,8 @@ make_sandbox 1
 main_before=$(git --git-dir="$REMOTE" rev-parse refs/heads/main)
 out=$(run_promote && fail "promote should fail when the remote rejects main" || true)
 assert_contains "$out" "rejected the direct push to main" "diagnoses the rejection"
-assert_contains "$out" "bypass_actors" "names the concrete bypass-list remedy"
+assert_contains "$out" "patch" "names the push-produced check remedy (the real fix)"
+assert_contains "$out" "bypass" "also mentions the bypass alternative"
 assert_contains "$out" "KT-004" "points at the story for details"
 assert_eq "$(git -C "$WORK" branch --show-current)" "dev" "restored to dev after rejection"
 assert_eq "$(git -C "$WORK" tag -l v0.2.0)" "" "no dangling local tag blocks the next retry"
