@@ -13,6 +13,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- release v0.1.21: exercise the `ci-release` self-promote path (KT-004) to
+  confirm the automated FF-push dev → main + tag now succeeds via the Actions
+  bot, with main requiring only the `patch` check the promoted SHA carries.
 - repin shepherd reusable workflows to v0.13.6-rc8 (a115904).
 - SH-065/SH-066 fleet commit-tier + check-docs convergence: `COMMIT_STEPS` gains
   `secret-scan-staged` (a fast `gitleaks … --staged` commit gate) and
