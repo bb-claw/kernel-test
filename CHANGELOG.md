@@ -13,6 +13,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- release v0.1.22: bump VERSION so `ci-release` can promote dev → main; the
+  v0.1.21 run failed because its tag already existed, and the promote gate
+  requires a fresh VERSION on dev before releasing.
 - release v0.1.21: exercise the `ci-release` self-promote path (KT-004) to
   confirm the automated FF-push dev → main + tag now succeeds via the Actions
   bot, with main requiring only the `patch` check the promoted SHA carries.
