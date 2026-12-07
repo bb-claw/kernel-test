@@ -20,6 +20,7 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   confirm the automated FF-push dev → main + tag now succeeds via the Actions
   bot, with main requiring only the `patch` check the promoted SHA carries.
 - repin shepherd reusable workflows to v0.13.6-rc8 (a115904).
+- repin shepherd reusable workflows to v0.13.6-rc10 (cfc330b).
 - SH-065/SH-066 fleet commit-tier + check-docs convergence: `COMMIT_STEPS` gains
   `secret-scan-staged` (a fast `gitleaks … --staged` commit gate) and
   `.pre-commit-config.yaml` now wires `make hook-commit` at the `pre-commit`
