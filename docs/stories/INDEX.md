@@ -26,3 +26,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-002 | shipped | tidyup-disk-reclaim | make tidyup: cron-safe disk reclaim that spares Toybox |
 | KT-003 | in-progress | verify-changelog | Adopt the fleet-standard make verify-changelog target (SH-063) |
 | KT-004 | shipped | ci-release-promote-bypass | Unblock the automated ci-release promote path (main ruleset bypass) |
+| KT-005 | in-progress | uninstall-kernel | make uninstall / list-kernels: remove installed kernels completely, keep newest 5 (proposal) |

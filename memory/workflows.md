@@ -16,8 +16,8 @@
 | `NO_FETCH` | `0` | `NO_FETCH=1` |
 | `NO_BUILD` | `0` | `NO_BUILD=1` |
 | `V` | `0` | `V=1` |
-| `DMESG_LABEL` | `mainline` | `DMESG_LABEL=stable` (used by `make dmesg` only) |
-| `SNAPSHOT` | `1` | `SNAPSHOT=0` — skip snapshot step in `make dmesg` |
+| `DMESG_LABEL` / `SNAPSHOT` | `mainline` / `1` | `DMESG_LABEL=stable`; `SNAPSHOT=0` skips the snapshot step (both `make dmesg` only) |
+| `KEEP` / `YES` / `KVER` | `5` / `0` / _(none)_ | `make uninstall`/`list-kernels`: KEEP = bootable kt kernels kept (running counted); `YES=1` skips `[y/N]`; `KVER=<uname -r>` or `BOOT_SUFFIX=` selects one kernel |
 | `LABEL` | _(auto)_ | `LABEL=longterm` — auto: STABLE_RELEASE→stable, linux-next→linux-next, else mainline |
 | `STABLE_RC_BRANCH` | _(from preset)_ | Branch for `make fetch-stable-rc`; set in `presets/kernel-test-stable-rc.mk` |
 | `SUBSYSTEM` | _(none)_ | `SUBSYSTEM=pinctrl` — required by `make kconfig-check/kconfig-build` |
@@ -147,4 +147,4 @@ make valgrind                                   # build + run all C programs AND
 ```
 `BASE=` before/after comparison via git worktree; Clang needs `clang`+`lld`+`llvm`. **Rule:** Always use `make all NO_FETCH=1 ...` not chained targets.
 **CI/preflight/dev-test:** `make preflight` — validate host compiler, cross-compilers per `ARCHS`, QEMU binaries, disk space; auto-runs at `make build`. `make lint` — Tier 1 (bash -n, shellcheck bash+sh, context sizes, test-inventory, design doc). `make ci-test` — Tier 2 (tests/ci/test-*.sh, no kernel/QEMU). `make ci` — full pipeline locally (lint → programs → ci-test, i386 excluded). GitHub Actions: `lint → programs → ci-test` on every PR to `main`; ubuntu-22.04 runner; i386 excluded (gcc-multilib conflicts with aarch64/riscv cross-compilers on Ubuntu). `make dev-test` — ≤6-min branch gate; >70% of 52 paths; SEED=N replays, BUDGET=N cap; `make hook-dev-test` toggles pre-push opt-in. `make bug-hunt` — 3 high-severity bugs; results in `bug-hunt/`; MAX_MINUTES=30, MAX_TURNS=80; requires `claude` CLI.
-**Operational:** `make clean` on tree switch (also deletes Toybox — use `make tidyup` for routine cron-safe reclaim: drops regenerable build/scratch >`TIDY_AGE_DAYS`, keeps Toybox, `DRY_RUN=1` previews); `GCC=gcc-15` for stable kernels pre-GCC 16; **Stable-rc is not a tag** — `v7.2.1-rc1` is the rolling `linux-7.2.y` branch tip; use `make fetch-stable-rc`.
+**Operational:** `make list-kernels` + `make uninstall` (KT-005) for /boot cleanup — never touches distro/pacman-owned/running kernels or `99-sysrq.conf`; `make clean` on tree switch (also deletes Toybox — use `make tidyup` for routine cron-safe reclaim: drops regenerable build/scratch >`TIDY_AGE_DAYS`, keeps Toybox, `DRY_RUN=1` previews); `GCC=gcc-15` for stable kernels pre-GCC 16; **Stable-rc is not a tag** — `v7.2.1-rc1` is the rolling `linux-7.2.y` branch tip; use `make fetch-stable-rc`.
