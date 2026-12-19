@@ -62,7 +62,7 @@ assert_not_contains "$out" "FAIL" "no FAIL when device absent"
 begin_test "watchdog-script-exit0-on-host"
 out=$(WATCHDOG_DEV=/nonexistent/watchdog bash "$SCRIPT" 2>&1); rc=$?
 assert_eq "$rc" "0" "script exits 0 on CI host"
-if printf '%s\n' "$out" | grep -q '^FAIL:'; then
+if grep -q '^FAIL:' <<< "$out"; then
     fail "script produced FAIL lines: $(printf '%s\n' "$out" | grep '^FAIL:')"
 else
     pass "no FAIL lines in output"

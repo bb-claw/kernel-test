@@ -153,7 +153,7 @@ grep -q '^preflight:' "$REPO/Makefile" && pass "Makefile has preflight target" \
 
 begin_test "make build calls lib/preflight.sh"
 # preflight call must appear in the build target's recipe (within first 2 recipe lines)
-grep -A 2 "^build:" "$REPO/Makefile" | grep -q "lib/preflight.sh" \
+grep -q "lib/preflight.sh" < <(grep -A 2 "^build:" "$REPO/Makefile") \
     && pass "build target calls lib/preflight.sh" \
     || fail "build target calls lib/preflight.sh"
 

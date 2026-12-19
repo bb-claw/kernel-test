@@ -72,7 +72,7 @@ kconfig_block() {
 # True if a Kconfig block body ($2) contains "select $1"
 block_selects() {
     local sym="${1#CONFIG_}"
-    printf '%s\n' "$2" | grep -qP "^\s+select\s+$sym(\s|$)"
+    grep -qP "^\s+select\s+$sym(\s|$)" <<< "$2"
 }
 
 # Print identifier names inside all #ifdef CFG blocks in subsystem headers

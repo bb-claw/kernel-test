@@ -25,8 +25,8 @@ for s in "${ALL_SCRIPTS[@]}"; do
     # Exclude comment lines, then look for: word=$(...)  ||
     # The pattern after the closing ) must be || (not inside the substitution).
     # Simplified: find lines matching /[a-z_]+=\$(...) *||/ where ) closes the subshell.
-    if grep -v $'^[[:space:]]*#' "$s" 2>/dev/null \
-            | grep -qE '^[[:space:]]*[a-zA-Z_][a-zA-Z_0-9]*=\$\([^)]*\)[[:space:]]*\|\|'; then
+    if grep -qE '^[[:space:]]*[a-zA-Z_][a-zA-Z_0-9]*=\$\([^)]*\)[[:space:]]*\|\|' \
+            < <(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null); then
         dead_guard_hits+=("$(basename "$s")")
     fi
 done
@@ -126,7 +126,7 @@ if [[ -z $ft_line ]]; then
 else
     # The pipeline spans at most 3 lines (backslash continuation). Check for \r stripping.
     window=$(sed -n "${ft_line},$((ft_line + 3))p" "$common_sh")
-    if printf '%s\n' "$window" | grep -qF "s/\r/"; then
+    if grep -qF "s/\r/" <<< "$window"; then
         pass "common.sh: FAILED_TESTS pipeline strips \\r (line $ft_line)"
     else
         fail "common.sh: FAILED_TESTS pipeline at line $ft_line missing sed 's/\\r//' — test names in vm.status/reports will contain \\r, corrupting output and string comparisons"

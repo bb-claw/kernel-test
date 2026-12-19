@@ -20,7 +20,7 @@ NS_TIME_SRC="$REPO/tests/ns/ns-time.c"
 begin_test "ns-time.c: cmd_offset child uses syscall(SYS_clock_gettime, ...) not clock_gettime()"
 # Extract only the cmd_offset function body and verify the syscall form is present.
 # Fail if the bare clock_gettime() call is still there (would spin under QEMU 11.x).
-if grep -A 80 'static int cmd_offset' "$NS_TIME_SRC" | grep -q 'syscall(SYS_clock_gettime'; then
+if grep -q 'syscall(SYS_clock_gettime' < <(grep -A 80 'static int cmd_offset' "$NS_TIME_SRC"); then
     pass "syscall(SYS_clock_gettime, ...) present in cmd_offset"
 else
     fail "syscall(SYS_clock_gettime, ...) not found — vDSO bypass missing"

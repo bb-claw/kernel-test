@@ -10,8 +10,8 @@ FIXTURES="$REPO/tests/ci/fixtures"
 
 begin_test "consolidate-index merges two sources"
 setup_data_repo
-cp -r "$FIXTURES/consolidation/local-mainline"   "$DATA_REPO/consolidation/"
-cp -r "$FIXTURES/consolidation/hetzner-mainline" "$DATA_REPO/consolidation/"
+cp -R "$FIXTURES/consolidation/local-mainline"   "$DATA_REPO/consolidation/"
+cp -R "$FIXTURES/consolidation/hetzner-mainline" "$DATA_REPO/consolidation/"
 
 "$REPO/scripts/consolidate-index.sh" 2>&1
 
@@ -40,7 +40,7 @@ assert_exit0 "zero-sources-exit0" "$REPO/scripts/consolidate-index.sh"
 
 begin_test "html output has SOURCE column"
 setup_data_repo
-cp -r "$FIXTURES/consolidation/local-mainline" "$DATA_REPO/consolidation/"
+cp -R "$FIXTURES/consolidation/local-mainline" "$DATA_REPO/consolidation/"
 "$REPO/scripts/consolidate-index.sh" 2>&1
 html=$(cat "$DATA_REPO/consolidation/index.html")
 assert_contains "$html" "Source" "Source column in html"

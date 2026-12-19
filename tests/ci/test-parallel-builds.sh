@@ -106,7 +106,7 @@ else
 fi
 
 begin_test "Makefile: build loop uses background jobs (&) and wait"
-if grep -A 50 '^build:' "$MK" | grep -q '& _pids'; then
+if grep -q '& _pids' < <(grep -A 50 '^build:' "$MK"); then
     pass "background job pattern found in build loop"
 else
     fail "no '& _pids' pattern in build target — build may still be sequential"
@@ -115,14 +115,14 @@ fi
 # ── 5. Initramfs loop parallel pattern ───────────────────────────────────────
 
 begin_test "Makefile: initramfs loop uses background jobs"
-if grep -A 20 '^initramfs:' "$MK" | grep -q '& _pids'; then
+if grep -q '& _pids' < <(grep -A 20 '^initramfs:' "$MK"); then
     pass "background job pattern found in initramfs loop"
 else
     fail "no '& _pids' pattern in initramfs target"
 fi
 
 begin_test "Makefile: initramfs loop uses PARALLEL_BUILDS cap"
-if grep -A 20 '^initramfs:' "$MK" | grep -q 'PARALLEL_BUILDS'; then
+if grep -q 'PARALLEL_BUILDS' < <(grep -A 20 '^initramfs:' "$MK"); then
     pass "PARALLEL_BUILDS cap present in initramfs loop"
 else
     fail "PARALLEL_BUILDS not used in initramfs loop"
@@ -131,21 +131,21 @@ fi
 # ── 6. Test loop uses PARALLEL_VMS ───────────────────────────────────────────
 
 begin_test "Makefile: test loop uses background jobs"
-if grep -A 30 '^test:' "$MK" | grep -q '& _pids'; then
+if grep -q '& _pids' < <(grep -A 30 '^test:' "$MK"); then
     pass "background job pattern found in test loop"
 else
     fail "no '& _pids' pattern in test target"
 fi
 
 begin_test "Makefile: test loop uses PARALLEL_VMS cap"
-if grep -A 30 '^test:' "$MK" | grep -q 'PARALLEL_VMS'; then
+if grep -q 'PARALLEL_VMS' < <(grep -A 30 '^test:' "$MK"); then
     pass "PARALLEL_VMS cap present in test loop"
 else
     fail "PARALLEL_VMS not used in test loop"
 fi
 
 begin_test "Makefile: test loop preserves build.status SKIP check"
-if grep -A 30 '^test:' "$MK" | grep -q 'bstatus.*PASS\|PASS.*bstatus'; then
+if grep -q 'bstatus.*PASS\|PASS.*bstatus' < <(grep -A 30 '^test:' "$MK"); then
     pass "build.status PASS check preserved in test loop"
 else
     fail "build.status PASS check missing from test loop"
