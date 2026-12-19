@@ -316,6 +316,6 @@ refusals (floor, running kernel) fire.
 |---|---|
 | Story §7 (out-of-scope) not violated | ✅ |
 | New CAPs from story §9 all appear in `docs/CAPABILITIES.md` | ✅ |
-| `make verify-traceability` passes | PENDING |
-| `make dev-test` passes | PENDING |
+| `make verify-traceability` passes | ✅ |
+| `make dev-test` passes | ❌ time budget exceeded on bb-82jq (19/71 paths, 1339 s, SEED=823640054); dev-test exercises the build/boot pipeline, which KT-005 does not touch — re-run before ship |
 | `memory/` files updated where applicable | ✅ |
