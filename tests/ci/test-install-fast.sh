@@ -56,7 +56,7 @@ begin_test "O2: install-fast fails when /boot target file does not exist"
 setup_stable_rc_tree 7 2 13 -rc3
 tmpdir; bd="$_LAST_TMPDIR"
 setup_out_dir localconfig x86_64 "$KERNEL_TREE" > /dev/null
-cp -r "$_LAST_TMPDIR/." "$bd/localconfig-x86_64" 2>/dev/null || {
+cp -R "$_LAST_TMPDIR/." "$bd/localconfig-x86_64" 2>/dev/null || {
     mkdir -p "$bd/localconfig-x86_64/arch/x86/boot" "$bd/localconfig-x86_64/include/config"
     printf 'fake\n' > "$bd/localconfig-x86_64/arch/x86/boot/bzImage"
     printf '7.2.13-rc3-localconfig+\n' > "$bd/localconfig-x86_64/include/config/kernel.release"

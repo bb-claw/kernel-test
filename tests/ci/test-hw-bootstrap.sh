@@ -379,8 +379,8 @@ dmesg="$_LAST_TMPDIR/dmesg.txt"
     printf '%s\n' "TEST_DONE"
 } > "$dmesg"
 UBOOT_LINE=1
-NEXT_UBOOT=$(tail -n +"$(( UBOOT_LINE + 1 ))" "$dmesg" \
-    | grep -m 1 -n -E 'U-Boot (SPL )?20[0-9]{2}\.' | cut -d: -f1 || true)
+NEXT_UBOOT=$(grep -m 1 -n -E 'U-Boot (SPL )?20[0-9]{2}\.' < <(tail -n +"$(( UBOOT_LINE + 1 ))" "$dmesg") \
+    | cut -d: -f1 || true)
 assert_eq "$NEXT_UBOOT" "3" "reboot-detection: SPL→main is 3 relative lines"
 if [[ -n "$NEXT_UBOOT" && $NEXT_UBOOT -gt 50 ]]; then
     fail "reboot-detection: SPL→main (line 3) incorrectly triggers re-anchor (threshold=50)"
@@ -403,8 +403,8 @@ dmesg="$_LAST_TMPDIR/dmesg.txt"
     printf '%s\n' "TEST_DONE"
 } > "$dmesg"
 UBOOT_LINE=1
-NEXT_UBOOT=$(tail -n +"$(( UBOOT_LINE + 1 ))" "$dmesg" \
-    | grep -m 1 -n -E 'U-Boot (SPL )?20[0-9]{2}\.' | cut -d: -f1 || true)
+NEXT_UBOOT=$(grep -m 1 -n -E 'U-Boot (SPL )?20[0-9]{2}\.' < <(tail -n +"$(( UBOOT_LINE + 1 ))" "$dmesg") \
+    | cut -d: -f1 || true)
 if [[ -n "$NEXT_UBOOT" && $NEXT_UBOOT -gt 50 ]]; then
     pass "reboot-detection: genuine reboot (line ${NEXT_UBOOT} > 50) correctly triggers re-anchor"
 else
@@ -413,7 +413,7 @@ fi
 NEW_UBOOT_LINE=$(( UBOOT_LINE + NEXT_UBOOT ))
 found=$(tail -n +"$(( NEW_UBOOT_LINE + 1 ))" "$dmesg" | grep -F 'TEST_DONE' || true)
 assert_contains "$found" "TEST_DONE" "reboot-detection: TEST_DONE visible after genuine re-anchor"
-start=$(tail -n +"$(( NEW_UBOOT_LINE + 1 ))" "$dmesg" | grep -m 1 'kernel-test: starting' || true)
+start=$(grep -m 1 'kernel-test: starting' < <(tail -n +"$(( NEW_UBOOT_LINE + 1 ))" "$dmesg") || true)
 assert_contains "$start" "starting 43 tests" "reboot-detection: start message visible after genuine re-anchor"
 
 # ── 20. initramfs.sh init script: kernel console silenced before tests ─────────

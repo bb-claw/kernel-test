@@ -115,7 +115,7 @@ mkdir -p "$bd/../build" "$bd/../cache"
 out=$(PATH="$bd" GCC=bash USE_LLD=1 KERNEL_TREE="$kdir" ARCHS=x86_64 \
     BUILD_DIR="$bd/../build" CACHE_DIR="$bd/../cache" \
     bash "$REPO/lib/preflight.sh" 2>&1 || true)
-echo "$out" | grep -q "LLD 22.1.8.*using ld.lld" \
+grep -q "LLD 22.1.8.*using ld.lld" <<< "$out" \
     && pass "output contains 'LLD 22.1.8 ... using ld.lld'" \
     || fail "expected LLD info in output, got: $out"
 rm -rf "$bd" "$kdir"
@@ -129,7 +129,7 @@ mkdir -p "$bd/../build" "$bd/../cache"
 out=$(PATH="$bd" GCC=bash USE_LLD=1 KERNEL_TREE="$kdir" ARCHS=x86_64 \
     BUILD_DIR="$bd/../build" CACHE_DIR="$bd/../cache" \
     bash "$REPO/lib/preflight.sh" 2>&1 || true)
-echo "$out" | grep -qE "14\.0\.6.*<.*17\.0\.1|below|BFD" \
+grep -qE "14\.0\.6.*<.*17\.0\.1|below|BFD" <<< "$out" \
     && pass "output contains version mismatch warning" \
     || fail "expected version mismatch in output, got: $out"
 rm -rf "$bd" "$kdir"
@@ -140,7 +140,7 @@ mkdir -p "$bd/../build" "$bd/../cache"
 out=$(PATH="$bd" GCC=bash USE_LLD=1 KERNEL_TREE="" ARCHS=x86_64 \
     BUILD_DIR="$bd/../build" CACHE_DIR="$bd/../cache" \
     bash "$REPO/lib/preflight.sh" 2>&1 || true)
-echo "$out" | grep -qE "not found|BFD" \
+grep -qE "not found|BFD" <<< "$out" \
     && pass "output contains 'not found — using BFD'" \
     || fail "expected 'not found' in output, got: $out"
 rm -rf "$bd"
@@ -173,7 +173,7 @@ mkdir -p "$bd/../build" "$bd/../cache"
 out=$(PATH="$bd" GCC=bash USE_LLD=1 KERNEL_TREE="$kdir" ARCHS=x86_64 \
     BUILD_DIR="$bd/../build" CACHE_DIR="$bd/../cache" \
     bash "$REPO/lib/preflight.sh" 2>&1 || true)
-echo "$out" | grep -q "llvm-objcopy not found" \
+grep -q "llvm-objcopy not found" <<< "$out" \
     && fail "unexpected objcopy warning in output: $out" \
     || pass "no objcopy warning when llvm-objcopy is present"
 rm -rf "$bd" "$kdir"
@@ -187,7 +187,7 @@ mkdir -p "$bd/../build" "$bd/../cache"
 out=$(PATH="$bd" GCC=bash USE_LLD=1 KERNEL_TREE="$kdir" ARCHS=x86_64 \
     BUILD_DIR="$bd/../build" CACHE_DIR="$bd/../cache" \
     bash "$REPO/lib/preflight.sh" 2>&1 || true)
-echo "$out" | grep -q "llvm-objcopy not found" \
+grep -q "llvm-objcopy not found" <<< "$out" \
     && pass "objcopy warning printed when llvm-objcopy absent" \
     || fail "expected objcopy warning in output, got: $out"
 rm -rf "$bd" "$kdir"

@@ -23,7 +23,7 @@ begin_test "no-elif-in-test-scripts"
 elif_hits=()
 for s in "${ALL_SCRIPTS[@]}"; do
     # Exclude comment lines (first non-whitespace char is #) before checking.
-    if grep -v $'^[[:space:]]*#' "$s" 2>/dev/null | grep -q $'^[[:space:]]*elif'; then
+    if grep -q $'^[[:space:]]*elif' < <(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null); then
         elif_hits+=("$(basename "$s")")
     fi
 done
@@ -44,7 +44,7 @@ begin_test "no-leading-underscore-var-expansion"
 underscore_hits=()
 for s in "${ALL_SCRIPTS[@]}"; do
     # Exclude comment lines before checking; match $_ followed by a letter/digit.
-    if grep -v $'^[[:space:]]*#' "$s" 2>/dev/null | grep -qE '\$_[a-zA-Z0-9]'; then
+    if grep -qE '\$_[a-zA-Z0-9]' < <(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null); then
         underscore_hits+=("$(basename "$s")")
     fi
 done
@@ -68,10 +68,10 @@ for s in "${ALL_SCRIPTS[@]}"; do
     # The pattern '[^/]sh -c' catches ' sh -c' and '^sh -c' but not '/bin/sh -c'.
     # A leading-space guard handles the line-start case via the two alternatives below.
     non_comment=$(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null) || true
-    if printf '%s\n' "$non_comment" | grep -qE '(^|[^/a-zA-Z0-9_])sh -c'; then
+    if grep -qE '(^|[^/a-zA-Z0-9_])sh -c' <<< "$non_comment"; then
         # Verify it's not all /bin/sh -c occurrences (exclude lines that only have /bin/sh -c)
-        if printf '%s\n' "$non_comment" | grep -E '(^|[^/a-zA-Z0-9_])sh -c' \
-                | grep -qv '/bin/sh -c'; then
+        if grep -qv '/bin/sh -c' \
+                < <(grep -E '(^|[^/a-zA-Z0-9_])sh -c' <<< "$non_comment"); then
             sh_hits+=("$(basename "$s")")
         fi
     fi

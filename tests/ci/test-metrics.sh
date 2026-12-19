@@ -80,7 +80,7 @@ _bad=0
 for _field in BUILD_COMBOS BUILD_WALL_TIME CCACHE_HITS CCACHE_MISSES \
               CCACHE_HIT_RATE_PCT TEST_COMBOS TEST_WALL_TIME; do
     _val=$(grep "^${_field}=" "$_mf" | cut -d= -f2)
-    if ! printf '%s' "$_val" | grep -qE '^[0-9]+$'; then
+    if ! grep -qE '^[0-9]+$' <<< "$_val"; then
         fail "field ${_field}=${_val} is not a non-negative integer"
         _bad=1
     fi
@@ -107,12 +107,12 @@ fi
 begin_test "monitor.sh --once: produces expected output sections"
 _mon_out=$(BUILD_DIR="$FIX/build" DATA_REPO="$FIX" \
     "$MONITOR" --once 2>/dev/null || true)
-if printf '%s' "$_mon_out" | grep -q 'BUILDS'; then
+if grep -q 'BUILDS' <<< "$_mon_out"; then
     pass "BUILDS section present in monitor output"
 else
     fail "BUILDS section missing from monitor --once output"
 fi
-if printf '%s' "$_mon_out" | grep -q 'TESTS'; then
+if grep -q 'TESTS' <<< "$_mon_out"; then
     pass "TESTS section present in monitor output"
 else
     fail "TESTS section missing from monitor --once output"
@@ -156,14 +156,14 @@ grep -q '^monitor:' "$MK" \
     || fail "monitor: target not found"
 
 begin_test "Makefile: ccache-stats-before snapshot in build target"
-if grep -A 5 '^build:' "$MK" | grep -q 'ccache-stats-before'; then
+if grep -q 'ccache-stats-before' < <(grep -A 5 '^build:' "$MK"); then
     pass "ccache-stats-before snapshot present in build target"
 else
     fail "ccache-stats-before snapshot not found in build target"
 fi
 
 begin_test "Makefile: .run-plan written in build target"
-if grep -A 10 '^build:' "$MK" | grep -q 'run-plan'; then
+if grep -q 'run-plan' < <(grep -A 10 '^build:' "$MK"); then
     pass ".run-plan written in build target"
 else
     fail ".run-plan not written in build target"
@@ -172,7 +172,7 @@ fi
 begin_test "Makefile: .run-plan not overwritten in test target"
 # test: must NOT rewrite .run-plan — its mtime is the reference point for
 # scoping build.status done counts; overwriting would make all builds appear old.
-if grep -A 5 '^test:' "$MK" | grep -q 'run-plan'; then
+if grep -q 'run-plan' < <(grep -A 5 '^test:' "$MK"); then
     fail ".run-plan overwritten in test target (breaks mtime-based scoping)"
 else
     pass ".run-plan not overwritten in test target"

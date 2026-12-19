@@ -113,8 +113,8 @@ print(e.get('pull_request',{}).get('title',''))
         skip "PR title check: not a pull_request event"
     else
         # Conventional commit: type[(scope)]: description
-        if printf '%s' "$pr_title" | grep -qE \
-            '^(feat|fix|docs|refactor|chore|ci|test|style|perf)(\([^)]+\))?: .+'; then
+        if grep -qE \
+            '^(feat|fix|docs|refactor|chore|ci|test|style|perf)(\([^)]+\))?: .+' <<< "$pr_title"; then
             ok "PR title format: $pr_title"
         else
             fail "PR title does not follow conventional commit format: $pr_title"
