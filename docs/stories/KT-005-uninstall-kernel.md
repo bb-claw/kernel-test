@@ -1,7 +1,7 @@
 ---
 id: KT-005
 slug: uninstall-kernel
-status: in-progress    # draft → ready → in-progress → shipped
+status: shipped        # draft → ready → in-progress → shipped
 created: 2026-12-19
 owner: "@bb-claw"
 branch: "feat/KT-005-uninstall-kernel"

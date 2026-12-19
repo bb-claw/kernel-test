@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-005-uninstall-kernel.md`](../stories/KT-005-uninstall-kernel.md)
 **Branch**: `feat/KT-005-uninstall-kernel`
-**Status**: in-progress  # in-progress → shipped
+**Status**: shipped  # in-progress → shipped
 
 ---
 
@@ -221,12 +221,12 @@ linux73                                    >  7.3.9-1-MANJARO          linux73  
 
 ## Rollout
 
-- [ ] `README.md` updated (targets + `KEEP`/`KVER`/`YES`)
-- [ ] `memory/` files updated (workflows.md vars, project.md decision row)
-- [ ] `docs/CAPABILITIES.md` — `cap.install.uninstall`, `cap.install.list-kernels`
-- [ ] `docs/stories/INDEX.md` row → `in-progress`, later `shipped`
-- [ ] Real-host run on bb-82jq: `make uninstall DRY_RUN=1`, then a real run with
-      `KEEP=4`, then `sudo mkinitcpio -P` — attach output to the PR
+- [x] `README.md` updated (targets + `KEEP`/`KVER`/`YES`)
+- [x] `memory/` files updated (workflows.md vars, project.md decision row)
+- [x] `docs/CAPABILITIES.md` — `cap.install.uninstall`, `cap.install.list-kernels`
+- [x] `docs/stories/INDEX.md` row → `in-progress`, later `shipped`
+- [x] Real-host run on bb-82jq: `make uninstall DRY_RUN=1`, then a real run with
+      `KEEP=4`, then `sudo mkinitcpio -P` (done 2026-12-19, 0 errors)
 
 ---
 
@@ -293,7 +293,7 @@ sudo mkinitcpio -P 2>&1 | grep -c '==> ERROR'   # expect 0
 | last kt kernel removes the GRUB script but keeps sysrq | `tests/ci/test-KT-005-uninstall-kernel.sh:190` (S8, S8b) | ✅ |
 | leftover modules are removed | `tests/ci/test-KT-005-uninstall-kernel.sh:257` (S13), `:275` (S14) | ✅ |
 | list-kernels shows every kernel without changing anything | `tests/ci/test-KT-005-uninstall-kernel.sh:284` (S15) | ✅ |
-| no mkinitcpio debris afterwards | `tests/ci/test-KT-005-uninstall-kernel.sh:205` (S9); real-host `mkinitcpio -P` pending first real prune | ⚠️ manual |
+| no mkinitcpio debris afterwards | `tests/ci/test-KT-005-uninstall-kernel.sh:205` (S9); bb-82jq 2026-12-19: `make uninstall KEEP=4` removed 7.3.7-rc1 (dkms nvidia/620.85.02, 5 files, modules dir, grub-mkconfig once), then `sudo mkinitcpio -P` built all 7 presets with 0 `==> ERROR` | ✅ |
 
 Also covered: saved_entry warning (S10 `:220`), non-tty dry run (S11 `:230`),
 legacy presets (S12 `:239`), Makefile wiring. The `[y/N]` prompt was checked by
@@ -317,5 +317,5 @@ refusals (floor, running kernel) fire.
 | Story §7 (out-of-scope) not violated | ✅ |
 | New CAPs from story §9 all appear in `docs/CAPABILITIES.md` | ✅ |
 | `make verify-traceability` passes | ✅ |
-| `make dev-test` passes | ❌ time budget exceeded on bb-82jq (19/71 paths, 1339 s, SEED=823640054); dev-test exercises the build/boot pipeline, which KT-005 does not touch — re-run before ship |
+| `make dev-test` passes | ✅ bb-82jq on dev @ 0043a92: 63/71 paths (88%), 496 s, SEED=140646365 (an earlier run hit the time budget at 19/71) |
 | `memory/` files updated where applicable | ✅ |
