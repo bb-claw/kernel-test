@@ -13,6 +13,13 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- KT-005: `make uninstall` removes installed kernel-test kernels completely
+  (image, initramfs, System.map, preset, conf, `/lib/modules`, DKMS); with no
+  target it keeps the newest `KEEP=5` (running kernel counted) and removes
+  orphaned/half-removed installs and unowned leftover module dirs. Plan +
+  `[y/N]` prompt, `YES=1`, `DRY_RUN=1`. `make list-kernels` gives a read-only
+  overview of every kernel with the uninstall plan.
+
 - release v0.1.22: bump VERSION so `ci-release` can promote dev → main; the
   v0.1.21 run failed because its tag already existed, and the promote gate
   requires a fresh VERSION on dev before releasing.

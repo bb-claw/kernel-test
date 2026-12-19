@@ -100,6 +100,11 @@ MIN_CACHE_SPACE_GB ?= 5
 # make tidyup removes regenerable build/scratch older than TIDY_AGE_DAYS, always
 # preserving the pinned Toybox binaries in cache/.  DRY_RUN=1 previews.
 TIDY_AGE_DAYS      ?= 14
+# ── Uninstall (KT-005) ────────────────────────────────────────────────────────
+# make uninstall keeps the newest KEEP bootable kernel-test kernels (running one
+# counted); BOOT_SUFFIX=/KVER= select one kernel; YES=1 skips the [y/N] prompt.
+KEEP               ?= 5
+YES                ?= 0
 # 1 = use ld.lld if present and ≥ kernel minimum (auto-detected by preflight)
 # 0 = always use BFD (set in local.mk when LLD causes issues)
 USE_LLD            ?= 1
@@ -202,7 +207,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -780,6 +785,18 @@ install-fast:
 		done; \
 	done
 
+# Remove installed kernel-test kernels completely (KT-005): vmlinuz, initramfs,
+# System.map, preset, conf, /lib/modules/<kver>, DKMS state. No target = prune:
+# debris + every bootable kt kernel beyond the newest KEEP (running counted) +
+# unowned leftover module dirs. Plan first, then [y/N]; DRY_RUN=1 previews.
+uninstall:
+	$(Q)KEEP="$(KEEP)" YES="$(YES)" DRY_RUN="$(DRY_RUN)" \
+	    BOOT_SUFFIX="$(BOOT_SUFFIX)" KVER="$(KVER)" lib/uninstall.sh
+
+# Read-only overview of every kernel on the system and the uninstall plan.
+list-kernels:
+	$(Q)KEEP="$(KEEP)" lib/list-kernels.sh
+
 # ── Config archive ────────────────────────────────────────────────────────────
 
 # Scan all report directories and populate configs/archive_passed/ and
@@ -936,6 +953,8 @@ Targets:
   warnings-baseline  Pin the latest report dir as the warning baseline; future runs auto-diff warnings against it
   install          Install built kernel to /boot as vmlinuz-kt-<config>-<label>-<version>-<arch> (e.g. kt-localconfig-stable-rc-7.2.13-rc2-x86_64); writes /etc/grub.d/06_kernel-test for explicit GRUB menu entries; olddefconfig + modules + dkms + mkinitcpio + grub-mkconfig (needs sudo, x86_64 only)
   install-fast     Bisect shortcut: copy bzImage to the existing /boot/vmlinuz-kt-* file only; skips modules/mkinitcpio/grub-mkconfig; fails if the target file does not already exist (needs sudo, x86_64 only)
+  uninstall        Remove installed kernel-test kernels completely (image, initramfs, preset, conf, modules, DKMS); no target = keep newest KEEP=5 (running counted) + remove debris and unowned leftover /lib/modules dirs; BOOT_SUFFIX=/KVER= for one kernel; plan + [y/N] (YES=1 skips); DRY_RUN=1 previews (needs sudo, x86_64 only)
+  list-kernels     List every kernel on the system (distro, kernel-test, debris, leftover modules) with owner, state, size, running/GRUB-default markers and the uninstall plan; read-only
   dmesg            Capture host kernel dmesg, analyse errors/hardware, run snapshot, diff both vs previous (writes DATA_REPO/dmesg/)
   valgrind         Run all C programs under Valgrind (local only; glibc/static build; logs in valgrind/)
   init-data-repo   Initialise DATA_REPO from scratch (one-time; bootstrap handles clone+pull on existing machines)
@@ -1060,6 +1079,8 @@ Note: run 'make clean' when switching between kernel trees (e.g. mainline → st
 
   make local                                   # build localconfig x86_64 (no timeout)
   make install CONFIGS=localconfig ARCHS=x86_64  # install to /boot + mkinitcpio + GRUB (needs sudo)
+  make list-kernels                            # every kernel + what uninstall would do (read-only)
+  make uninstall [DRY_RUN=1] [KEEP=5]          # keep newest 5 kt kernels (running counted), drop debris
 
   # Stable: preset sets GCC=gcc-15 automatically (stable kernels predate GCC 16).
   # Stable-rc: version (e.g. v7.1.4-rc2) is read from kernel Makefile; no git tag needed.

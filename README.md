@@ -110,6 +110,13 @@ make install CONFIGS=localconfig ARCHS=x86_64
 # Use BOOT_SUFFIX when bisecting commits that report an older version (e.g. stable-rc intermediates)
 make install-fast CONFIGS=localconfig ARCHS=x86_64
 make install-fast CONFIGS=localconfig ARCHS=x86_64 BOOT_SUFFIX=kt-localconfig-stable-rc-7.2.13-rc3-x86_64
+
+# Overview + cleanup: keeps the newest KEEP=5 kernel-test kernels (running one counted),
+# removes debris (orphaned presets, half-removed kernels) and unowned leftover /lib/modules dirs
+make list-kernels
+make uninstall DRY_RUN=1          # preview the plan
+make uninstall                    # plan + [y/N] prompt; YES=1 skips the prompt
+make uninstall BOOT_SUFFIX=kt-localconfig-stable-rc-7.2.13-rc3-x86_64 KEEP=4   # one kernel
 ```
 
 ### Quick single-arch build to verify a config
@@ -138,6 +145,9 @@ kernel-test/
 │   ├── report.sh         # Aggregate results into HTML/text report
 │   ├── diff.sh           # Compare two report dirs for regressions/fixes
 │   ├── install.sh        # Install kernel to /boot (Arch/Manjaro)
+│   ├── uninstall.sh      # Remove installed kernels; keep newest KEEP (make uninstall)
+│   ├── list-kernels.sh   # Read-only kernel overview (make list-kernels)
+│   ├── boot-kernels.sh   # Shared discovery/plan library for the two above
 │   ├── dmesg.sh          # Capture and analyse host kernel dmesg
 │   └── bootstrap.sh      # Install build/test dependencies + Toybox binaries
 ├── scripts/              # On-demand tools (kconfig sweep, bisect, archive, canary)
@@ -193,6 +203,8 @@ kernel-test/
 | `make canary-patch` | Patch kernel tree with boot canary built-in module |
 | `make install` | Install built kernel to `/boot`; update mkinitcpio + GRUB (Arch/Manjaro, needs sudo) |
 | `make install-fast` | Bisect shortcut: copy bzImage only to existing `/boot` entry; skip mkinitcpio + GRUB; `BOOT_SUFFIX=` overrides target filename |
+| `make uninstall` | Remove installed kernel-test kernels completely; no target = keep newest `KEEP` (5, running counted) + remove debris and unowned leftover `/lib/modules` dirs; `BOOT_SUFFIX=`/`KVER=` for one kernel; `[y/N]` prompt (`YES=1` skips); `DRY_RUN=1` previews |
+| `make list-kernels` | List every kernel (distro, kernel-test, debris, leftover modules) with owner, state, size, running/GRUB-default markers and the uninstall plan; read-only |
 | `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo) + activate git hooks |
 | `make hooks` | Activate git hooks only (no package install) |
 | `make ccache-init` | Create `~/git/kernel-test-ccache/` and write `ccache.conf` (30G, sloppiness, base_dir); idempotent |

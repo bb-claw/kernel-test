@@ -62,3 +62,24 @@ into `check-docs` alongside `verify-plan-docs` and `verify-index-status`.
 
 - **Delivered by:** KT-003 (verify-changelog)
 - **Covered by:** `tests/ci/test-KT-003-verify-changelog.sh`
+
+### cap.install.uninstall
+
+`make uninstall` removes every artefact of an installed kernel-test kernel
+(vmlinuz, initramfs + fallback, System.map, preset, conf, `/lib/modules/<kver>`,
+DKMS state). With no target it removes orphaned and half-removed kernels,
+unowned leftover `/lib/modules` dirs, and every bootable kt kernel beyond the
+newest `KEEP` (default 5, running kernel included). Never touches distro
+kernels, pacman-owned module dirs, the running kernel or `99-sysrq.conf`.
+
+- **Delivered by:** KT-005 (uninstall-kernel)
+- **Covered by:** `tests/ci/test-KT-005-uninstall-kernel.sh`
+
+### cap.install.list-kernels
+
+`make list-kernels` lists every kernel on the system (distro, kernel-test,
+debris, leftover modules) with owner, state, size, running / GRUB-default
+markers and the `make uninstall` plan for the current `KEEP`; read-only.
+
+- **Delivered by:** KT-005 (uninstall-kernel)
+- **Covered by:** `tests/ci/test-KT-005-uninstall-kernel.sh`
