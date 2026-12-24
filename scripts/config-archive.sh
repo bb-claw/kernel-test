@@ -110,8 +110,8 @@ in_failed() {
 while IFS= read -r -d '' report_dir; do
     dirname=$(basename "$report_dir")
 
-    # Skip the baseline symlink
-    [[ "$dirname" == "baseline" ]] && continue
+    # Skip baseline symlinks (baseline, baseline-<label>, warnings-baseline-…)
+    case "$dirname" in baseline|baseline-*|warnings-baseline*) continue ;; esac
 
     # Skip reports without kconfig files (pre-archive-feature runs)
     shopt -s nullglob
@@ -228,7 +228,7 @@ while IFS= read -r -d '' report_dir; do
         fi
     done
 done < <(find "$REPORT_ROOT" -mindepth 1 -maxdepth 1 \( -type d -o -type l \) \
-         ! -name "baseline" -print0 | sort -zr)
+         ! -name "baseline" ! -name "baseline-*" ! -name "warnings-baseline*" -print0 | sort -zr)
 
 # Write archive_passed (additive: skip if already present; graduate from failed if needed).
 # Never wipes — other clones may have contributed entries not visible in this reports/ dir.
@@ -367,7 +367,7 @@ generate_index() {
     for rroot in "${all_report_roots[@]}"; do
         [[ -d "$rroot" ]] || continue
         while IFS= read -r -d '' rd; do
-            [[ "$(basename "$rd")" == baseline ]] && continue
+            case "$(basename "$rd")" in baseline|baseline-*|warnings-baseline*) continue ;; esac
             sm="$rd/summary.txt"
             [[ -f "$sm" ]] || continue
             while IFS= read -r sha; do
@@ -381,7 +381,7 @@ generate_index() {
                 fi
             done < <(grep -oE '[0-9a-f]{64}' "$sm" | sort -u || true)
         done < <(find "$rroot" -mindepth 1 -maxdepth 1 \( -type d -o -type l \) \
-                  ! -name baseline -print0 | sort -zr)
+                  ! -name baseline ! -name "baseline-*" ! -name "warnings-baseline*" -print0 | sort -zr)
     done
 
     # ── Cross-result: SHA sets present in each archive dir ───────────────────────

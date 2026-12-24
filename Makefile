@@ -728,14 +728,11 @@ diff:
 	    echo "ERROR: diff requires both OLD= and NEW=, or neither" >&2; exit 1; \
 	fi
 
-# Pin the latest report dir as the regression baseline.
-# Subsequent 'make all' runs will also diff against this baseline.
+# Pin this clone's newest run as the regression baseline for its label (KT-007):
+# reports/baseline-<label> (BASELINE_SERIES=1: baseline-<label>-<series>).
+# Later runs of the same label also diff against it. RUN=<report dir> pins that run.
 baseline:
-	$(Q)latest=$$(find "$(REPORT_DIR)" -maxdepth 1 -mindepth 1 -type d ! -name baseline \
-	    | sort | tail -1); \
-	[[ -n $$latest ]] || { echo "ERROR: no runs found in $(REPORT_DIR)/ — run make all first" >&2; exit 1; }; \
-	ln -sfn "$$(basename $$latest)" "$(REPORT_DIR)/baseline"; \
-	echo "[baseline] Pinned: $$latest → $(REPORT_DIR)/baseline"
+	$(Q)BASELINE_SERIES="$(BASELINE_SERIES)" lib/baseline.sh baseline $(RUN)
 
 # Analyse compiler warnings from existing build logs (re-runs without rebuilding).
 # Writes warnings-summary.txt + per-combo warnings-<config>-<arch>.txt to the
@@ -743,14 +740,10 @@ baseline:
 warnings:
 	$(Q)lib/warnings.sh
 
-# Pin the latest report dir as the warning regression baseline.
-# Subsequent runs will also diff warnings against this pinned baseline.
+# Pin this clone's newest run as the warning baseline for its label (KT-007):
+# reports/warnings-baseline-<label>; same RUN= / BASELINE_SERIES= as 'baseline'.
 warnings-baseline:
-	$(Q)latest=$$(find "$(REPORT_DIR)" -maxdepth 1 -mindepth 1 -type d \
-	    ! -name baseline ! -name warnings-baseline | sort | tail -1); \
-	[[ -n $$latest ]] || { echo "ERROR: no runs found in $(REPORT_DIR)/ — run make all first" >&2; exit 1; }; \
-	ln -sfn "$$(basename $$latest)" "$(REPORT_DIR)/warnings-baseline"; \
-	echo "[warnings-baseline] Pinned: $$latest → $(REPORT_DIR)/warnings-baseline"
+	$(Q)BASELINE_SERIES="$(BASELINE_SERIES)" lib/baseline.sh warnings-baseline $(RUN)
 
 # Capture dmesg from the running host kernel, run analysis, and diff vs previous.
 # Usage: make dmesg [DMESG_LABEL=mainline|stable|longterm|linux-next]
@@ -948,9 +941,9 @@ Targets:
   test             Boot each (config, arch) in QEMU/KVM and run tests
   report           Generate HTML/text report; exits 1 when OVERALL=FAIL (any build/boot/test/mismatch failure)
   diff             Compare two report dirs for regressions/fixes; auto-detects latest two if OLD=/NEW= omitted
-  baseline         Pin the latest report dir as the regression baseline; auto-diff will compare against it
+  baseline         Pin this clone's newest run as its label's baseline (reports/baseline-<label>); RUN=<dir> BASELINE_SERIES=1
   warnings         Analyse compiler warnings from build logs; writes warnings-summary.txt + per-combo files to latest report dir; also runs automatically after every 'make all'
-  warnings-baseline  Pin the latest report dir as the warning baseline; future runs auto-diff warnings against it
+  warnings-baseline  Same as baseline, for warnings (reports/warnings-baseline-<label>)
   install          Install built kernel to /boot as vmlinuz-kt-<config>-<label>-<version>-<arch> (e.g. kt-localconfig-stable-rc-7.2.13-rc2-x86_64); writes /etc/grub.d/06_kernel-test for explicit GRUB menu entries; olddefconfig + modules + dkms + mkinitcpio + grub-mkconfig (needs sudo, x86_64 only)
   install-fast     Bisect shortcut: copy bzImage to the existing /boot/vmlinuz-kt-* file only; skips modules/mkinitcpio/grub-mkconfig; fails if the target file does not already exist (needs sudo, x86_64 only)
   uninstall        Remove installed kernel-test kernels completely (image, initramfs, preset, conf, modules, DKMS); no target = keep newest KEEP=5 (running counted) + remove debris and unowned leftover /lib/modules dirs; BOOT_SUFFIX=/KVER= for one kernel; plan + [y/N] (YES=1 skips); DRY_RUN=1 previews (needs sudo, x86_64 only)

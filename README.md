@@ -193,8 +193,9 @@ kernel-test/
 | `make initramfs` | Assemble the Toybox cpio initramfs |
 | `make test` | Boot VMs and run tests |
 | `make report` | Generate the HTML/text report from last test results |
-| `make diff` | Compare latest two same-label report runs for regressions |
-| `make baseline` | Pin current run as baseline for future diffs |
+| `make diff` | Compare the newest run with the previous run of its label (same series first) |
+| `make baseline` | Pin this clone's newest run as its label's baseline (`reports/baseline-<label>`); `RUN=<dir>` pins a given run, `BASELINE_SERIES=1` pins `baseline-<label>-<series>` |
+| `make warnings-baseline` | Same as `make baseline`, for warnings (`reports/warnings-baseline-<label>`) |
 | `make config-archive` | Scan reports and populate `configs/archive_passed/` + `configs/archive_failed/` |
 | `make replay CONFIG_FILE=` | Replay a specific archived `.config` through the pipeline |
 | `make bisect CONFIG_FILE=` | Binary-search a failing archived config for the responsible option |

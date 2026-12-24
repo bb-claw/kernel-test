@@ -51,7 +51,7 @@ make list-kernels                              # read-only: every kernel, owner,
 make uninstall [KEEP=5] [DRY_RUN=1] [YES=1]    # keep newest 5 kt kernels (running counted); remove debris + unowned /lib/modules; BOOT_SUFFIX=/KVER= for one
 make info                                      # show currently checked-out kernel
 make diff                                      # diff latest vs previous run
-make baseline                                  # pin a reference run for regression comparison
+make baseline [RUN=<dir>] [BASELINE_SERIES=1]  # pin a reference run per label: reports/baseline-<label>[-<series>]
 make kconfig-check SUBSYSTEM=<name>            # static Kconfig dependency analysis
 make bisect CONFIG_FILE=<path>                 # binary-search a failing archived config
 make verify-patch FILES=... [BASE=<ref>]       # build-test a patch across arches and compilers

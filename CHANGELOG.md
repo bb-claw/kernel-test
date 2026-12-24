@@ -48,6 +48,28 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-007: per-label baselines. `make baseline` / `make warnings-baseline`
+  pinned the last report dir **by name** into one global `reports/baseline`
+  link. In the reports dir shared by all six clones that was always the
+  newest `stable-rc-*` run, whichever clone ran it, and every label's
+  `diff-baseline.txt` / `warnings-diff-baseline.txt` was then computed against
+  it. They now pin the newest run of the clone's own label as
+  `reports/baseline-<label>` (`RUN=<dir>` pins a given run;
+  `BASELINE_SERIES=1` pins `baseline-<label>-<series>` for the 7.1.y/7.2.y
+  stable-rc clones), and `report.sh` / `warnings.sh` use only the run's own
+  label's pin. A legacy global link is still honoured for runs of its own
+  label. `config-archive.sh` no longer indexes baseline links as runs.
+- KT-006: every run is auto-diffed against the right previous run. The label
+  was read back from report dir names with `${dir%%-*}`, so `stable-rc-…`
+  became `stable` and `next-…` / `linux-next-…` became `mainline`. The result:
+  none of the 409 stable-rc runs had a `diff-prev.txt`, stable runs were
+  diffed (tests and warnings) against stable-rc runs, and next runs' warnings
+  against mainline. "Previous" is now the newest *earlier* run with the same
+  label, read verbatim, same series (major.minor) first, so the 7.1.y / 7.2.y /
+  rolling stable-rc clones no longer cross-pair. Bare `make diff` /
+  `make warnings` pick the newest run by time instead of by name.
+  `report_prev_run` / `report_newest_run` in `lib/common.sh` replace five
+  copies of the loop in `report.sh`, `warnings.sh` and `diff.sh`.
 - KT-004: hardened the SH-029 `ci-release-promote` step (now
   `scripts/ci-release-promote.sh`) and fixed the `main` ruleset so the
   automated promote succeeds. The ruleset's required status-check context was

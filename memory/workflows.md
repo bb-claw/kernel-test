@@ -84,18 +84,18 @@ make ccache-status                                    # show active CCACHE_DIR +
 ### Regression diff / baseline
 
 ```sh
-make diff                                             # auto-detect latest two same-label runs
+make diff                                             # newest run (by stamp) vs its previous run
 make diff OLD=reports/mainline-...-rc1 NEW=reports/mainline-...-rc2
-make baseline                                         # pin latest run; future runs auto-diff against it
+make baseline [RUN=<dir>] [BASELINE_SERIES=1]         # pin newest run of this clone's label → reports/baseline-<label>[-<series>]
 ```
 
-`lib/diff.sh` compares per-test: `PASS→FAIL` = regression, `FAIL→PASS` = fix.
+`lib/diff.sh` compares per-test: `PASS→FAIL` = regression, `FAIL→PASS` = fix. "Previous run" (auto-diff, warnings, bare `make diff`) = newest *earlier* run with the same label read verbatim from the dir name (`stable-rc`, `next`, …), same series first (`report_prev_run`, KT-006).
 
 ### Warning analysis
 
 ```sh
 make warnings                                         # (re-)analyse warnings from existing build/ logs; writes to latest report dir
-make warnings-baseline                                # pin latest run as warning baseline; future runs auto-diff against it
+make warnings-baseline                                # same, reports/warnings-baseline-<label>; report.sh/warnings.sh use only the run's own label pin (KT-007)
 ```
 
 `lib/warnings.sh` runs automatically at the end of every `make all`/`make smoke`/`make full`/`make ns-smoke`. Writes per-combo `warnings-<config>-<arch>.txt`, `warnings-summary.txt` (counts + divergence vs x86_64 + new/fixed vs prev run), `warnings-diff-prev.txt`. Informational only.

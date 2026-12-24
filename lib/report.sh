@@ -20,17 +20,7 @@ fi
 
 # ── Derive LABEL ─────────────────────────────────────────────────────────────
 
-if [[ -z ${LABEL:-} ]]; then
-    if [[ -n ${STABLE_RELEASE:-} ]]; then
-        LABEL=stable
-    elif [[ $KERNEL_TREE == *linux-next* ]]; then
-        LABEL=linux-next
-    elif [[ $KERNEL_VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        LABEL=stable
-    else
-        LABEL=mainline
-    fi
-fi
+LABEL=$(derive_report_label "$KERNEL_VERSION")
 
 # Extract major.minor for the dir name
 if [[ $KERNEL_VERSION =~ ^v([0-9]+\.[0-9]+) ]]; then
@@ -483,34 +473,22 @@ cat "$TXT"
 
 _DIFF="$(dirname "$0")/diff.sh"
 
-# Auto-diff vs previous run — same label only
+# Auto-diff vs previous run — same label, earlier stamp, same series preferred
 mapfile -t _prev_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
     ! -name baseline | sort)
-_run_base="${RUN_DIR##*/}"
-_prev=''
-for _d in "${_prev_runs[@]}"; do
-    _db="${_d##*/}"
-    [[ $_db == "$_run_base" ]] && continue
-    _seg="${_db%%-*}"
-    case "$_seg" in mainline|stable|longterm|linux-next) _dlabel="$_seg" ;; *) _dlabel=mainline ;; esac
-    [[ $_dlabel == "$LABEL" ]] && _prev="$_d"
-done
+_prev=$(report_prev_run "$RUN_DIR" "${_prev_runs[@]}")
 if [[ -n $_prev ]]; then
     printf '\n'
     info "Diff vs previous run ($(basename "$_prev")):"
     "$_DIFF" "$_prev" "$RUN_DIR" "$RUN_DIR/diff-prev.txt" || true
 fi
 
-# Also diff vs pinned baseline when set
-if [[ -L "$REPORT_DIR/baseline" ]]; then
-    _base=$(readlink -f "$REPORT_DIR/baseline" 2>/dev/null || true)
-    _base="${_base%/}"
-    _curr=$(readlink -f "$RUN_DIR" 2>/dev/null || echo "$RUN_DIR")
-    if [[ -n $_base && -d $_base && $_base != "$_curr" ]]; then
-        printf '\n'
-        info "Diff vs baseline ($(basename "$_base")):"
-        "$_DIFF" "$_base" "$RUN_DIR" "$RUN_DIR/diff-baseline.txt" || true
-    fi
+# Also diff vs this label's pinned baseline when set (KT-007)
+_base=$(report_baseline_for "$REPORT_DIR" baseline "$RUN_DIR")
+if [[ -n $_base ]]; then
+    printf '\n'
+    info "Diff vs baseline ($(basename "$_base")):"
+    "$_DIFF" "$_base" "$RUN_DIR" "$RUN_DIR/diff-baseline.txt" || true
 fi
 
 # ── Warning analysis ──────────────────────────────────────────────────────────

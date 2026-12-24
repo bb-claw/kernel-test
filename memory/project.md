@@ -72,7 +72,7 @@ are subprocesses (not sourced), so they carry no shell state between stages.
 ```
 kernel-test/
 ├── Makefile
-├── lib/            core pipeline: fetch.sh fetch-next.sh fetch-stable-rc.sh checkout.sh preflight.sh build.sh initramfs.sh vm.sh report.sh diff.sh install.sh dmesg.sh + common.sh (shared arch helpers) + mklog.sh (Makefile orchestration log lines)
+├── lib/            core pipeline: fetch.sh fetch-next.sh fetch-stable-rc.sh checkout.sh preflight.sh build.sh initramfs.sh vm.sh report.sh diff.sh baseline.sh install.sh dmesg.sh + common.sh (shared arch helpers) + mklog.sh (Makefile orchestration log lines)
 ├── scripts/        on-demand tools: kconfig-check.sh kconfig-enumerate.sh build-kconfig.sh config-archive.sh config-bisect.sh canary-patch.sh migrate-reports.sh dev-test.sh hook-dev-test.sh verify-patch.sh
 ├── tests/
 │   ├── 001_smoke.sh
@@ -111,7 +111,7 @@ Report dir per run (`reports/<label>-<major.minor>-<date>-<version>/`, e.g. `mai
   summary.txt / summary.html / summary.mail.txt
   vmstatus-<config>-<arch>.txt   copy of vm.status — used by lib/diff.sh for cross-run comparison
   diff-prev.txt                  auto-diff vs previous run (if vmstatus files exist)
-  diff-baseline.txt              auto-diff vs pinned baseline (if reports/baseline symlink set)
+  diff-baseline.txt              auto-diff vs this label's pin: reports/baseline-<label>-<series> > baseline-<label> > legacy baseline (same label only)
   rand-sampled.config rand500config only: the 500 sampled =y lines
   randdef-disabled.config randdefconfig only: the 300 randomly disabled lines
 ```

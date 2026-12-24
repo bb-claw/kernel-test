@@ -16,19 +16,15 @@ require_env BUILD_DIR CONFIGS ARCHS REPORT_DIR
 if [[ $# -ge 1 ]]; then
     RUN_DIR="${1%/}"
 else
-    # Find the most recent dir (excluding symlinks like baseline/warnings-baseline)
-    RUN_DIR=$(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
-        ! -name baseline ! -name warnings-baseline | sort | tail -1)
+    # Most recent run by timestamp (excluding symlinks like baseline/warnings-baseline)
+    mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
+        ! -name baseline ! -name warnings-baseline | sort)
+    RUN_DIR=$(report_newest_run "${_runs[@]}")
 fi
 [[ -n $RUN_DIR && -d $RUN_DIR ]] || die "No report dir found in $REPORT_DIR"
 
-# Extract label from dir basename (first segment before first -)
 _rbase="${RUN_DIR##*/}"
-_seg="${_rbase%%-*}"
-case "$_seg" in
-    mainline|stable|longterm|linux-next) LABEL="$_seg" ;;
-    *) LABEL=mainline ;;
-esac
+LABEL=$(report_label_of "$_rbase")
 
 # Extract version from dir name (part after last timestamp segment)
 if [[ $_rbase =~ [0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}-(.+)$ ]]; then
@@ -119,15 +115,9 @@ done
 
 # ── Between-run diff ──────────────────────────────────────────────────────────
 
-_prev_run=''
 mapfile -t _all_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
     ! -name baseline ! -name warnings-baseline | sort)
-for _d in "${_all_runs[@]}"; do
-    [[ "$_d" == "$RUN_DIR" ]] && continue
-    _dseg="${_d##*/}"; _dseg="${_dseg%%-*}"
-    case "$_dseg" in mainline|stable|longterm|linux-next) _dlabel="$_dseg" ;; *) _dlabel=mainline ;; esac
-    [[ "$_dlabel" == "$LABEL" ]] && _prev_run="$_d"
-done
+_prev_run=$(report_prev_run "$RUN_DIR" "${_all_runs[@]}")
 
 # Extract version from a report dir name
 _dir_version() {
@@ -210,17 +200,13 @@ if [[ -n $_prev_run ]]; then
     done
 fi
 
-# Baseline diff
-if [[ -L "$REPORT_DIR/warnings-baseline" ]]; then
-    _wbase=$(readlink -f "$REPORT_DIR/warnings-baseline" 2>/dev/null || true)
-    _wbase="${_wbase%/}"
-    _curr=$(readlink -f "$RUN_DIR" 2>/dev/null || echo "$RUN_DIR")
-    if [[ -n $_wbase && -d $_wbase && $_wbase != "$_curr" ]]; then
-        _bver=$(_dir_version "$_wbase")
-        diff_warning_files "$_wbase" "$RUN_DIR" \
-            "$RUN_DIR/warnings-diff-baseline.txt" "$_bver" "$RUN_VERSION" > /dev/null
-        info "  warnings-diff-baseline.txt written"
-    fi
+# Baseline diff — this label's pinned warnings baseline (KT-007)
+_wbase=$(report_baseline_for "$REPORT_DIR" warnings-baseline "$RUN_DIR")
+if [[ -n $_wbase ]]; then
+    _bver=$(_dir_version "$_wbase")
+    diff_warning_files "$_wbase" "$RUN_DIR" \
+        "$RUN_DIR/warnings-diff-baseline.txt" "$_bver" "$RUN_VERSION" > /dev/null
+    info "  warnings-diff-baseline.txt written"
 fi
 
 # ── warnings-summary.txt ──────────────────────────────────────────────────────

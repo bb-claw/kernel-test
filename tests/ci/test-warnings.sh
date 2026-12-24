@@ -128,4 +128,22 @@ diff_txt=$(cat "$new_run/warnings-diff-prev.txt")
 assert_contains "$diff_txt" "NEW WARNINGS"             "new warnings section present"
 assert_contains "$diff_txt" "newly introduced warning" "specific warning listed in diff"
 
+begin_test "between-run diff: linux-next run compares with the previous linux-next run"
+tmpdir; bdir="$_LAST_TMPDIR"
+tmpdir; report_dir="$_LAST_TMPDIR"
+ln_old="$report_dir/linux-next-7.3-2026-01-01_08-00-00-next-20260101"
+ml_old="$report_dir/mainline-7.2-2026-01-01_09-00-00-v7.2-rc98"
+mkdir -p "$ln_old" "$ml_old"
+printf '' > "$ln_old/warnings-tinyconfig-x86_64.txt"
+printf '' > "$ml_old/warnings-tinyconfig-x86_64.txt"
+new_run="$report_dir/linux-next-7.3-2026-01-02_08-00-00-next-20260102"
+mkdir -p "$new_run"
+make_build "$bdir" tinyconfig x86_64 PASS
+add_warning "$bdir" tinyconfig x86_64 "next-only warning"
+run_warnings "$new_run" "$bdir" tinyconfig x86_64
+assert_file_exists "$new_run/warnings-diff-prev.txt" "diff-prev.txt written"
+diff_txt=$(cat "$new_run/warnings-diff-prev.txt")
+assert_contains "$diff_txt" "Old: $ln_old" "previous linux-next run used"
+assert_not_contains "$diff_txt" "v7.2-rc98" "mainline run not used for a linux-next run"
+
 finish
