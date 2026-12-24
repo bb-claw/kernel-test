@@ -131,9 +131,17 @@ VM tests run under Toybox sh (POSIX only). Critical pitfalls:
 
 @memory/project.md
 @memory/workflows.md
-@memory/config-profiles.md
-@memory/test-inventory.md
-@memory/code-quality.md
-@memory/patch-workflow.md
-@/home/benni/.claude/RTK.md
-@memory/codebase-analysis.md
+
+### Read on demand
+
+The files below are **not** loaded at launch (`@imports` are, and cost context in every
+session). Read the matching one first; `.claude/rules/` repeats the pointer when you open
+a matching path. `make lint` checks this table, the rules and the launch budget.
+
+| Read | Before you |
+|---|---|
+| `memory/code-quality.md` | edit any script (Toybox + bash pitfalls), change a hook, or open a PR (review checklist) |
+| `memory/test-inventory.md` | add, rename or remove a VM test |
+| `memory/config-profiles.md` | touch `configs/`, `presets/` or a profile in `lib/build.sh` |
+| `memory/patch-workflow.md` | write, verify or review a kernel patch |
+| `memory/codebase-analysis.md` | navigate the C sources (`tests/ns`, `tests/programs`) with codegraph, or check rtk savings |

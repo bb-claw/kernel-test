@@ -112,3 +112,18 @@ whose target has the same label). Baseline links are never treated as runs
 
 - **Delivered by:** KT-007 (per-label-baselines)
 - **Covered by:** `tests/ci/test-KT-007-per-label-baselines.sh`
+
+### cap.dev-cycle.claude-context
+
+Claude Code launch context is limited to `CLAUDE.md` plus the core memory files
+it `@imports` (`project.md`, `workflows.md`), under a 48 KB budget
+(`CLAUDE_CONTEXT_MAX_KB`). Every other `memory/*.md` is reachable on demand
+through CLAUDE.md's "Read on demand" table and path-scoped `.claude/rules/*.md`
+that point to the right file and section. `scripts/lint-claude-context.sh`
+(in `make lint`, pre-push and CI) rejects absolute or missing imports, budget
+overruns, unreachable memory files, rules without `paths:`, dead globs, and
+pointers to missing files.
+
+- **Delivered by:** KT-008 (claude-context)
+- **Covered by:** `tests/ci/test-KT-008-claude-context.sh`
+

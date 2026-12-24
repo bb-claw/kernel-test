@@ -8,7 +8,7 @@
 |---|---|---|
 | `pre-commit` | every commit | shellcheck on staged `.sh` files; executable bit on staged `tests/**/*.sh`; guard against staged `build/` `cache/` `reports/` |
 | `commit-msg` | every commit | conventional commit format: `<type>[(<scope>)]: <desc>` |
-| `pre-push` | every push | shellcheck on all tracked `.sh` files; executable bit on all `tests/**/*.sh`; test-inventory coverage; design doc on `feat/*`/`fix/*` branches; context size (CLAUDE.md ≤ 150 lines, memory/*.md ≤ 150 lines); `awk` ban in VM test scripts |
+| `pre-push` | every push | shellcheck on all tracked `.sh` files; executable bit on all `tests/**/*.sh`; test-inventory coverage; design doc on `feat/*`/`fix/*` branches; context size (CLAUDE.md ≤ 150 lines, memory/*.md ≤ 150 lines) + Claude context wiring (`lint-claude-context.sh`, KT-008); `awk` ban in VM test scripts |
 | `ci-test` | `make ci-test` | `tests/ci/test-toybox-pitfalls.sh`: static grep bans `elif`, `$_varname`, bare `sh -c` in all `tests/custom/*.sh` and `tests/001_smoke.sh` |
 Skip in emergencies only: `git commit --no-verify` / `git push --no-verify`
 
