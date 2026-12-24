@@ -97,3 +97,18 @@ picks the newest run by stamp, not by name. Logic: `report_prev_run` /
 
 - **Delivered by:** KT-006 (report-run-pairing)
 - **Covered by:** `tests/ci/test-KT-006-report-run-pairing.sh`
+
+### cap.report.per-label-baseline
+
+`make baseline` / `make warnings-baseline` pin the newest run (by stamp) of the
+clone's own label — derived exactly as `report.sh` derives it — as
+`reports/baseline-<label>` / `warnings-baseline-<label>`; `RUN=<dir>` pins a
+given run under the label in its name, `BASELINE_SERIES=1` pins
+`…-<label>-<series>`. `report.sh` and `warnings.sh` diff a run only against its
+own label's pin (series pin first, then label pin, then a legacy global link
+whose target has the same label). Baseline links are never treated as runs
+(`diff.sh`, `report_prev_run`, `config-archive.sh`). Logic: `lib/baseline.sh`,
+`report_baseline_for` in `lib/common.sh`.
+
+- **Delivered by:** KT-007 (per-label-baselines)
+- **Covered by:** `tests/ci/test-KT-007-per-label-baselines.sh`
