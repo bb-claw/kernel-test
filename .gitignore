@@ -34,7 +34,8 @@ valgrind/
 bug-hunt/
 
 # Claude Code local settings (contains user-specific paths and permissions)
-.claude/
+.claude/*
+!.claude/rules/
 
 # Machine-local Makefile overrides (user-specific; presets/ handles repo defaults)
 local.mk

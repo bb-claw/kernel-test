@@ -11,6 +11,12 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ## [Unreleased]
 
+### Changed
+
+- Claude Code context diet: `CLAUDE.md` now imports only the core `memory/` files; the rest are read on
+  demand through an index table and path-scoped `.claude/rules/`. `@imports` load in full at launch, so this
+  cuts per-session project context from about 83 KB to 41 KB. `memory/*.md` is unchanged.
+
 ### Added
 
 - KT-005: `make uninstall` removes installed kernel-test kernels completely
