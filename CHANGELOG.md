@@ -13,9 +13,14 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Changed
 
-- Claude Code context diet: `CLAUDE.md` now imports only the core `memory/` files; the rest are read on
-  demand through an index table and path-scoped `.claude/rules/`. `@imports` load in full at launch, so this
-  cuts per-session project context from about 83 KB to 41 KB. `memory/*.md` is unchanged.
+- KT-008: Claude Code context diet. `CLAUDE.md` now imports only `memory/project.md` and
+  `memory/workflows.md`; the other memory files are read on demand, via a "Read on demand" table and
+  path-scoped `.claude/rules/` (bash, VM tests, C programs, configs) that point to the right file
+  and section when a matching path is opened. `@imports` load in full at launch, so this cuts
+  per-session project context from 82 KB to 41 KB. The absolute import of a personal file is gone
+  (the user-level `CLAUDE.md` loads it). `make lint` gains `scripts/lint-claude-context.sh`: imports
+  repo-relative and present, launch context ≤ 48 KB (`CLAUDE_CONTEXT_MAX_KB`), every memory file
+  reachable, every rule path-scoped, with live globs and existing pointers.
 
 ### Added
 
