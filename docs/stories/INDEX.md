@@ -28,3 +28,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-004 | shipped | ci-release-promote-bypass | Unblock the automated ci-release promote path (main ruleset bypass) |
 | KT-005 | shipped | uninstall-kernel | make uninstall / list-kernels: remove installed kernels completely, keep newest 5 |
 | KT-006 | shipped | report-run-pairing | Every run is diffed against the right previous run |
+| KT-007 | in-progress | per-label-baselines | Per-label baselines: make baseline pins reports/baseline-<label> |

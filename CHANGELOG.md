@@ -42,6 +42,17 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-007: per-label baselines. `make baseline` / `make warnings-baseline`
+  pinned the last report dir **by name** into one global `reports/baseline`
+  link. In the reports dir shared by all six clones that was always the
+  newest `stable-rc-*` run, whichever clone ran it, and every label's
+  `diff-baseline.txt` / `warnings-diff-baseline.txt` was then computed against
+  it. They now pin the newest run of the clone's own label as
+  `reports/baseline-<label>` (`RUN=<dir>` pins a given run;
+  `BASELINE_SERIES=1` pins `baseline-<label>-<series>` for the 7.1.y/7.2.y
+  stable-rc clones), and `report.sh` / `warnings.sh` use only the run's own
+  label's pin. A legacy global link is still honoured for runs of its own
+  label. `config-archive.sh` no longer indexes baseline links as runs.
 - KT-006: every run is auto-diffed against the right previous run. The label
   was read back from report dir names with `${dir%%-*}`, so `stable-rc-…`
   became `stable` and `next-…` / `linux-next-…` became `mainline`. The result:

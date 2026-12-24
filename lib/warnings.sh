@@ -200,17 +200,13 @@ if [[ -n $_prev_run ]]; then
     done
 fi
 
-# Baseline diff
-if [[ -L "$REPORT_DIR/warnings-baseline" ]]; then
-    _wbase=$(readlink -f "$REPORT_DIR/warnings-baseline" 2>/dev/null || true)
-    _wbase="${_wbase%/}"
-    _curr=$(readlink -f "$RUN_DIR" 2>/dev/null || echo "$RUN_DIR")
-    if [[ -n $_wbase && -d $_wbase && $_wbase != "$_curr" ]]; then
-        _bver=$(_dir_version "$_wbase")
-        diff_warning_files "$_wbase" "$RUN_DIR" \
-            "$RUN_DIR/warnings-diff-baseline.txt" "$_bver" "$RUN_VERSION" > /dev/null
-        info "  warnings-diff-baseline.txt written"
-    fi
+# Baseline diff — this label's pinned warnings baseline (KT-007)
+_wbase=$(report_baseline_for "$REPORT_DIR" warnings-baseline "$RUN_DIR")
+if [[ -n $_wbase ]]; then
+    _bver=$(_dir_version "$_wbase")
+    diff_warning_files "$_wbase" "$RUN_DIR" \
+        "$RUN_DIR/warnings-diff-baseline.txt" "$_bver" "$RUN_VERSION" > /dev/null
+    info "  warnings-diff-baseline.txt written"
 fi
 
 # ── warnings-summary.txt ──────────────────────────────────────────────────────
