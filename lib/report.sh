@@ -20,17 +20,7 @@ fi
 
 # ── Derive LABEL ─────────────────────────────────────────────────────────────
 
-if [[ -z ${LABEL:-} ]]; then
-    if [[ -n ${STABLE_RELEASE:-} ]]; then
-        LABEL=stable
-    elif [[ $KERNEL_TREE == *linux-next* ]]; then
-        LABEL=linux-next
-    elif [[ $KERNEL_VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        LABEL=stable
-    else
-        LABEL=mainline
-    fi
-fi
+LABEL=$(derive_report_label "$KERNEL_VERSION")
 
 # Extract major.minor for the dir name
 if [[ $KERNEL_VERSION =~ ^v([0-9]+\.[0-9]+) ]]; then
@@ -493,16 +483,12 @@ if [[ -n $_prev ]]; then
     "$_DIFF" "$_prev" "$RUN_DIR" "$RUN_DIR/diff-prev.txt" || true
 fi
 
-# Also diff vs pinned baseline when set
-if [[ -L "$REPORT_DIR/baseline" ]]; then
-    _base=$(readlink -f "$REPORT_DIR/baseline" 2>/dev/null || true)
-    _base="${_base%/}"
-    _curr=$(readlink -f "$RUN_DIR" 2>/dev/null || echo "$RUN_DIR")
-    if [[ -n $_base && -d $_base && $_base != "$_curr" ]]; then
-        printf '\n'
-        info "Diff vs baseline ($(basename "$_base")):"
-        "$_DIFF" "$_base" "$RUN_DIR" "$RUN_DIR/diff-baseline.txt" || true
-    fi
+# Also diff vs this label's pinned baseline when set (KT-007)
+_base=$(report_baseline_for "$REPORT_DIR" baseline "$RUN_DIR")
+if [[ -n $_base ]]; then
+    printf '\n'
+    info "Diff vs baseline ($(basename "$_base")):"
+    "$_DIFF" "$_base" "$RUN_DIR" "$RUN_DIR/diff-baseline.txt" || true
 fi
 
 # ── Warning analysis ──────────────────────────────────────────────────────────

@@ -104,4 +104,15 @@ assert_eq "$(report_prev_run mainline-7.3-2026-01-01_10-00-00-v7.3-rc7 "${runs[@
 assert_eq "$(report_prev_run next-7.4-2026-01-06_10-00-00-v7.4-rc2 "${runs[@]}")" \
     "" "first run of a label: nothing"
 
+begin_test "derive_report_label: same rules report.sh always used"
+assert_eq "$(LABEL=stable-rc derive_report_label v7.3.1-rc1)"                       "stable-rc"  "LABEL wins"
+assert_eq "$(LABEL='' STABLE_RELEASE=7.3 derive_report_label v7.3.1)"               "stable"     "STABLE_RELEASE"
+assert_eq "$(LABEL='' STABLE_RELEASE='' KERNEL_TREE=/x/linux-next derive_report_label v7.4-rc1)" "linux-next" "linux-next tree"
+assert_eq "$(LABEL='' STABLE_RELEASE='' KERNEL_TREE=/x/linux derive_report_label v7.3.2)"        "stable"     "vX.Y.Z"
+assert_eq "$(LABEL='' STABLE_RELEASE='' KERNEL_TREE=/x/linux derive_report_label v7.4-rc1)"      "mainline"   "rc → mainline"
+
+begin_test "report_baseline_name"
+assert_eq "$(report_baseline_name baseline stable-rc)"              "baseline-stable-rc"              "label pin"
+assert_eq "$(report_baseline_name warnings-baseline stable-rc 7.1)" "warnings-baseline-stable-rc-7.1" "series pin"
+
 finish

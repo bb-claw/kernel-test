@@ -87,4 +87,21 @@ make_report "$DATA_REPO/reports" "mainline-7.2-2026-01-01_10-00-00-v7.2-rc1" \
 assert_file_exists "$DATA_REPO/configs/archive_failed/index.txt"  "failed index.txt"
 assert_file_exists "$DATA_REPO/configs/archive_failed/index.html" "failed index.html"
 
+# ── Baseline links are not report dirs (KT-007) ───────────────────────────────
+
+begin_test "baseline-<label> / warnings-baseline-<label> links are skipped"
+setup_data_repo
+SHA="cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333"
+make_report "$DATA_REPO/reports" "stable-rc-7.3-2026-01-01_10-00-00-v7.3.1-rc1" \
+    tinyconfig x86_64 "$SHA" PASS FAIL
+for l in baseline baseline-stable-rc baseline-stable-rc-7.3 warnings-baseline-stable-rc; do
+    ln -s "stable-rc-7.3-2026-01-01_10-00-00-v7.3.1-rc1" "$DATA_REPO/reports/$l"
+done
+"$REPO/scripts/config-archive.sh" > /dev/null 2>&1
+n=$(find "$DATA_REPO/configs/archive_failed" -name "kconfig-*${SHA}*" | wc -l)
+assert_eq "$n" "1" "archived once, from the real run only"
+f=$(find "$DATA_REPO/configs/archive_failed" -name "kconfig-*${SHA}*" -printf '%f')
+assert_contains "$f" "v7.3.1-rc1" "version taken from the run name, not a link name"
+assert_not_contains "$(cat "$DATA_REPO/configs/archive_failed/index.txt")" "baseline" "no baseline link in the index"
+
 finish

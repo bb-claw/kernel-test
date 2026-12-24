@@ -375,3 +375,65 @@ report_prev_run() {
     d=${same:-$any}
     [[ -z $d ]] || printf '%s\n' "$d"
 }
+
+# derive_report_label KVER — the label report.sh files a run under: LABEL when
+# set (presets set it), else STABLE_RELEASE → stable, a linux-next tree →
+# linux-next, a vX.Y.Z version → stable, otherwise mainline.
+derive_report_label() {
+    local kver="${1:-}"
+    if [[ -n ${LABEL:-} ]]; then
+        printf '%s\n' "$LABEL"
+    elif [[ -n ${STABLE_RELEASE:-} ]]; then
+        echo stable
+    elif [[ ${KERNEL_TREE:-} == *linux-next* ]]; then
+        echo linux-next
+    elif [[ $kver =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo stable
+    else
+        echo mainline
+    fi
+}
+
+# ── Pinned baselines ─────────────────────────────────────────────────────────
+# A baseline is a symlink in REPORT_DIR to one run dir. KIND is "baseline"
+# (test results, diff-baseline.txt) or "warnings-baseline"
+# (warnings-diff-baseline.txt). Every clone writes into one shared reports dir,
+# so baselines are per label (KT-007):
+#   <kind>-<label>-<series>   pinned with BASELINE_SERIES=1 (stable-rc-7.1 vs -7.2)
+#   <kind>-<label>            the default pin
+#   <kind>                    legacy global link; honoured only when it points
+#                             at a run of the same label
+# Symlinks are invisible to the `find -type d` run listings.
+
+# report_baseline_name KIND LABEL [SERIES] — the link name to pin.
+report_baseline_name() {
+    local kind="$1" label="$2" series="${3:-}"
+    if [[ -n $series ]]; then
+        printf '%s-%s-%s\n' "$kind" "$label" "$series"
+    else
+        printf '%s-%s\n' "$kind" "$label"
+    fi
+}
+
+# report_baseline_for REPORT_DIR KIND RUN — print the baseline dir RUN should be
+# diffed against (most specific link first), or nothing. A baseline that is RUN
+# itself does not count.
+report_baseline_for() {
+    local rdir="${1%/}" kind="$2" run="${3%/}" label series link target self
+    _report_parse "$run"
+    label=$RP_LABEL series=$RP_SERIES
+    self=$(readlink -f "$run" 2>/dev/null || printf '%s' "$run")
+    for link in ${series:+"$rdir/$(report_baseline_name "$kind" "$label" "$series")"} \
+                "$rdir/$(report_baseline_name "$kind" "$label")" "$rdir/$kind"; do
+        [[ -L $link ]] || continue
+        target=$(readlink -f "$link" 2>/dev/null) || continue
+        [[ -d $target && $target != "$self" ]] || continue
+        if [[ $link == "$rdir/$kind" ]]; then
+            _report_parse "$target"
+            [[ $RP_LABEL == "$label" ]] || continue
+        fi
+        printf '%s\n' "$target"
+        return 0
+    done
+    return 0
+}
