@@ -303,3 +303,75 @@ detect_lld() {
     fi
     [[ "$(printf '%s\n' "$LLD_MIN" "$LLD_VERSION" | sort -V | head -1)" == "$LLD_MIN" ]]
 }
+
+# ── Report dir names ─────────────────────────────────────────────────────────
+# report.sh names each run <label>-<series>-<YYYY-MM-DD_HH-MM-SS>-<kver>, e.g.
+#   stable-rc-7.1-2026-08-07_15-16-37-v7.1.8-rc1
+# <label> is LABEL verbatim: presets write mainline / stable-rc / next, auto
+# detection writes stable / linux-next / mainline, and LABEL= may be anything.
+# It may contain '-', so it is everything before -<series>-<stamp>-, never
+# ${name%%-*} (that turned stable-rc into stable and next into mainline).
+REPORT_STAMP_RE='[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}'
+REPORT_NAME_RE="^(.+)-([^-]+)-(${REPORT_STAMP_RE})-(.+)\$"
+
+# _report_parse DIR — set RP_LABEL, RP_SERIES, RP_STAMP for one report dir
+# without a subshell (report dirs number in the thousands). Old pre-label dirs
+# (YYYY-MM-DD_HH-MM-SS_<ver>) count as mainline with no series.
+_report_parse() {
+    local b="${1%/}"
+    b="${b##*/}"
+    RP_LABEL=mainline RP_SERIES='' RP_STAMP=''
+    if [[ $b =~ $REPORT_NAME_RE ]]; then
+        RP_LABEL=${BASH_REMATCH[1]} RP_SERIES=${BASH_REMATCH[2]} RP_STAMP=${BASH_REMATCH[3]}
+    elif [[ $b =~ ($REPORT_STAMP_RE) ]]; then
+        RP_STAMP=${BASH_REMATCH[1]}
+    fi
+}
+
+report_label_of()  { _report_parse "$1"; printf '%s\n' "$RP_LABEL"; }
+report_series_of() { _report_parse "$1"; printf '%s\n' "$RP_SERIES"; }
+report_stamp_of()  { _report_parse "$1"; printf '%s\n' "$RP_STAMP"; }
+
+# report_newest_run DIR... — print the run with the latest stamp (not the last
+# by name: "stable-rc-…" sorts after every "mainline-…" whatever its date).
+report_newest_run() {
+    local d best='' best_stamp=''
+    for d in "$@"; do
+        _report_parse "$d"
+        if [[ -z $best || ! $RP_STAMP < $best_stamp ]]; then
+            best=$d best_stamp=$RP_STAMP
+        fi
+    done
+    [[ -z $best ]] || printf '%s\n' "$best"
+}
+
+# report_prev_run RUN DIR... — print the run RUN should be compared with:
+# same label, stamped strictly before RUN; the newest one of RUN's series
+# (major.minor) if there is one, else the newest one of the label. Prints
+# nothing when there is none.
+# Series first because the stable-rc-7.1 / -7.2 / rolling clones share the
+# label "stable-rc" and interleave in one reports dir: a 7.1.y run must not be
+# diffed against a 7.3.y run. A new mainline series (7.4-rc1) still finds the
+# last 7.3 run through the label fallback.
+report_prev_run() {
+    local run="${1%/}" d label series stamp
+    local same='' same_stamp='' any='' any_stamp=''
+    shift
+    _report_parse "$run"
+    label=$RP_LABEL series=$RP_SERIES stamp=$RP_STAMP
+    for d in "$@"; do
+        d="${d%/}"
+        [[ ${d##*/} == "${run##*/}" ]] && continue
+        _report_parse "$d"
+        [[ $RP_LABEL == "$label" ]] || continue
+        [[ -z $stamp || $RP_STAMP < $stamp ]] || continue
+        if [[ -z $any || ! $RP_STAMP < $any_stamp ]]; then
+            any=$d any_stamp=$RP_STAMP
+        fi
+        if [[ $RP_SERIES == "$series" ]] && [[ -z $same || ! $RP_STAMP < $same_stamp ]]; then
+            same=$d same_stamp=$RP_STAMP
+        fi
+    done
+    d=${same:-$any}
+    [[ -z $d ]] || printf '%s\n' "$d"
+}

@@ -55,4 +55,53 @@ setup_kernel_tree "7.1" ".3"
 ver2=$(KERNEL_TREE="$KERNEL_TREE" read_kernel_makefile_version)
 assert_eq "$ver2" "v7.1.3" "stable tag format"
 
+# ── report dir names ──────────────────────────────────────────────────────────
+
+begin_test "report_label_of: label is LABEL verbatim, dashes included"
+assert_eq "$(report_label_of mainline-7.2-2026-01-01_10-00-00-v7.2-rc1)"        "mainline"   "mainline"
+assert_eq "$(report_label_of stable-7.1-2026-01-01_10-00-00-v7.1.3)"            "stable"     "stable"
+assert_eq "$(report_label_of longterm-6.12-2026-01-01_10-00-00-v6.12.9)"        "longterm"   "longterm"
+assert_eq "$(report_label_of stable-rc-7.1-2026-08-07_15-16-37-v7.1.8-rc1)"     "stable-rc"  "stable-rc (preset) is not stable"
+assert_eq "$(report_label_of next-7.4-2026-11-01_10-00-00-v7.4-rc3)"            "next"       "next (preset) is not mainline"
+assert_eq "$(report_label_of linux-next-7.3-2026-01-01_10-00-00-next-20260101)" "linux-next" "linux-next keeps its dash"
+assert_eq "$(report_label_of dev-7.4-2026-11-21_21-14-11-v7.4-rc3)"             "dev"        "custom LABEL="
+assert_eq "$(report_label_of mainline-unknown-2026-01-01_10-00-00-unknown)"     "mainline"   "unparseable kernel version"
+assert_eq "$(report_label_of /r/stable-rc-7.3-2026-12-21_23-02-15-v7.3.11-rc1/)" "stable-rc" "path prefix + trailing slash"
+assert_eq "$(report_label_of 2025-12-01_10-00-00_v7.1)"                         "mainline"   "pre-label dir"
+
+begin_test "report_series_of / report_stamp_of"
+assert_eq "$(report_series_of stable-rc-7.1-2026-08-07_15-16-37-v7.1.8-rc1)" "7.1"                 "series"
+assert_eq "$(report_stamp_of  stable-rc-7.1-2026-08-07_15-16-37-v7.1.8-rc1)" "2026-08-07_15-16-37" "stamp"
+assert_eq "$(report_series_of 2025-12-01_10-00-00_v7.1)"                     ""                    "pre-label: no series"
+assert_eq "$(report_stamp_of  2025-12-01_10-00-00_v7.1)"                     "2025-12-01_10-00-00" "pre-label: stamp"
+
+begin_test "report_newest_run: by stamp, not by name"
+assert_eq "$(report_newest_run stable-rc-7.1-2026-01-01_10-00-00-v7.1.8-rc1 mainline-7.4-2026-01-02_10-00-00-v7.4-rc1)" \
+    "mainline-7.4-2026-01-02_10-00-00-v7.4-rc1" "newer mainline beats name-later stable-rc"
+assert_eq "$(report_newest_run)" "" "no runs: empty"
+
+begin_test "report_prev_run: same label, earlier, same series first"
+runs=(
+    stable-rc-7.1-2026-01-01_10-00-00-v7.1.8-rc1
+    stable-rc-7.3-2026-01-02_10-00-00-v7.3.1-rc1
+    stable-7.1-2026-01-03_10-00-00-v7.1.8
+    stable-rc-7.1-2026-01-04_10-00-00-v7.1.9-rc1
+    stable-rc-7.1-2026-01-09_10-00-00-v7.1.10-rc1
+    mainline-7.3-2026-01-01_10-00-00-v7.3-rc7
+    mainline-7.4-2026-01-05_10-00-00-v7.4-rc1
+    2025-12-01_10-00-00_v7.2
+)
+assert_eq "$(report_prev_run stable-rc-7.1-2026-01-05_10-00-00-v7.1.9-rc2 "${runs[@]}")" \
+    "stable-rc-7.1-2026-01-04_10-00-00-v7.1.9-rc1" "newest earlier same-series run; later and other-series skipped"
+assert_eq "$(report_prev_run stable-rc-7.2-2026-01-05_10-00-00-v7.2.1-rc1 "${runs[@]}")" \
+    "stable-rc-7.1-2026-01-04_10-00-00-v7.1.9-rc1" "no same-series run: newest earlier run of the label"
+assert_eq "$(report_prev_run stable-7.1-2026-01-05_10-00-00-v7.1.9 "${runs[@]}")" \
+    "stable-7.1-2026-01-03_10-00-00-v7.1.8" "stable never pairs with stable-rc"
+assert_eq "$(report_prev_run mainline-7.4-2026-01-06_10-00-00-v7.4-rc2 "${runs[@]}")" \
+    "mainline-7.4-2026-01-05_10-00-00-v7.4-rc1" "mainline same series"
+assert_eq "$(report_prev_run mainline-7.3-2026-01-01_10-00-00-v7.3-rc7 "${runs[@]}")" \
+    "2025-12-01_10-00-00_v7.2" "itself skipped; pre-label dir still counts as earlier mainline"
+assert_eq "$(report_prev_run next-7.4-2026-01-06_10-00-00-v7.4-rc2 "${runs[@]}")" \
+    "" "first run of a label: nothing"
+
 finish
