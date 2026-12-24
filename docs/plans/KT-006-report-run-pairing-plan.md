@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-006-report-run-pairing.md`](../stories/KT-006-report-run-pairing.md)
 **Branch**: `slob/report-label-linux-next` (PR #163)
-**Status**: in-progress  # in-progress → shipped
+**Status**: shipped  # in-progress → shipped
 
 ---
 
@@ -120,7 +120,7 @@ being called in `$(…)`, so a whole lookup takes ~0.3 s.
 - [x] `README.md`: no target or variable changed; no update needed
 - [x] `memory/workflows.md`: `make diff` pairing rule
 - [x] `docs/CAPABILITIES.md`: `cap.report.prev-run-pairing`
-- [ ] `docs/stories/INDEX.md` row → `shipped` after merge
+- [x] `docs/stories/INDEX.md` row → `shipped` (PR #163 merged as fb5071d)
 
 ---
 
@@ -160,6 +160,23 @@ make lint && make verify-traceability
 |---|---|
 | Story §7 (out-of-scope) not violated | ✅ |
 | New CAPs from story §9 all appear in `docs/CAPABILITIES.md` | ✅ |
-| `make verify-traceability` passes | ⏳ |
-| `make dev-test` passes | ⏳ |
+| `make verify-traceability` passes | ✅ |
+| `make dev-test` passes | ✅ paths=63/71 (88%), 362s, `SEED=301372499` |
 | `memory/` files updated where applicable | ✅ |
+
+### Lens 4 — Real-data replay (post-merge, 2026-12-24)
+
+`report_prev_run` from merged `dev` (fb5071d) replayed over every run in
+`~/git/kernel-test-data/reports` (1,411 dirs). Before: stable-rc 0/409 runs
+had `diff-prev.txt`, and stable runs were paired with stable-rc runs.
+
+| Label | Runs | Paired | Via series fallback | Unpaired = first run of the label |
+|---|---|---|---|---|
+| `mainline` | 850 | 849 | 2 | 1 |
+| `stable-rc` | 409 | 408 | 2 (first 7.2 / 7.3 run) | 1 |
+| `stable` | 141 | 140 | 2 | 1 |
+| `dev` | 10 | 9 | 1 | 1 |
+| `next` | 1 | 0 | 0 | 1 |
+
+CI on PR #163: `lint → programs → ci-test` pass (1m55s).
+
