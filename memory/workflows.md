@@ -84,12 +84,12 @@ make ccache-status                                    # show active CCACHE_DIR +
 ### Regression diff / baseline
 
 ```sh
-make diff                                             # auto-detect latest two same-label runs
+make diff                                             # newest run (by stamp) vs its previous run
 make diff OLD=reports/mainline-...-rc1 NEW=reports/mainline-...-rc2
 make baseline                                         # pin latest run; future runs auto-diff against it
 ```
 
-`lib/diff.sh` compares per-test: `PASS→FAIL` = regression, `FAIL→PASS` = fix.
+`lib/diff.sh` compares per-test: `PASS→FAIL` = regression, `FAIL→PASS` = fix. "Previous run" (auto-diff, warnings, bare `make diff`) = newest *earlier* run with the same label read verbatim from the dir name (`stable-rc`, `next`, …), same series first (`report_prev_run`, KT-006).
 
 ### Warning analysis
 

@@ -83,3 +83,17 @@ markers and the `make uninstall` plan for the current `KEEP`; read-only.
 
 - **Delivered by:** KT-005 (uninstall-kernel)
 - **Covered by:** `tests/ci/test-KT-005-uninstall-kernel.sh`
+
+### cap.report.prev-run-pairing
+
+Every run's auto-diffs (`diff-prev.txt` from `lib/diff.sh`,
+`warnings-diff-prev.txt` from `lib/warnings.sh`) compare it with the newest
+**earlier** run of the **same label**, read verbatim from the report dir name
+(`stable-rc`, `next`, `linux-next`, any `LABEL=`), preferring the same series
+(major.minor) and falling back to the label's newest. Never another label,
+never a later run; the first run of a label gets no diff. A bare `make diff`
+picks the newest run by stamp, not by name. Logic: `report_prev_run` /
+`report_newest_run` in `lib/common.sh`.
+
+- **Delivered by:** KT-006 (report-run-pairing)
+- **Covered by:** `tests/ci/test-KT-006-report-run-pairing.sh`
