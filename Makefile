@@ -284,6 +284,7 @@ verify-traceability:
 # Context-size enforcement only — fast subset of lint for quick local checks.
 lint-context:
 	$(Q)scripts/lint-context.sh
+	$(Q)scripts/lint-claude-context.sh
 
 # Tier 2: fixture-based harness self-tests. Does not build kernels or run QEMU.
 # 'make test' already targets the kernel VM tests — this target is separate.

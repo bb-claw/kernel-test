@@ -68,6 +68,7 @@ fi
 
 info "context size enforcement ..."
 bash "$REPO_ROOT/scripts/lint-context.sh" || rc=1
+bash "$REPO_ROOT/scripts/lint-claude-context.sh" || rc=1
 
 # ── 5. test-inventory coverage ────────────────────────────────────────────────
 
