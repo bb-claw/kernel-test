@@ -1,7 +1,7 @@
 ---
 id: KT-007
 slug: per-label-baselines
-status: in-progress    # draft → ready → in-progress → shipped
+status: shipped        # draft → ready → in-progress → shipped
 created: 2026-12-24
 owner: "@bb-claw"
 branch: "feat/KT-007-per-label-baselines"

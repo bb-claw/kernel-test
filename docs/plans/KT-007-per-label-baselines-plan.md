@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-007-per-label-baselines.md`](../stories/KT-007-per-label-baselines.md)
 **Branch**: `feat/KT-007-per-label-baselines`
-**Status**: in-progress  # in-progress → shipped
+**Status**: shipped  # in-progress → shipped
 
 ---
 
@@ -122,7 +122,7 @@ mainline) now lives in one function, `derive_report_label`, which both use.
 - [x] `README.md` updated (make targets table)
 - [x] `memory/` files updated (workflows.md, project.md); CLAUDE.md key command
 - [x] `docs/CAPABILITIES.md`: `cap.report.per-label-baseline`
-- [ ] `docs/stories/INDEX.md` row → `shipped` after merge
+- [x] `docs/stories/INDEX.md` row → `shipped` (PR #165 merged as 5bb92b3)
 
 ---
 
@@ -167,3 +167,28 @@ make ci-test && make lint && make verify-traceability && make dev-test
 | `make verify-traceability` passes | ✅ |
 | `make dev-test` passes | ✅ paths=64/71 (90%), 235s, `SEED=758313820` |
 | `memory/` files updated where applicable | ✅ |
+
+### Lens 4 — Real-host check (post-merge, 2026-12-24)
+
+CI on PR #165: `lint → programs → ci-test` pass (2m7s). The four stable clones
+on bb-82jq were fast-forwarded to 5bb92b3; `stable-rc-7.1` / `-7.2` were moved
+off the stale `feat/KT-002` branch first.
+
+For each clone, this is what `make baseline` would pin, computed read-only
+with the clone's own preset (`LABEL` / `STABLE_RELEASE` / `KERNEL_TREE`) over
+the real reports dir. Nothing was written; the reports dir holds 0 symlinks.
+Before KT-007, **every** clone would have pinned the last dir by name,
+`stable-rc-7.3-2026-12-21_23-02-15-v7.3.11-rc1`, into one global link.
+
+| Clone | Derived label | `make baseline` pins |
+|---|---|---|
+| `kernel-test` | mainline | `baseline-mainline` → `mainline-7.4-2026-12-24_09-35-05-v7.4-rc5` |
+| `kernel-test-stable` | stable | `baseline-stable` → `stable-7.3-2026-12-19_17-42-16-v7.3.10` |
+| `kernel-test-stable-rc` | stable-rc | `baseline-stable-rc` → `stable-rc-7.3-2026-12-21_23-02-15-v7.3.11-rc1` |
+| `kernel-test-stable-rc-7.1` | stable-rc | same label-wide pin (newest stable-rc is 7.3) — use `RUN=<7.1 run> BASELINE_SERIES=1` |
+| `kernel-test-stable-rc-7.2` | stable-rc | same — use `RUN=<7.2 run> BASELINE_SERIES=1` |
+| `kernel-test-next` | next | `baseline-next` → `next-7.2-2026-11-28_14-30-21-v7.2-rc6` |
+
+The 7.1 / 7.2 rows confirm the documented edge case (story §6): in the pinned
+series clones a plain `make baseline` picks the label's newest run overall.
+
