@@ -13,18 +13,15 @@ REPORT_DIR="${REPORT_DIR:-reports}"
 
 OUTPUT=''
 if [[ $# -eq 0 ]]; then
+    # Newest run by timestamp (any label), and the run it follows (same label,
+    # same series preferred) — the same pairing report.sh uses for diff-prev.
     mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
         ! -name baseline | sort)
     [[ ${#_runs[@]} -ge 1 ]] || die "No runs found in $REPORT_DIR"
-    _newest_label=$(report_label_of "${_runs[-1]}")
-    _lruns=()
-    for _d in "${_runs[@]}"; do
-        [[ $(report_label_of "$_d") == "$_newest_label" ]] && _lruns+=("$_d")
-    done
-    [[ ${#_lruns[@]} -ge 2 ]] || \
-        die "Need at least 2 '$_newest_label' runs in $REPORT_DIR to diff (found ${#_lruns[@]})"
-    OLD_DIR="${_lruns[-2]}"
-    NEW_DIR="${_lruns[-1]}"
+    NEW_DIR=$(report_newest_run "${_runs[@]}")
+    OLD_DIR=$(report_prev_run "$NEW_DIR" "${_runs[@]}")
+    [[ -n $OLD_DIR ]] || \
+        die "No earlier '$(report_label_of "$NEW_DIR")' run in $REPORT_DIR to diff ${NEW_DIR##*/} against"
 elif [[ $# -ge 2 && $# -le 3 ]]; then
     OLD_DIR="${1%/}"
     NEW_DIR="${2%/}"
