@@ -24,6 +24,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- release v0.1.24: bump VERSION so `ci-release` can promote dev → main
+  (v0.1.23 is tagged). Ships KT-005 (`make uninstall` / `list-kernels`),
+  KT-006 (report run pairing), KT-007 (per-label baselines) and KT-008
+  (Claude context diet) to `main`, and so to the hetzner-staging pipelines.
 - KT-005: `make uninstall` removes installed kernel-test kernels completely
   (image, initramfs, System.map, preset, conf, `/lib/modules`, DKMS); with no
   target it keeps the newest `KEEP=5` (running kernel counted) and removes
