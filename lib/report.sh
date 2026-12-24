@@ -491,9 +491,7 @@ _prev=''
 for _d in "${_prev_runs[@]}"; do
     _db="${_d##*/}"
     [[ $_db == "$_run_base" ]] && continue
-    _seg="${_db%%-*}"
-    case "$_seg" in mainline|stable|longterm|linux-next) _dlabel="$_seg" ;; *) _dlabel=mainline ;; esac
-    [[ $_dlabel == "$LABEL" ]] && _prev="$_d"
+    [[ $(report_label_of "$_db") == "$LABEL" ]] && _prev="$_d"
 done
 if [[ -n $_prev ]]; then
     printf '\n'

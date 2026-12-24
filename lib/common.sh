@@ -303,3 +303,15 @@ detect_lld() {
     fi
     [[ "$(printf '%s\n' "$LLD_MIN" "$LLD_VERSION" | sort -V | head -1)" == "$LLD_MIN" ]]
 }
+
+# Label of a report dir from its basename (<label>-<major.minor>-<stamp>-<ver>).
+# The label itself may contain '-' (linux-next), so ${name%%-*} is not enough.
+# Unknown or pre-label dirs (old YYYY-MM-DD_... format) count as mainline.
+report_label_of() {
+    local b="${1##*/}"
+    case "$b" in
+        linux-next-*) echo linux-next ;;
+        mainline-*|stable-*|longterm-*) echo "${b%%-*}" ;;
+        *) echo mainline ;;
+    esac
+}

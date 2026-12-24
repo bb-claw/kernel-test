@@ -42,6 +42,14 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- Report labels: `linux-next` runs are now matched against earlier
+  `linux-next` runs. Report dirs are named `<label>-<ver>-<stamp>-…` and the
+  label was read back with `${dir%%-*}`, which turns `linux-next-…` into
+  `linux` → `mainline`; so `report.sh` never found a previous linux-next run
+  to auto-diff against, and `warnings.sh` labelled a linux-next run
+  `mainline` and diffed its warnings against a mainline run. One
+  `report_label_of` helper in `lib/common.sh` replaces the five copies in
+  `diff.sh`, `report.sh` and `warnings.sh`.
 - KT-004: hardened the SH-029 `ci-release-promote` step (now
   `scripts/ci-release-promote.sh`) and fixed the `main` ruleset so the
   automated promote succeeds. The ruleset's required status-check context was

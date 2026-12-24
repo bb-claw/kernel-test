@@ -55,4 +55,14 @@ setup_kernel_tree "7.1" ".3"
 ver2=$(KERNEL_TREE="$KERNEL_TREE" read_kernel_makefile_version)
 assert_eq "$ver2" "v7.1.3" "stable tag format"
 
+# ── report_label_of ───────────────────────────────────────────────────────────
+
+begin_test "report_label_of"
+assert_eq "$(report_label_of mainline-7.2-2026-01-01_10-00-00-v7.2-rc1)" "mainline"   "mainline"
+assert_eq "$(report_label_of stable-7.1-2026-01-01_10-00-00-v7.1.3)"    "stable"     "stable"
+assert_eq "$(report_label_of longterm-6.12-2026-01-01_10-00-00-v6.12.9)" "longterm"  "longterm"
+assert_eq "$(report_label_of linux-next-7.3-2026-01-01_10-00-00-next-20260101)" "linux-next" "linux-next keeps its dash"
+assert_eq "$(report_label_of reports/linux-next-7.3-2026-01-01_10-00-00-x)" "linux-next" "path prefix stripped"
+assert_eq "$(report_label_of 2025-12-01_10-00-00_v7.1)"                 "mainline"   "pre-label dir"
+
 finish

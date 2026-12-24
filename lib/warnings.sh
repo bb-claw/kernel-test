@@ -22,13 +22,8 @@ else
 fi
 [[ -n $RUN_DIR && -d $RUN_DIR ]] || die "No report dir found in $REPORT_DIR"
 
-# Extract label from dir basename (first segment before first -)
 _rbase="${RUN_DIR##*/}"
-_seg="${_rbase%%-*}"
-case "$_seg" in
-    mainline|stable|longterm|linux-next) LABEL="$_seg" ;;
-    *) LABEL=mainline ;;
-esac
+LABEL=$(report_label_of "$_rbase")
 
 # Extract version from dir name (part after last timestamp segment)
 if [[ $_rbase =~ [0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}-(.+)$ ]]; then
@@ -124,9 +119,7 @@ mapfile -t _all_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
     ! -name baseline ! -name warnings-baseline | sort)
 for _d in "${_all_runs[@]}"; do
     [[ "$_d" == "$RUN_DIR" ]] && continue
-    _dseg="${_d##*/}"; _dseg="${_dseg%%-*}"
-    case "$_dseg" in mainline|stable|longterm|linux-next) _dlabel="$_dseg" ;; *) _dlabel=mainline ;; esac
-    [[ "$_dlabel" == "$LABEL" ]] && _prev_run="$_d"
+    [[ $(report_label_of "$_d") == "$LABEL" ]] && _prev_run="$_d"
 done
 
 # Extract version from a report dir name

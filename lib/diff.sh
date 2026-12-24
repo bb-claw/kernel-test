@@ -16,13 +16,10 @@ if [[ $# -eq 0 ]]; then
     mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
         ! -name baseline | sort)
     [[ ${#_runs[@]} -ge 1 ]] || die "No runs found in $REPORT_DIR"
-    _newest_seg="${_runs[-1]##*/}"; _newest_seg="${_newest_seg%%-*}"
-    case "$_newest_seg" in mainline|stable|longterm|linux-next) _newest_label="$_newest_seg" ;; *) _newest_label=mainline ;; esac
+    _newest_label=$(report_label_of "${_runs[-1]}")
     _lruns=()
     for _d in "${_runs[@]}"; do
-        _seg="${_d##*/}"; _seg="${_seg%%-*}"
-        case "$_seg" in mainline|stable|longterm|linux-next) ;; *) _seg=mainline ;; esac
-        [[ $_seg == "$_newest_label" ]] && _lruns+=("$_d")
+        [[ $(report_label_of "$_d") == "$_newest_label" ]] && _lruns+=("$_d")
     done
     [[ ${#_lruns[@]} -ge 2 ]] || \
         die "Need at least 2 '$_newest_label' runs in $REPORT_DIR to diff (found ${#_lruns[@]})"
