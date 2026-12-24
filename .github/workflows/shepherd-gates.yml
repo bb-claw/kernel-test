@@ -2,7 +2,8 @@
 # Shepherd gates caller (SH-009). Acts on shepherd-agent-labelled PRs.
 # Re-fires via workflow_run when the shepherd agent workflow completes
 # (resolves the PR number by SHA lookup, defers cleanly if no PR found).
-# Pin @a0733f789845723b17afa5181d23c1f1fbcce058 to a tagged SHA from R1 onward.
+# Pinned to a tagged shepherd SHA; from v0.13.6-rc12 the pin also selects
+# the shepherd scripts the reusable workflow checks out (SH-071).
 name: shepherd-gates
 "on":
   pull_request:
