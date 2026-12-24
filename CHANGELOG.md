@@ -13,6 +13,7 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Changed
 
+- repin shepherd reusable workflows to v0.13.6-rc11 (8c6cbd9).
 - KT-008: Claude Code context diet. `CLAUDE.md` now imports only `memory/project.md` and
   `memory/workflows.md`; the other memory files are read on demand, via a "Read on demand" table and
   path-scoped `.claude/rules/` (bash, VM tests, C programs, configs) that point to the right file
