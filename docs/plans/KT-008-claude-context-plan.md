@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-008-claude-context.md`](../stories/KT-008-claude-context.md)
 **Branch**: `docs/claude-context-diet` (PR #162)
-**Status**: in-progress  # in-progress → shipped
+**Status**: shipped  # in-progress → shipped
 
 ---
 
@@ -123,7 +123,7 @@ Today's launch context is 41 KB; 48 KB leaves room for normal growth of
 - [x] `README.md`: no make target or variable changed for users
 - [x] `memory/` files updated (README.md, MEMORY.md, code-quality.md, workflows.md)
 - [x] `docs/CAPABILITIES.md`: `cap.dev-cycle.claude-context`
-- [ ] `docs/stories/INDEX.md` row → `shipped` after merge
+- [x] `docs/stories/INDEX.md` row → `shipped` (PR #162 merged as a521fcf)
 
 ---
 
@@ -172,3 +172,10 @@ When `scripts/lint-claude-context.sh` was edited in the session that wrote this
 plan, Claude Code injected `.claude/rules/bash.md` into the context as a system
 reminder. This is direct evidence that path-scoped rules load on a matching
 file (the first revision listed this as "not tested").
+
+### Lens 5 — Post-merge (2026-12-24)
+
+CI on PR #162: `lint → programs → ci-test` pass (2m0s). On merged `dev`
+(a521fcf), `scripts/lint-claude-context.sh` reports `launch context 41 KB / 48 KB
+(CLAUDE.md + 2 imports)` with no failures.
+
