@@ -84,8 +84,24 @@ make kconfig-build SUBSYSTEM=pinctrl DRIVER=pinctrl-single ARCHS="x86_64 riscv"
 
 ### Lens 3 — Self-consistency
 
-@LENS3@
+| Check | Status |
+|---|---|
+| Story §7 (out-of-scope) not violated | ✅ |
+| New CAP from story §9 appears in `docs/CAPABILITIES.md` | ✅ |
+| `make lint check-docs verify-traceability` passes | ✅ |
+| `make ci-test` passes | ✅ 62 of 62 files |
+| Acceptance test fails without the fix | ✅ |
+| `make all NO_FETCH=1 CONFIGS=tinyconfig` | ✅ 4 of 4 kernels 52/52 |
 
 ### Lens 4 — Real runs
 
-@LENS4@
+Kernel v7.4-rc5, 2026-12-25, x86_64 host.
+
+- **`make bisect`** on a kernel that really fails (6 candidate options, x86_64): baseline
+  boots, full config fails, `CONFIG_DEBUG_TEST_DRIVER_REMOVE=y` found and confirmed alone,
+  minimal config archived in the data repo. Matches the known issue in `FINDINGS.md`.
+- **`make bisect`** on a config that boots: correctly reports that it no longer fails.
+- **`make kconfig-build SUBSYSTEM=pinctrl DRIVER=pinctrl-single`** on x86_64 and riscv:
+  2 of 2 kernels 52/52.
+- **Not run for real:** bisecting a `BUILD_FAIL` config (fake build only), and a
+  full-size `rand500config` with hundreds of candidates.
