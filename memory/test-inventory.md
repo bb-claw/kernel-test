@@ -21,20 +21,20 @@ and run in filename-sorted order by `/init`. Protocol:
 | `001_print-dmesg` | Diagnostic dmesg dump — always passes; useful for post-failure inspection |
 | `010_check-proc` | `/proc`: cpuinfo, meminfo, uptime, cmdline, filesystems |
 | `020_check-sysfs` | `/sys`: kernel, block, class/net hierarchy |
-| `030_check-dmesg` | dmesg: kernel version string, no early oops/panic |
+| `030_check-dmesg` | dmesg: no BUG/Oops; WARNINGs and call traces reported as info; kernel version string |
 | `040_check-devnodes` | `/dev`: null, zero, console, urandom nodes |
 | `050_check-kernel` | `/proc/version` format, UTS fields, `/proc/sys/kernel` |
 | `060_check-tmpfs` | tmpfs write/read round-trip |
 | `070_check-proc-interrupts` | `/proc/interrupts` readable + non-empty |
 | `080_check-slabinfo` | `/proc/slabinfo` (CONFIG_SLUB_DEBUG; skip if absent) |
-| `090_check-clocksource` | Active clocksource in dmesg |
+| `090_check-clocksource` | Active clocksource in sysfs, else in dmesg |
 | `100_network-loopback` | Bring up `lo`, ping 127.0.0.1 (CONFIG_NET + CONFIG_INET) |
 | `110_tmpfs-stress` | 1 MiB write/read/verify + 20-file inode allocation on tmpfs |
 | `120_rng` | `/dev/urandom` read at 512 B and 4096 B |
-| `130_fork-exec` | fork/exec, exit-code propagation, 20 sequential forks, SIGCHLD |
+| `130_fork-exec` | fork/exec, exit-code propagation, 20 sequential forks, background child exit status |
 | `140_sysctl` | `/proc/sys` read + write/restore of hostname, pid_max, panic, swappiness |
 | `150_mmap` | VMA table via `/proc/self/maps`: count, `[stack]`, anonymous; `/proc/meminfo` AnonPages |
-| `160_signal` | `kill -0` self; SIGTERM/SIGKILL/SIGUSR1 via `/bin/kill` + busyloop target; SigBlk/SigIgn/SigCgt fields |
+| `160_signal` | `kill -0` self; SIGTERM/SIGKILL/SIGUSR1 to a sleeping process, exit status checked (all arches); SigBlk/SigIgn/SigCgt fields |
 | `170_pipe` | Basic pipe data flow, 3-process pipeline, exit-code, 1 MiB transfer, 10 sequential writes |
 | `180_timer` | `/proc/uptime` readable + advancing, epoch sanity via `date +%s`, `sleep 0`, `/proc/timer_list` |
 | `190_scheduler` | `/proc/loadavg` format, `nice -n ±N` (setpriority), context switch counters, `/proc/schedstat` |

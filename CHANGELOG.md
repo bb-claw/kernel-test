@@ -62,6 +62,13 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-009: five VM tests passed or skipped without testing anything, because
+  Toybox 0.8.14 `sh` has no `$!` and no `command` builtin. `160_signal` now
+  checks the exit status of the signalled process (and no longer eats the
+  guest's memory with a busyloop), `360_ns-setns` enters a foreign namespace,
+  `130_fork-exec` checks a background child, `030_check-dmesg` scans the kernel
+  log and `090_check-clocksource` finds the clocksource. Runs can now fail on a
+  BUG or Oops that was missed before. CI bans the unsafe shell features.
 - KT-007: per-label baselines. `make baseline` / `make warnings-baseline`
   pinned the last report dir **by name** into one global `reports/baseline`
   link. In the reports dir shared by all six clones that was always the

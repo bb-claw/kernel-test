@@ -84,4 +84,67 @@ else
     done
 fi
 
+# ── '$!' ban ─────────────────────────────────────────────────────────────────
+# '$!' is always empty in Toybox 0.8.14 sh. 'kill "$!"' then signals nothing and
+# the test can still report success. Let the child write its own PID to a file:
+#   /bin/sh -c 'echo $$ > "$PIDFILE"; exec sleep 60' &
+
+begin_test "no-background-pid-var-in-test-scripts"
+bgpid_hits=()
+for s in "${ALL_SCRIPTS[@]}"; do
+    if grep -qE '\$(!|\{!\})' < <(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null); then
+        bgpid_hits+=("$(basename "$s")")
+    fi
+done
+if [[ ${#bgpid_hits[@]} -eq 0 ]]; then
+    pass "no \$! in any test script"
+else
+    for h in "${bgpid_hits[@]}"; do
+        fail "\$! found in $h — always empty in Toybox sh; let the child write \$\$ to a file"
+    done
+fi
+
+# ── negated function call ban ────────────────────────────────────────────────
+# Toybox 0.8.14 sh ignores '!' in front of a shell function: 'if ! func' takes
+# the branch when func succeeds. External commands and '[' are not affected.
+# Use 'if func; then :; else ...; fi' instead.
+
+begin_test "no-negated-function-call-in-test-scripts"
+neg_hits=()
+for s in "${ALL_SCRIPTS[@]}"; do
+    body=$(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null) || true
+    while IFS= read -r fn; do
+        [[ -n $fn ]] || continue
+        if grep -qE "(^|[[:space:];])![[:space:]]+${fn}([[:space:];]|\$)" <<< "$body"; then
+            neg_hits+=("$(basename "$s"):$fn")
+        fi
+    done < <(grep -oE '^[[:space:]]*[a-zA-Z_][a-zA-Z0-9_]*\(\)' <<< "$body" | tr -d ' ()' || true)
+done
+if [[ ${#neg_hits[@]} -eq 0 ]]; then
+    pass "no negated function call in any test script"
+else
+    for h in "${neg_hits[@]}"; do
+        fail "'! function' found in $h — Toybox sh ignores the '!'"
+    done
+fi
+
+# ── 'command' ban ────────────────────────────────────────────────────────────
+# Toybox 0.8.14 sh has no 'command' builtin, so 'command -v X' always fails and
+# a guard built on it skips the test forever. Check the tool's output instead.
+
+begin_test "no-command-builtin-in-test-scripts"
+cmd_hits=()
+for s in "${ALL_SCRIPTS[@]}"; do
+    if grep -qE '(^|[^a-zA-Z0-9_-])command -[vV]' < <(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null); then
+        cmd_hits+=("$(basename "$s")")
+    fi
+done
+if [[ ${#cmd_hits[@]} -eq 0 ]]; then
+    pass "no 'command -v' in any test script"
+else
+    for h in "${cmd_hits[@]}"; do
+        fail "'command -v' found in $h — not available in Toybox sh, the check always fails"
+    done
+fi
+
 finish
