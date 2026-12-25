@@ -194,7 +194,7 @@ ci9_tests=(
     "F3:test-ns-scripts.sh"
     "F4:test-ns-build.sh"
     "G1:test-valgrind.sh"
-    "G2:test-toybox-pitfalls.sh"
+    "G2:test-KT-011-busybox-userland.sh"
     "G3:test-static-analysis.sh"
     "H1:test-programs-build.sh"
     "H2:test-programs-build.sh"

@@ -20,10 +20,9 @@ KERNEL_TREE="${KERNEL_TREE:?KERNEL_TREE= is required}"
 TIMEOUT="${TIMEOUT:-60}"
 BUILD_TIMEOUT="${BUILD_TIMEOUT:-1200}"
 GCC="${GCC:-gcc}"
-TOYBOX_VERSION="${TOYBOX_VERSION:-0.8.9}"
 BUILD_ONLY_CONFIGS="${BUILD_ONLY_CONFIGS:-allmodconfig randconfig}"
 
-export BUILD_DIR CACHE_DIR KERNEL_TREE TIMEOUT BUILD_TIMEOUT GCC TOYBOX_VERSION BUILD_ONLY_CONFIGS
+export BUILD_DIR CACHE_DIR KERNEL_TREE TIMEOUT BUILD_TIMEOUT GCC BUILD_ONLY_CONFIGS
 
 # ── Filename parsing ──────────────────────────────────────────────────────────
 # Format: kconfig-<config>-<arch>-<version>-<sha256>[-FAILURE-TYPE].config

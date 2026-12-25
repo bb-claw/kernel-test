@@ -39,8 +39,6 @@ else
 fi
 
 # Verify multiple small files (inode allocation path).
-# Fixed word list avoids $(( )) infinite loop (Toybox sh 0.8.9 bug).
-# Plain variable name (no leading _): Toybox sh parses $_x as $_ + literal x.
 inode_ok=1
 for fn in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19; do
     printf '%s\n' "$fn" > "/tmp/kernel-test-inode-$$-$fn" \

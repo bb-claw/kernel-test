@@ -25,15 +25,13 @@ See `memory/test-inventory.md` for the full list of what each script tests.
 
 ## Rules
 
-- `#!/bin/sh` shebang — Toybox 0.8.15 sh (POSIX only, no bash extensions)
-- No `awk` — not compiled into the Toybox binary; use `grep | cut`
-- No `[[ ]]` — use `[ ]`
-- No `elif` — Toybox 0.8.9 bug; use nested `if/else/fi`
-- No `if out=$(cmd); then` — assignment masks exit code; redirect to a file instead
+- `#!/bin/sh` — BusyBox sh (ash); no bash arrays, no bash-only features
+- Prefer POSIX: `[ ]` over `[[ ]]`
+- Never `< /proc/self/...`: the shell opens the file before the command starts; use `/proc/$$/...`
 - Guard with `skip` + `exit 0` when a required kernel option is absent
 - Never write outside `/tmp` inside the VM
 
-See `memory/code-quality.md` for the complete pitfall list.
+See `memory/code-quality.md` for the full list.
 
 ## Pattern
 

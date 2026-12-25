@@ -3,7 +3,7 @@
 **Audience:** homelab / build-host operator (applies equally to `hetzner.staging`).
 **Goal:** keep the kernel-test git volume bounded automatically so the
 `GitVolumeSpaceHigh` alert never fires again — without ever cold-wiping a warm
-build or re-downloading the pinned Toybox userland.
+build or re-downloading the pinned BusyBox userland.
 **Requires:** kernel-test clones at **v0.1.9+** (the release that introduced
 `make tidyup` — KT-002). Verify with `grep -q '^tidyup:' Makefile` in a clone.
 
@@ -16,7 +16,7 @@ build or re-downloading the pinned Toybox userland.
 
 | Reclaimed (regenerable) | Preserved (never touched) |
 |---|---|
-| `build/` per-(config×arch) trees | **Toybox binaries** in `cache/` (pinned, slow to refetch) |
+| `build/` per-(config×arch) trees | **BusyBox binaries** in `cache/` (pinned, slow to refetch) |
 | `tftp/`, `bisect/`, `valgrind/` | `dmesg/`, `bug-hunt/` (non-regenerable records) |
 | stale **local** `cache/` ccache objects | `reports/`, `configs/archive_*` |
 | | the **shared ccache** (`~/git/kernel-test-ccache`) |
@@ -41,7 +41,7 @@ across every kernel-test clone under `$GIT_ROOT` and re-asserts the ccache cap.
 #!/usr/bin/env bash
 # Weekly reclaim across all kernel-test clones (KT-002 / docs/specs/tidyup-cron-setup.md).
 # Safe: only removes regenerable build/scratch older than TIDY_AGE_DAYS; preserves
-# Toybox / dmesg / bug-hunt / reports and the shared ccache.
+# BusyBox / dmesg / bug-hunt / reports and the shared ccache.
 set -uo pipefail
 
 GIT_ROOT="${GIT_ROOT:-$HOME/git}"

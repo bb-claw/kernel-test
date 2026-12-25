@@ -1,31 +1,30 @@
 #!/bin/bash
-# KT-009 — VM tests must really test something under Toybox sh.
+# KT-009 — VM tests must really test something under BusyBox sh.
 #
 # CAPs: cap.vm-tests.toybox-safe
 #
 # Runs the real VM scripts on the host, under the host's sh and under the pinned
-# Toybox sh when cache/toybox-x86_64 is present. The kernel log is replaced by a
-# fixture. The static bans ($!, '! function', 'command -v') live in
-# test-toybox-pitfalls.sh; 360_ns-setns needs root and is covered in the VM.
+# BusyBox sh when cache/busybox-x86_64 is present. The kernel log is replaced by a
+# fixture. 360_ns-setns needs root and is covered in the VM.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=tests/ci/lib.sh
 . "$REPO/tests/ci/lib.sh"
 CUSTOM="$REPO/tests/custom"
-TOYBOX="$REPO/cache/toybox-x86_64"
+BUSYBOX="$REPO/cache/busybox-x86_64"
 tmpdir; WORK="$_LAST_TMPDIR"
 
 SHELLS=("host")
-if [[ -x $TOYBOX ]] && "$TOYBOX" true 2>/dev/null; then
-    SHELLS+=("toybox")
+if [[ -x $BUSYBOX ]] && "$BUSYBOX" true 2>/dev/null; then
+    SHELLS+=("busybox")
 else
-    printf '  skip  %s not usable — host sh only\n' "$TOYBOX"
+    printf '  skip  %s not usable — host sh only\n' "$BUSYBOX"
 fi
 
 # run_vm SHELL SCRIPT — sets OUT and RC. A hang shows up as RC=124.
 run_vm() {
     local cmd=(/bin/sh)
-    [[ $1 == toybox ]] && cmd=("$TOYBOX" sh)
+    [[ $1 == busybox ]] && cmd=("$BUSYBOX" sh)
     RC=0
     timeout 60 "${cmd[@]}" "$2" > "$WORK/out" 2>&1 < /dev/null || RC=$?
     OUT=$(cat "$WORK/out")
@@ -97,7 +96,7 @@ for sh in "${SHELLS[@]}"; do
 done
 
 begin_test "a kernel without a working sleep is a skip, not a failure"
-# i386 with CONFIG_COMPAT_32BIT_TIME=n: Toybox sleep fails at once.
+# i386: sleep fails when its helper is missing.
 mkdir -p "$WORK/nosleep"
 printf '#!/bin/sh\nexit 1\n' > "$WORK/nosleep/sleep"
 chmod +x "$WORK/nosleep/sleep"

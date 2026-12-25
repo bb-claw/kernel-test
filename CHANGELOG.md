@@ -13,6 +13,13 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Changed
 
+- KT-011: the test VMs run on BusyBox 1.38.0 instead of Toybox 0.8.14, whose unfinished `sh` let
+  tests pass without testing. Same static binary release on all four architectures, taken from the
+  official BusyBox image over HTTPS (no Docker), pinned by checksum in `lib/busybox-pins.sh`. A
+  missing or damaged binary is fetched on demand, so no new `make bootstrap` is needed; `make
+  busybox` fetches it ahead of time. i386 gets a `sleep` that works with
+  `CONFIG_COMPAT_32BIT_TIME=n`, so the signal and timer tests now run there. `130_fork-exec` now
+  really forks 20 times. `TOYBOX_VERSION` and the Toybox shell bans are gone.
 - repin shepherd reusable workflows to v0.13.6-rc11 (8c6cbd9).
 - repin shepherd reusable workflows to v0.13.6-rc12 (7d8db30).
   From this version on, the pin also selects shepherd's scripts.

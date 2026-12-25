@@ -32,7 +32,7 @@ else
     skip "starfive-starlink-pmu absent (QEMU or non-VF2 board)"
 fi
 
-# Run helper; redirect to file to avoid if-out=$(...) Toybox pitfall.
+# Run helper; keep stdout and stderr apart.
 "$PERF_BIN" > /tmp/perf-count.txt 2>/tmp/perf-err.txt
 rc=$?
 count=$(cat /tmp/perf-count.txt)

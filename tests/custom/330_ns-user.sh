@@ -24,7 +24,7 @@ else
     skip "user/max_user_namespaces: not present"
 fi
 
-# ── Toybox unshare -U: inode changes ─────────────────────────────────────
+# ── unshare -U: inode changes ─────────────────────────────────────
 
 self_inode=$(readlink /proc/self/ns/user 2>/dev/null)
 child_inode=$(unshare -U /bin/sh -c 'readlink /proc/self/ns/user' 2>/dev/null)

@@ -24,7 +24,7 @@ else
     skip "user/max_pid_namespaces: not present"
 fi
 
-# ── Toybox unshare -fp: new PID namespace inode ───────────────────────────
+# ── unshare -fp: new PID namespace inode ───────────────────────────
 
 self_inode=$(readlink /proc/self/ns/pid 2>/dev/null)
 child_inode=$(unshare -fp /bin/sh -c 'readlink /proc/self/ns/pid' 2>/dev/null)

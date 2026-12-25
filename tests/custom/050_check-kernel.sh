@@ -17,7 +17,6 @@ fi
 # osrelease — version string must start with a digit
 if [ -r "$SYSCTL/osrelease" ]; then
     ver=$(cat "$SYSCTL/osrelease")
-    # Toybox sh 0.8.9 case patterns with [0-9] are buggy; use grep instead.
     if printf '%s\n' "$ver" | grep -q '^[0-9]'; then
         ok "osrelease=$ver"
     else

@@ -8,9 +8,8 @@ fail() { printf 'FAIL: %s\n' "$*"; fails=$((fails + 1)); }
 skip() { printf 'skip: %s\n' "$*"; }
 info() { printf 'info: %s\n' "$*"; }
 
-# Work on a file, never on a variable: Toybox sh deadlocks when printf writes
-# more than the 64 KB pipe buffer into a pipe (KT-001). The size check also
-# covers a missing dmesg applet; 'command -v' does not exist in Toybox 0.8.14.
+# Work on a file: the log can be large, and the size check also covers a
+# missing dmesg command.
 KLOG=/tmp/dmesg-klog.txt
 dmesg > "$KLOG" 2>/dev/null
 if [ ! -s "$KLOG" ]; then

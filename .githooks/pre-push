@@ -2,15 +2,14 @@
 # Pre-push hook — shepherd dev-cycle contract push tier (SH-042).
 #
 # Delegates the push-tier gate to `make hook-push` (PUSH_STEPS = `lint
-# check-docs`): shellcheck (bash + Toybox sh modes), bash -n, context-size,
+# check-docs`): shellcheck (bash + POSIX sh modes), bash -n, context-size,
 # test-inventory, and plan/index doc verification. The heavy ci-test acceptance
 # suite (53 files, ~1.5 min) runs server-side in ci-branch via BRANCH_STEPS, not
 # on pre-push — so the local gate stays on the fast static tier with no loss of
 # merge-gate coverage.
 #
 # A few project-specific gates that `make hook-push` does NOT cover still run
-# here first: the executable bit on test scripts, the feat/fix design-doc rule,
-# and the "no awk in Toybox VM test scripts" rule.
+# here first: the executable bit on test scripts and the feat/fix design-doc rule.
 # Installed by: make bootstrap  (git config core.hooksPath .githooks)
 set -euo pipefail
 
@@ -56,24 +55,7 @@ case "$BRANCH" in
         ;;
 esac
 
-# ── 3. No awk in VM test scripts ─────────────────────────────────────────────
-# awk is not compiled into the prebuilt Toybox binary; it silently skips on
-# stripped configs (field absent → grep finds nothing → exec path never reached)
-# but fails on full configs where the field exists.  Use grep|cut instead.
-
-awk_hits=()
-while IFS= read -r f; do
-    grep -v '^\s*#' "$REPO_ROOT/$f" | grep -q '\bawk\b' && awk_hits+=("$f")
-done < <(git ls-files 'tests/custom/*.sh' 'tests/001_smoke.sh')
-if [[ ${#awk_hits[@]} -eq 0 ]]; then
-    ok "no awk in VM test scripts"
-else
-    for f in "${awk_hits[@]}"; do
-        fail "awk used in VM test script: $f  (use 'grep | cut' instead — awk not in Toybox)"
-    done
-fi
-
-# ── 4. Fast push-tier gate — shepherd dev-cycle contract (make hook-push) ────
+# ── 3. Fast push-tier gate — shepherd dev-cycle contract (make hook-push) ────
 # Runs shellcheck (all .sh, bash + sh modes), bash -n, context-size,
 # and plan/index doc verification. Supersedes the former bespoke shellcheck /
 # test-inventory / context-size sections, which duplicated ci-lint.sh exactly.

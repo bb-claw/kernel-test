@@ -24,7 +24,7 @@ else
     skip "user/max_net_namespaces: not present"
 fi
 
-# ── Toybox unshare -n: inode changes ─────────────────────────────────────
+# ── unshare -n: inode changes ─────────────────────────────────────
 
 self_inode=$(readlink /proc/self/ns/net 2>/dev/null)
 child_inode=$(unshare -n /bin/sh -c 'readlink /proc/self/ns/net' 2>/dev/null)

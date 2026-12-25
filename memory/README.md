@@ -15,7 +15,7 @@ reachable one way or the other and that launch context stays under budget.
 | `MEMORY.md` | — | Index: one-line pointer to every other memory file |
 | `project.md` | launch | Architecture, directory structure, key decisions, test protocol |
 | `workflows.md` | launch | Make commands, variable table, common patterns |
-| `code-quality.md` | on demand | Hooks, commit/branch format, Toybox + bash pitfalls, review checklist |
+| `code-quality.md` | on demand | Hooks, commit/branch format, VM test + bash pitfalls, review checklist |
 | `test-inventory.md` | on demand | All test scripts, coverage matrix, next available slot |
 | `config-profiles.md` | on demand | All config profiles, their bases, fragments, and special handling |
 | `patch-workflow.md` | on demand | Upstream patch quality gate and reviewer workflow |

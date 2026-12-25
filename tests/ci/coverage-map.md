@@ -30,7 +30,7 @@ Updated whenever a new lib branch, config profile, or CI test is added.
 | C7  | C programs: musl-clang quality gate (x86_64, -Weverything)   | make -C tests/programs all                 | C-ci        |
 | D1  | arm64 TCG boot (cortex-a57, 1 G RAM, 2× TIMEOUT)             | random pool (weight 3)                     | D-crossarch |
 | D2  | riscv TCG boot (qemu-system-riscv64 ≥8.x, FPU fragment)      | random pool (weight 3)                     | D-crossarch |
-| D3  | i386 KVM/TCG boot — tinyconfig (toybox-i686, 32-bit off_t)   | fixed core via C7                          | D-crossarch |
+| D3  | i386 KVM/TCG boot — tinyconfig (busybox-i386, 32-bit off_t)   | fixed core via C7                          | D-crossarch |
 | D4  | Board: U-Boot SPL Phase 1 + Phase 2 TEST_DONE anchor         | random pool (skip: HAS_BOARD absent)       | D-crossarch |
 | D5  | Board: TFTP/PXE boot, kernel + DTB transfer                   | random pool (skip: HAS_BOARD absent)       | D-crossarch |
 | D6  | hw-bootstrap: networkd DHCPServer + atftpd + udev relay       | random pool (skip: HAS_BOARD absent)       | D-crossarch |
@@ -46,7 +46,7 @@ Updated whenever a new lib branch, config profile, or CI test is added.
 | F3  | 290–360 ns test scripts: structure, skip guards, shellcheck compliance         | fixed core via C9 (test-ns-scripts.sh)        | F-ns        |
 | F4  | tests/ns/ C source + Makefile: file presence, license headers, optional build  | fixed core via C9 (test-ns-build.sh)          | F-ns        |
 | G1  | Valgrind infra: script+supp file, Makefile scan/valgrind targets, -fanalyzer   | fixed core via C9 (test-valgrind.sh)          | G-valgrind  |
-| G2  | Toybox sh pitfalls: no elif, no $_varname, no bare sh -c in test scripts       | fixed core via C9 (test-toybox-pitfalls.sh)   | G-valgrind  |
+| G2  | BusyBox userland: pinned download, initramfs, i386 sleep, shell contract      | fixed core via C9 (test-KT-011-busybox-userland.sh)   | G-valgrind  |
 | G3  | Static analysis: dead assignment guard, total_paths drift, build.sh sentinel, \r stripping | fixed core via C9 (test-static-analysis.sh) | G-valgrind |
 | H1  | programs/common.mk: structural checks (thin Makefiles, flags, HOST_ONLY, nolibc) + x86_64 compile | fixed core via C9 (test-programs-build.sh) | H-programs |
 | H2  | tests/ns/ Makefile: FLAGS_ONLY=1, common.mk include, Clang gate, C17 + extended warnings | fixed core via C9 (test-programs-build.sh) | H-programs |

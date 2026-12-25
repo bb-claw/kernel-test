@@ -9,7 +9,7 @@
 | `pre-commit` | every commit | shellcheck on staged `.sh` files; executable bit on staged `tests/**/*.sh`; guard against staged `build/` `cache/` `reports/` |
 | `commit-msg` | every commit | conventional commit format: `<type>[(<scope>)]: <desc>` |
 | `pre-push` | every push | shellcheck on all tracked `.sh` files; executable bit on all `tests/**/*.sh`; test-inventory coverage; design doc on `feat/*`/`fix/*` branches; context size (CLAUDE.md ≤ 150 lines, memory/*.md ≤ 150 lines) + Claude context wiring (`lint-claude-context.sh`, KT-008); `awk` ban in VM test scripts |
-| `ci-test` | `make ci-test` | `tests/ci/test-toybox-pitfalls.sh`: static grep bans `elif`, `$_varname`, bare `sh -c` in all `tests/custom/*.sh` and `tests/001_smoke.sh` |
+| `ci-test` | `make ci-test` | `tests/ci/test-KT-011-busybox-userland.sh`: shell contract under the pinned BusyBox; bans `< /proc/self/...` in `tests/custom/*.sh` |
 Skip in emergencies only: `git commit --no-verify` / `git push --no-verify`
 
 ---
@@ -24,7 +24,7 @@ Types: `feat` `fix` `docs` `refactor` `chore` `ci` `test` `style` `perf`
 
 Examples:
 - `feat: add 200_my-test.sh`
-- `fix(180_timer): skip sleep on Toybox i686`
+- `fix(180_timer): skip sleep on i386`
 - `chore(hooks): add commit-msg conventional format check`
 - `docs: update branch workflow in CLAUDE.md`
 
@@ -42,7 +42,7 @@ Examples:
 ## Shell Style
 
 - `#!/bin/bash` + `set -euo pipefail` on every lib script (`lib/`)
-- `#!/bin/sh` on every test script — Toybox sh 0.8.9 (POSIX only)
+- `#!/bin/sh` on every test script — BusyBox sh, POSIX only
 - Functions: `lowercase_snake_case` · Constants: `UPPER_SNAKE_CASE`
 - Quote all expansions: `"$VAR"`, `"${VAR:-default}"`
 - No `[[ ]]` in test scripts — use `[ ]` (POSIX sh)
@@ -79,35 +79,22 @@ OPTIMIZATION: `speed` (-O2+gc-sections) | `size` (-Os+gc-sections) | `ultra` (-O
 
 ## initramfs Construction Requirements (lib/initramfs.sh)
 
-- **`/etc/passwd` + `/etc/group` required on SMP hardware**: Toybox sh calls `getpwuid(0)` in `setup_env()` to populate HOME/USER/SHELL. Without `/etc/passwd` it falls back to a BSS struct; on multi-core RISC-V (VisionFive 2 / JH7110) concurrent subprocesses alias into the same NOFORK TT-union BSS region causing SIGSEGV in ~7 of 43 test scripts. Fix: `printf 'root:x:0:0:root:/root:/bin/sh\n' > "$STAGE/etc/passwd"` and matching `/etc/group` — already in initramfs.sh; do not remove.
+- **`/etc/passwd` + `/etc/group`**: let the shell and tools resolve uid/gid 0.
 - **`dmesg -n 1` at top of `/init`**: Deferred kernel printk messages (mmc probe errors, driver register dumps) are flushed asynchronously to the serial console and can split a `< TEST PASS:` marker mid-write, breaking `parse_serial_output`'s `grep -c '^< TEST PASS:'` anchor (observed: 42/43 instead of 43/43 on VF2). The kernel checks `console_loglevel` at flush time, so setting it to `KERN_EMERG` (1) before any test output prevents all such interleaving. The ring buffer is unaffected — `dmesg` in test scripts still reads all messages.
 
-## Toybox sh 0.8.11+ Breaking Changes (affects all versions ≥ 0.8.11)
-
-- **`sh` is a NOFORK builtin** — `sh script.sh` (bare name) runs the script recursively in the same process via "command recursion", bypassing fork+exec. The inner invocation uses a different output path that does not flush to the serial console. **Fix: always use `/bin/sh script.sh` (full path) in `/init` and in any test that forks a shell subprocess.** `/bin/sh` has a `/` in the path, which forces fork+exec and bypasses the NOFORK optimization.
-- **Block-buffered stdout** — default stdout buffer type switched from line-buffered to block-buffered. `printf` output may be lost on process exit if the buffer is not flushed. For child processes (test scripts via `/bin/sh "$t"`), this resolves naturally: fork+exec creates a separate process that flushes stdio on normal exit. For the `/init` process itself, `reboot -f` is a direct syscall that never returns, so atexit flush never happens — any buffered `echo` output (including `TEST_DONE`) is silently dropped. Additionally, buffered parent-echo output bursts onto the UART when the 8 KB buffer fills, appearing out-of-order relative to child test output. **Fix: write all protocol markers in `/init` directly to `/dev/console` (`printf 'MARKER\n' > /dev/console`), bypassing the block buffer.** The `/dev/console` redirect opens the device, does a single write() syscall, and closes — immediate and ordered. Applied to: `BOOT_OK`, `> TEST RUN:`, `< TEST PASS:`, `< TEST FAIL:`, summary line, and `TEST_DONE` in `lib/initramfs.sh`.
+- **Protocol markers go to `/dev/console`**: no userspace buffer can reorder them or lose `TEST_DONE` before `reboot -f`.
+- **BusyBox is fetched on demand** and checked against `lib/busybox-pins.sh` on every initramfs build; a damaged or outdated cached binary is replaced.
 
 ---
 
-## Toybox sh 0.8.9 Pitfalls (test scripts)
-- **`trap`** → not a builtin; use `/bin/kill` for cleanup **`kill` builtin** → only `kill -0 $$` works; use `/bin/kill` for all other signals
-- **`sleep N` on i386** → Toybox i686 sleep exits non-zero; guard with `if sleep N; then ... else skip ...; fi`
-- **`$(( ))` in while loops** → OOM in 512 MB VM; use `for i in 1 2 3 ... 20` instead
-- **`$!`** → always empty (0.8.14); `kill "$!"` signals nothing and the test can still pass. Let the child publish its PID: `/bin/sh -c 'echo $$ > "$F"; exec sleep 60' &`. **Enforced by `test-toybox-pitfalls.sh`.** `wait PID` is unreliable too (may return 0 for a signalled child, or hang): have a wrapper shell write `$?` to a file and poll it.
-- **`if ! func`** → `!` is ignored for shell functions (external commands and `[` are fine). Use `if func; then :; else ...; fi`. **Enforced by `test-toybox-pitfalls.sh`.**
-- **`command -v X`** → no `command` builtin in 0.8.14, always fails; `030_check-dmesg` skipped itself for months this way. **Enforced by `test-toybox-pitfalls.sh`.** Also: `printf "$BIG" | grep` deadlocks above 64 KB (KT-001; 0.8.14 as well) — grep a file.
-- **busyloops** (`while :; do :; done`, `while true; ...`) → leak memory until the guest OOMs; use `exec sleep N` as a background target. Earlier notes blaming arm64 TCG `fork()`/`sleep` for this were caused by the empty `$!`.
-- **`elif`** → Toybox sh 0.8.9 bug: when `if...elif...else...fi` is used and `if` is true, both the `if` body and the `else` body execute. Fix: nested `if/else/fi`. **Enforced by `test-toybox-pitfalls.sh`.**
-- **`$_varname` leading underscore** → Toybox sh parses `$_name` as `$_` (last-arg special var) + literal `name`. Rename to a plain name (`src` not `_src`). **Enforced by `test-toybox-pitfalls.sh`.**
-- **bare `sh -c`** → NOFORK in Toybox 0.8.11+: runs via longjmp, no fork/exec. Applies to `unshare`/`nsenter` args too. Always use `/bin/sh -c` (path forces fork+exec). **Enforced by `test-toybox-pitfalls.sh`.**
-- **`dd if=FILE bs=N count=N`** → Toybox dd ignores key=value args; use `head -c N` instead
-- **`awk`** → not compiled into the prebuilt Toybox 0.8.9 binary; use `grep | cut -f2` for tab-delimited `/proc` files, or `cut -d: -f2` for colon-delimited. Caught by pre-push hook (check 6).
-- **`if out=$(cmd); then`** or **`out=$(cmd) || fallback`** → Toybox sh bug: variable assignment always exits 0; command's real exit code is swallowed; `if` branch always evaluates true, `||` branch never fires. Fix: `cmd > /tmp/out.txt 2>/dev/null`; test file with `[ -s /tmp/out.txt ]`; read for diagnostics. Detected by `test-static-analysis.sh` check 1.
-- **`tr`** → not compiled into the prebuilt Toybox 0.8.9 binary; use `sed 's/old/new/g'` for character substitution or `grep -o` for character filtering.
-- **Multi-line string comparison in `[ ]`** → Toybox sh 0.8.9 bug: `[ "$var" = "line1\nline2" ]` returns false even when `$var` is exactly that content. Fix: use `grep -q "^pattern$" file` or compare individual lines instead of comparing a multi-line captured variable against a literal multi-line string.
-- **FIFO blocking open with `&`** → `printf 'x' > "$FIFO" &` + `cat "$FIFO"`: both the background writer and the reader block in `open()` waiting for the other end; if the background fork is not scheduled before the reader, both deadlock until VM timeout. Fix: open with `exec 3<>"$FIFO"` (O_RDWR, non-blocking) and close immediately, or use only inode-level tests (mkfifo + `-p`). Do not attempt write+read on the same fd — Toybox sh 0.8.9's `read` builtin ignores `<&N` redirects when reading from a pipe fd, always returning empty.
-- **`case "$val" in N*)` numeric glob on arm64/riscv** → pattern like `1*|2*|3*` fails to match numeric strings (e.g. `3884`) on arm64/riscv Toybox sh. Fix: use `[ "$val" -gt 0 ] 2>/dev/null` for positive-integer checks instead of glob patterns.
-- **`cmd | grep -q 'pat' \<newline>    && ok || fail`** → Toybox sh bug: `\<newline>` (line continuation) at the end of a command inside a pipeline passes trailing whitespace (the indentation of the next line) as an extra file argument to the last command before the `\`. `grep` receives a space as a filename and exits non-zero, triggering `|| fail` even when the pipeline input matches. Fix: use `if cmd | grep -q 'pat'; then ok; else fail; fi` — avoid `\<newline>` inside pipeline + `&&`/`||` chains entirely.
+## VM Test Scripts (BusyBox sh)
+
+The Toybox workarounds (no `elif`, no `$!`, no `command -v`, no `awk`, …) are history since KT-011: `test-KT-011-busybox-userland.sh` runs each of those constructs under the pinned BusyBox. Some older tests still avoid them; that is harmless.
+
+- **`cmd < /proc/self/FILE`** → the shell opens the file in the forked child, then replaces that child with `cmd`; `maps` then reads as empty. Use `/proc/$$/FILE`, or let `cmd` open `/proc/self/FILE` itself. **Enforced by `test-KT-011-busybox-userland.sh`.**
+- **Shell builtins do not fork** (`true`, `echo`, `printf`, `kill`, `test`): a fork/exec test needs `/bin/true`.
+- **i386 `sleep`** → musl uses the 32-bit `nanosleep`; with `CONFIG_COMPAT_32BIT_TIME=n` the BusyBox applet returns 0 at once. `lib/initramfs.sh` replaces it with `syscall-tests sleep` (`clock_nanosleep_time64`), which fails if the helper is missing. `usleep` and `timeout` still have the problem: do not use them.
+- **FIFO open with `&`** → writer and reader both block in `open()`; if the background job is not scheduled first, both hang until the VM timeout. Open with `exec 3<>"$FIFO"`, or test only the inode.
 
 ---
 
@@ -135,7 +122,7 @@ if [ condition ]; then ok "thing works"; else fail "thing broken"; fi
 | Add/remove a config profile | `config-profiles.md` · `project.md` |
 | Change a Makefile variable (name, default, purpose) | `workflows.md` |
 | Change build, fetch, or test pipeline behaviour | `workflows.md` · `project.md` |
-| Discover a new Toybox sh bug | `code-quality.md` (Toybox pitfalls list) |
+| Discover a new VM shell pitfall | `code-quality.md` (VM Test Scripts) + a case in `test-KT-011-busybox-userland.sh` |
 | Change a git hook or quality gate | `code-quality.md` (hooks table) |
 
 ## Review Checklist (before opening a PR)

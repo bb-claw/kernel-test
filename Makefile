@@ -44,7 +44,6 @@ NO_BUILD        ?= 0
 NO_PERF_BUILD   ?= 0
 NO_CONFIG_CACHE ?= 0
 LINUX_NEXT    ?= 0
-TOYBOX_VERSION ?= 0.8.14
 DMESG_LABEL    ?= mainline
 SNAPSHOT       ?= 1
 LABEL          ?=
@@ -98,7 +97,7 @@ MIN_CACHE_SPACE_GB ?= 5
 
 # ── Tidyup (cron-safe disk reclaim) ───────────────────────────────────────────
 # make tidyup removes regenerable build/scratch older than TIDY_AGE_DAYS, always
-# preserving the pinned Toybox binaries in cache/.  DRY_RUN=1 previews.
+# preserving the pinned BusyBox binaries in cache/.  DRY_RUN=1 previews.
 TIDY_AGE_DAYS      ?= 14
 # ── Uninstall (KT-005) ────────────────────────────────────────────────────────
 # make uninstall keeps the newest KEEP bootable kernel-test kernels (running one
@@ -188,7 +187,7 @@ export _LOG_START
 export ARCHS ARCHS_ALL CONFIGS BOOT_CONFIGS BUILD_ONLY_CONFIGS
 export TIMEOUT BUILD_TIMEOUT GCC REPORT_DIR DATA_REPO V RUN_STAMP NO_FETCH NO_BUILD NO_PERF_BUILD NO_CONFIG_CACHE
 export STABLE_RELEASE STABLE_KERNEL_TREE STABLE_RC_BRANCH LINUX_NEXT
-export TOYBOX_VERSION LABEL SNAPSHOT
+export LABEL SNAPSHOT
 export SEED_CONFIG
 export SUBSYSTEM DRIVER VERIFY DRY_RUN PASS2 SKIP_CFGS GATE_CFGS CANARY
 export FILES BASE COMPILER VERIFY_ARCHS CLEAN BOARD_CONFIG BOARD_ARCH BOARD_TTY TFTP_DIR \
@@ -207,7 +206,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels dmesg valgrind clean distclean bootstrap hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -232,6 +231,11 @@ $(foreach c,$(BOOT_CONFIGS),$(foreach a,$(ARCHS),$(eval $(call _initramfs_rule,$
 
 bootstrap:
 	$(Q)lib/bootstrap.sh "$(ARCHS)" "$(DATA_REPO)"
+
+# Download the pinned, checksum-verified BusyBox for each arch (lib/busybox-pins.sh).
+# The initramfs step does this on demand; run it before going offline.
+busybox:
+	$(Q)CACHE_DIR=$(CACHE_DIR) lib/download-busybox.sh $(ARCHS)
 
 # ccache-init: create and configure the shared ccache directory.
 # Idempotent — safe to re-run after resizing or migration.
@@ -896,7 +900,7 @@ clean:
 	$(Q)rm -rf $(BUILD_DIR) $(CACHE_DIR)
 
 # tidyup: cron-safe reclaim — delete regenerable build/scratch older than
-# TIDY_AGE_DAYS (default 14), ALWAYS preserving the pinned Toybox binaries in
+# TIDY_AGE_DAYS (default 14), ALWAYS preserving the pinned BusyBox binaries in
 # cache/.  The shared ccache is bounded by its own cap, never age-swept here.
 # DRY_RUN=1 lists what would go without deleting.
 tidyup:
@@ -914,7 +918,8 @@ define HELP_TEXT
 kernel-test — Linux -rc kernel test harness
 
 Targets:
-  bootstrap        Install all build and test dependencies (distro-aware, needs sudo); installs musl-tools; builds C test binaries (tests/ns/ ns-uts…ns-time, tests/programs/ perf-event arena-test syscall-tests serial-capture); downloads Toybox; activates git hooks
+  bootstrap        Install all build and test dependencies (distro-aware, needs sudo); installs musl-tools; builds C test binaries (tests/ns/ ns-uts…ns-time, tests/programs/ perf-event arena-test syscall-tests serial-capture); downloads BusyBox; activates git hooks
+  busybox          Download the pinned BusyBox test userland for ARCHS into cache/ (checksum-verified; also done on demand by initramfs)
   hw-bootstrap     Install hardware board test infrastructure (needs sudo): dnsmasq DHCP+TFTP on HW_IFACE, systemd-networkd static IP, USB relay udev rule, creates TFTP_DIR; DRY_RUN=1 to preview
   hooks            Activate git hooks only (no package install)
   all              Full pipeline: fetch → build → initramfs → test → report  [default]
@@ -938,7 +943,7 @@ Targets:
   build            Build kernels for all CONFIGS × ARCHS
   programs         Rebuild C test binaries (tests/programs/ and tests/ns/) without system packages; runs automatically before initramfs in 'make all'
   perf-build       Build tools/perf from KERNEL_TREE; writes build/perf/build.status (PASS/FAIL/SKIP); result appears in summary.txt; NO_PERF_BUILD=1 to skip
-  initramfs        Assemble Toybox cpio initramfs for each arch; injects tests/custom/*.sh, tests/ns/bin/<arch>/ns-*, tests/programs/*/bin/<arch>/*
+  initramfs        Assemble BusyBox cpio initramfs for each arch; injects tests/custom/*.sh, tests/ns/bin/<arch>/ns-*, tests/programs/*/bin/<arch>/*
   test             Boot each (config, arch) in QEMU/KVM and run tests
   report           Generate HTML/text report; exits 1 when OVERALL=FAIL (any build/boot/test/mismatch failure)
   diff             Compare two report dirs for regressions/fixes; auto-detects latest two if OLD=/NEW= omitted
@@ -970,8 +975,8 @@ Targets:
   dev-test         ≤6-min branch verification gate: >70% of 41 decision paths; fixed core + random draw (SEED=N, BUDGET=N)
   hook-dev-test    Toggle dev-test in .githooks/pre-push (per-machine opt-in; run again to remove)
   bug-hunt         Claude Code bug hunt: find 3 high-severity bugs; results in bug-hunt/ (MAX_MINUTES=30 MAX_TURNS=80; requires claude CLI)
-  tidyup           Cron-safe reclaim: delete regenerable build/scratch older than TIDY_AGE_DAYS (14); keeps Toybox; DRY_RUN=1 previews
-  clean            Remove build/ and cache/ (also deletes Toybox binaries — use tidyup for routine reclaim)
+  tidyup           Cron-safe reclaim: delete regenerable build/scratch older than TIDY_AGE_DAYS (14); keeps BusyBox; DRY_RUN=1 previews
+  clean            Remove build/ and cache/ (also deletes the BusyBox binaries — use tidyup for routine reclaim)
   distclean        Remove build/ and cache/ (reports/archives in DATA_REPO — manage separately)
   help             Show this message
 
@@ -1007,7 +1012,6 @@ Variables (current values):
   NO_FETCH            = $(NO_FETCH)  (set to 1 to skip git fetch and use local tags)
   NO_BUILD            = $(NO_BUILD)  (set to 1 to skip kernel build and use existing build artifacts)
   LINUX_NEXT          = $(LINUX_NEXT)  (set to 1 by presets/kernel-test-next.mk; redirects fetch to make fetch-next)
-  TOYBOX_VERSION      = $(TOYBOX_VERSION)  (Toybox release pinned in cache/toybox-{x86_64,i686,aarch64})
   DMESG_LABEL         = $(DMESG_LABEL)  (label for make dmesg: mainline/stable/longterm/linux-next)
   SNAPSHOT            = $(SNAPSHOT)  (set to 0 to skip snapshot step in make dmesg)
   LABEL               = $(if $(LABEL),$(LABEL),(auto: STABLE_RELEASE→stable, linux-next tree→linux-next, vX.Y.Z→stable, else mainline))  (report dir prefix; set LABEL=longterm to override)

@@ -63,28 +63,12 @@ for s in "${NS_SCRIPTS[@]}"; do
     assert_contains "$content" "/proc/self/ns/" "$s has /proc/self/ns/ guard"
 done
 
-# ── No elif (Toybox sh 0.8.9 elif bug) ───────────────────────────────────────
-
-begin_test "ns-scripts-no-elif"
-for s in "${NS_SCRIPTS[@]}"; do
-    content=$(cat "$REPO/tests/custom/$s")
-    assert_not_contains "$content" $'\nelif' "$s has no elif"
-done
-
 # ── Exit pattern: [ $fails -eq 0 ] || exit 1 ─────────────────────────────────
 
 begin_test "ns-scripts-exit"
 for s in "${NS_SCRIPTS[@]}"; do
     content=$(cat "$REPO/tests/custom/$s")
     assert_contains "$content" "fails -eq 0" "$s has fails exit check"
-done
-
-# ── No awk (banned in VM test scripts) ───────────────────────────────────────
-
-begin_test "ns-scripts-no-awk"
-for s in "${NS_SCRIPTS[@]}"; do
-    content=$(cat "$REPO/tests/custom/$s")
-    assert_not_contains "$content" " awk " "$s has no awk"
 done
 
 # ── Shellcheck POSIX sh compliance ───────────────────────────────────────────
