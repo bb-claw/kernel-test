@@ -1,7 +1,7 @@
 ---
 id: KT-011
 slug: busybox-userland
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "feat/KT-011-busybox-userland"
@@ -115,4 +115,5 @@ Scenario: no check is lost
 - Plan: `docs/plans/KT-011-busybox-userland-plan.md`
 - Acceptance test: `tests/ci/test-KT-011-busybox-userland.sh`
 - Related: KT-001 (Toybox 0.8.15 revert), KT-009 (tests that passed without testing)
+- PR: https://github.com/bb-claw/kernel-test/pull/177
 - Capabilities: `docs/CAPABILITIES.md`

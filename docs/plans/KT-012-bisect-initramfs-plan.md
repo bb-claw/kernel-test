@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-012-bisect-initramfs.md`](../stories/KT-012-bisect-initramfs.md)
 **Branch**: `fix/KT-012-bisect-initramfs`
-**Status**: in progress
+**Status**: shipped
 
 ## Situation
 
@@ -53,7 +53,7 @@ No changes to: `lib/`, the search algorithm, the archive format.
 
 - [x] `README.md`: no change needed (targets and variables are the same)
 - [x] `memory/workflows.md` and `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row to `shipped` after the merge
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #178 merged as 4b88102)
 
 ## Testing commands
 
@@ -105,3 +105,7 @@ Kernel v7.4-rc5, 2026-12-25, x86_64 host.
   2 of 2 kernels 52/52.
 - **Not run for real:** bisecting a `BUILD_FAIL` config (fake build only), and a
   full-size `rand500config` with hundreds of candidates.
+
+### Post-merge (2026-12-25)
+
+CI on PR #178 passed. Not yet run on the hetzner-staging host.
