@@ -122,6 +122,15 @@ subsystem. A problem in the harness stops both instead of being blamed on the ke
 - **Delivered by:** KT-012 (bisect-initramfs)
 - **Covered by:** `tests/ci/test-KT-012-bisect-initramfs.sh`
 
+### cap.host.bootstrap-safe
+
+`make bootstrap` can be repeated at any time: it installs only missing packages, never
+removes the cross-compilers, and refuses to change packages during a kernel build. Run
+as root in another user's clone, it leaves no root-owned files there.
+
+- **Delivered by:** KT-013 (bootstrap-safe)
+- **Covered by:** `tests/ci/test-KT-013-bootstrap-safe.sh`
+
 ### cap.vm-tests.config-aware
 
 The bpf, ns-time and perf VM tests tell a missing config option from a broken

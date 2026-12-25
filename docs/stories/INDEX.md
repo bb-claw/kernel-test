@@ -34,3 +34,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-010 | shipped | config-aware-tests | VM tests do not fail on healthy kernels with a valid config |
 | KT-011 | shipped | busybox-userland | The test VMs run on BusyBox, with a shell that works |
 | KT-012 | shipped | bisect-initramfs | make bisect and make kconfig-build work again |
+| KT-013 | in-progress | bootstrap-safe | make bootstrap can be repeated at any time |

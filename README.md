@@ -23,7 +23,7 @@ make bootstrap   # needs sudo once; also activates git hooks
 
 | Tool | Purpose |
 |---|---|
-| `gcc` + `gcc-multilib` | Build kernels for x86_64 and i386 |
+| `gcc` + `gcc-multilib` (Debian: `gcc-<N>-multilib`, because `gcc-multilib` removes the cross-compilers) | Build kernels for x86_64 and i386 |
 | `aarch64-linux-gnu-gcc` | Cross-compile for arm64 |
 | `riscv64-linux-gnu-gcc` | Cross-compile for riscv |
 | `ccache` | Compiler cache for incremental builds |
@@ -207,7 +207,7 @@ kernel-test/
 | `make install-fast` | Bisect shortcut: copy bzImage only to existing `/boot` entry; skip mkinitcpio + GRUB; `BOOT_SUFFIX=` overrides target filename |
 | `make uninstall` | Remove installed kernel-test kernels completely; no target = keep newest `KEEP` (5, running counted) + remove debris and unowned leftover `/lib/modules` dirs; `BOOT_SUFFIX=`/`KVER=` for one kernel; `[y/N]` prompt (`YES=1` skips); `DRY_RUN=1` previews |
 | `make list-kernels` | List every kernel (distro, kernel-test, debris, leftover modules) with owner, state, size, running/GRUB-default markers and the uninstall plan; read-only |
-| `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo) + activate git hooks |
+| `make bootstrap` | Install missing build/test dependencies (distro-aware, needs sudo) + activate git hooks. Safe to repeat: keeps installed packages, refuses to change packages during a kernel build, and as root gives all files back to the owner of the clone |
 | `make hooks` | Activate git hooks only (no package install) |
 | `make ccache-init` | Create `~/git/kernel-test-ccache/` and write its `ccache.conf`: 30G cap (`SHARED_CCACHE_MAX_SIZE`), `time_macros` sloppiness, compression level 1. Safe to re-run; resets the hit statistics, keeps the cached objects. Hits across kernel trees come from `CCACHE_BASEDIR`, which `lib/build.sh` sets per build |
 | `make ccache-status` | Show active `CCACHE_DIR`, size limit, and full `ccache --show-stats` output |

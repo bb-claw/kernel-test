@@ -1,12 +1,15 @@
 #!/bin/bash
 # Install all dependencies required to run the kernel-test harness.
 # Detects the distribution and uses the appropriate package manager.
-# Idempotent — safe to run multiple times.
-# Safe to run as root (e.g. Ansible) or as a regular user (uses sudo when needed).
+# Safe to run again: installs only what is missing, and never during a kernel build.
+# Safe to run as root (e.g. Ansible) or as a regular user (uses sudo when needed);
+# files that root creates in the clone are given back to the clone's owner.
 # Usage: make bootstrap
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
+. "$(dirname "$0")/bootstrap-lib.sh"
 
+HARNESS_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ARCH="${1:?usage: bootstrap.sh <archs> <data_repo>}"
 DATA_REPO="${2:?usage: bootstrap.sh <archs> <data_repo>}"
 
@@ -17,6 +20,9 @@ if [[ $EUID -eq 0 ]]; then
 else
     SUDO="sudo"
 fi
+
+# On every exit, so that a failed bootstrap leaves no root-owned files either.
+trap restore_owner EXIT
 
 # ── Distro / package-manager detection ───────────────────────────────────────
 
@@ -38,17 +44,11 @@ install_packages() {
     case "$PM" in
 
         pacman)
-            # gcc-multilib replaces gcc and adds 32-bit support for i386 kernel builds.
-            # Remove gcc first if present to avoid the conflict.
-            if pacman -Q gcc &>/dev/null && ! pacman -Q gcc-multilib &>/dev/null; then
-                info "Replacing gcc with gcc-multilib for i386 support"
-                $SUDO pacman -S --needed --noconfirm gcc-multilib
-            fi
-            $SUDO pacman -S --needed --noconfirm \
+            pacman_install_missing \
                 gcc-multilib aarch64-linux-gnu-gcc riscv64-linux-gnu-gcc make ccache \
                 clang lld llvm musl \
-                qemu-system-x86 qemu-system-aarch64 extra/qemu-system-riscv \
-                cpio git lzop \
+                qemu-system-x86 qemu-system-aarch64 qemu-system-riscv \
+                cpio git lzop curl \
                 bc flex bison libelf pahole \
                 shellcheck valgrind socat
             ;;
@@ -75,54 +75,18 @@ install_packages() {
                 fi
             fi
 
-            # Enable i386 foreign architecture before update so apt can resolve
-            # linux-libc-dev:i386 (provides asm/errno.h for gcc -m32 builds).
-            # Without this, gcc-multilib installs but 32-bit builds fail with
-            # "asm/errno.h: No such file or directory" on Ubuntu cloud images.
-            if ! grep -q i386 < <($SUDO dpkg --print-foreign-architectures); then
-                info "Adding i386 dpkg architecture for gcc -m32 support"
-                $SUDO dpkg --add-architecture i386
-            fi
+            apt_install_missing
 
-            $SUDO apt-get update -qq
-            # Base packages from main; qemu-system-misc provides qemu-system-riscv64.
-            # linux-libc-dev:i386 provides asm/errno.h + asm/types.h for gcc -m32;
-            # listed explicitly so it is installed even when gcc-multilib was already
-            # present before the i386 arch was registered.
-            $SUDO apt-get install -y \
-                gcc gcc-multilib linux-libc-dev:i386 make ccache \
-                clang lld llvm musl-tools \
-                qemu-system-x86 qemu-system-arm qemu-system-misc \
-                cpio git lzop libssl-dev \
-                bc flex bison libelf-dev libdw-dev pkg-config \
-                python3 python3-dev libtraceevent-dev \
-                shellcheck socat valgrind
-
-            # Cross-compilers + sysroot headers in a separate step so a broken
-            # pre-existing package state does not abort the rest of bootstrap.
-            # libc6-dev-{arm64,riscv64}-cross are Recommends (not Depends) of the
-            # gcc-*-linux-gnu packages; on minimal cloud images Recommends are skipped,
-            # leaving the cross sysroot without asm/ UAPI headers and causing
-            # "asm/errno.h: No such file or directory" on any -static cross build.
-            $SUDO apt-get install -y \
-                gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu \
-                libc6-dev-arm64-cross libc6-dev-riscv64-cross || {
-                warn "Cross-compiler install failed — arm64/riscv kernel builds will not work"
-                warn "Fix with: sudo apt-get install -f && sudo apt-get install \\"
-                warn "  gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu libc6-dev-arm64-cross libc6-dev-riscv64-cross"
-            }
-
-            # Install dwarves and qemu-system-misc from backports via explicit -t.
+            # Newer versions from backports, where they exist:
             # dwarves: bookworm ships 1.24; ≥1.25 needed for BTF on kernels ≥6.0.
-            # qemu-system-misc: bookworm QEMU 7.2 has riscv64 ISA gaps — the
-            # B-extension (zba/zbb/zbs) is not emulated,
-            # causing SIGILL in init. Backports ships QEMU ≥8.x which emulates
-            # these instructions correctly.
-            if [[ -n ${CODENAME:-} ]] && [[ -f /etc/apt/sources.list.d/${CODENAME}-backports.list ]]; then
-                $SUDO apt-get install -y -t "${CODENAME}-backports" dwarves qemu-system-misc || \
+            # qemu-system-misc: bookworm QEMU 7.2 does not emulate the riscv64
+            # B-extension (zba/zbb/zbs), causing SIGILL in init; ≥8.x does.
+            local -a backports
+            mapfile -t backports < <(apt_backports_wanted dwarves qemu-system-misc)
+            if [[ ${#backports[@]} -gt 0 ]]; then
+                refuse_during_build "${backports[*]}"
+                $SUDO apt-get install -y --no-remove -t "${CODENAME}-backports" "${backports[@]}" || \
                     warn "Could not upgrade from backports — BTF and/or riscv64 QEMU may not work correctly"
-            else
-                $SUDO apt-get install -y dwarves
             fi
 
             # musl-tools only provides musl-gcc on Debian/Ubuntu; musl-clang does not
@@ -161,7 +125,7 @@ MUSL_CLANG_WRAPPER
                 gcc gcc-multilib gcc-aarch64-linux-gnu make ccache \
                 clang lld llvm \
                 qemu-system-x86 qemu-system-aarch64 \
-                cpio git lzop \
+                cpio git lzop curl \
                 bc flex bison elfutils-libelf-devel dwarves \
                 ShellCheck valgrind socat glibc-debuginfo
             ;;
@@ -171,7 +135,7 @@ MUSL_CLANG_WRAPPER
                 gcc gcc-multilib cross-aarch64-linux-gnu-gcc make ccache \
                 clang lld llvm \
                 qemu-x86 qemu-arm \
-                cpio git lzop \
+                cpio git lzop curl \
                 bc flex bison libelf-devel dwarves \
                 ShellCheck valgrind socat glibc-debuginfo
             ;;
@@ -320,7 +284,7 @@ if printf 'int main(){}' | gcc -m32 -x c - -o /dev/null 2>/dev/null; then
 else
     warn "gcc -m32 failed — i386 kernel builds will not work"
     warn "On Arch:   sudo pacman -S gcc-multilib lib32-glibc"
-    warn "On Debian: sudo apt-get install gcc-multilib"
+    warn "On Debian: re-run make bootstrap (gcc-multilib would remove the cross-compilers)"
     warn "Continuing with x86_64 only: make ARCHS=x86_64"
 fi
 
@@ -431,14 +395,14 @@ fi
 setup_hooks() {
     local hooks_dir="$REPO_ROOT/.githooks"
     if [[ -d $hooks_dir ]]; then
-        git -C "$REPO_ROOT" config core.hooksPath .githooks
+        as_owner git -C "$REPO_ROOT" config core.hooksPath .githooks
         info "Git hooks activated (core.hooksPath = .githooks)"
     else
         warn ".githooks/ not found — skipping hook setup"
     fi
 }
 
-REPO_ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null || true)
+REPO_ROOT=$(as_owner git -C "$HARNESS_DIR" rev-parse --show-toplevel 2>/dev/null || true)
 if [[ -n $REPO_ROOT ]]; then setup_hooks; else warn "Not inside a git repo — skipping hook setup"; fi
 
 # ── Data repository ───────────────────────────────────────────────────────────
@@ -447,14 +411,16 @@ setup_data_repo() {
     local repo="$1"
     if [[ ! -d "$repo" ]]; then
         info "Cloning kernel-test-data → $repo"
-        git clone https://github.com/bb-claw/kernel-test-data.git "$repo"
+        as_owner git clone https://github.com/bb-claw/kernel-test-data.git "$repo"
+    elif root_for_other; then
+        info "kernel-test-data ($repo) is there; its owner updates it"
     else
         info "Updating kernel-test-data ($repo)"
         git -C "$repo" pull --rebase
     fi
 }
 
-setup_data_repo "$DATA_REPO"
+setup_data_repo "$(resolve_data_repo "$DATA_REPO")"
 
 # ── Done ─────────────────────────────────────────────────────────────────────
 

@@ -18,6 +18,7 @@ Core pipeline scripts invoked by the `Makefile`. Each script handles one stage.
 | `install.sh` | `make install` | Install built kernel to `/boot`; update mkinitcpio + GRUB (Arch/Manjaro) |
 | `dmesg.sh` | `make dmesg` | Capture and analyse host kernel dmesg; diff warning/error lines vs previous capture |
 | `bootstrap.sh` | `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo); download BusyBox binaries |
+| `bootstrap-lib.sh` | sourced by `bootstrap.sh` | Install only missing packages, refuse during a build, hand root-owned files back |
 | `common.sh` | sourced by others | Shared helpers: `log`/`info`/`warn`/`die`, `require_env`, `is_build_only`; arch helpers: `arch_cross_compile`, `arch_kernel_image`, `apply_arch_overlay` |
 
 ## Conventions
@@ -26,4 +27,4 @@ Core pipeline scripts invoked by the `Makefile`. Each script handles one stage.
 - Invoked as subprocesses by the Makefile (never sourced), so they do not share shell state
 - All paths use `$KERNEL_TREE`, `$BUILD_DIR`, `$REPORT_DIR` — never hardcoded
 - Error paths write `STATUS=FAIL` to the status file before calling `die`
-- `common.sh` is the only script that is sourced (by the others via `. "$REPO_ROOT/lib/common.sh"`)
+- Only `common.sh` (by the others via `. "$REPO_ROOT/lib/common.sh"`) and helper libraries such as `bootstrap-lib.sh` are sourced

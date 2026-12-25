@@ -69,6 +69,12 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-013: `make bootstrap` no longer breaks running builds. On Debian every run removed the
+  arm64 and riscv compilers for a few seconds, because `gcc-multilib` conflicts with them; kernels
+  then failed with "Could not find compiler". It now uses `gcc-<N>-multilib`, installs only what is
+  missing, never lets apt remove packages, and refuses to change packages during a build. Run as
+  root, it gives all files back to the owner of the clone and no longer uses `/root/git`.
+  It also installs `curl`, which the BusyBox download needs on a minimal system.
 - KT-011: KUnit results inside a suite are counted again (260 instead of 11 on `kunitconfig`).
   BusyBox `dmesg` keeps their indentation, which Toybox had dropped, and the parser skipped
   indented lines. All tests ran, and a failing one still failed its suite; only the numbers in
