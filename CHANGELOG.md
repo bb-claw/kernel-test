@@ -25,6 +25,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   From this version on, the pin also selects shepherd's scripts.
 - repin shepherd reusable workflows to v0.13.6-rc13 (0c524c4).
   Closes ways for a crafted fix diff to run code after the sandbox or get past the file and size limits (bboortz/shepherd#96).
+- repin shepherd reusable workflows to v0.13.6-rc14 (af454e3).
+  The auto-merge gates now judge an agent PR from trusted data: only version changes of npm packages
+  already in use can merge on their own, everything else needs a human (bboortz/shepherd#99).
 - KT-008: Claude Code context diet. `CLAUDE.md` now imports only `memory/project.md` and
   `memory/workflows.md`; the other memory files are read on demand, via a "Read on demand" table and
   path-scoped `.claude/rules/` (bash, VM tests, C programs, configs) that point to the right file

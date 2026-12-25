@@ -53,6 +53,6 @@ jobs:
   gates:
     needs: resolve-pr
     if: needs.resolve-pr.outputs.pr_number != '0'
-    uses: bboortz/shepherd/.github/workflows/reusable-shepherd-gates.yml@0c524c4c0d7402ca1693632a9b88c579af6c915a # v0.13.6-rc13
+    uses: bboortz/shepherd/.github/workflows/reusable-shepherd-gates.yml@af454e3fa7de457c0d383a84ddbb3fda9277775f # v0.13.6-rc14
     with:
       pr_number: ${{ fromJSON(needs.resolve-pr.outputs.pr_number) }}
