@@ -90,13 +90,13 @@ OPTIMIZATION: `speed` (-O2+gc-sections) | `size` (-Os+gc-sections) | `ultra` (-O
 ---
 
 ## Toybox sh 0.8.9 Pitfalls (test scripts)
-- **`trap`** → not a builtin; use `/bin/kill` for cleanup
-- **`kill` builtin** → only `kill -0 $$` works; use `/bin/kill` for all other signals
+- **`trap`** → not a builtin; use `/bin/kill` for cleanup **`kill` builtin** → only `kill -0 $$` works; use `/bin/kill` for all other signals
 - **`sleep N` on i386** → Toybox i686 sleep exits non-zero; guard with `if sleep N; then ... else skip ...; fi`
 - **`$(( ))` in while loops** → OOM in 512 MB VM; use `for i in 1 2 3 ... 20` instead
-- **`while true; do true; done` busyloop** → `true` is a Toybox applet (external cmd); each iteration forks+execs, zombie accumulation fills all guest RAM (485 MiB in 512M, 977 MiB in 1G VM). Use `while :; do :; done` — `:` is a special builtin, no fork per iteration, CPU-bound so signals are delivered in TCG.
-- **`sleep N &` target in arm64 QEMU TCG** → blocking `nanosleep` cannot receive signals in TCG mode; `wait $pid` hangs until VM timeout. Use CPU-busy `:` busyloop instead.
-- **any `fork()` in arm64 QEMU TCG** → child immediately faults in parent's full COW RSS (~1G anon-rss); OOM-killed; affects `sh -c '...' &`, `( ... ) &` subshell, and exec variants. Fix: detect `aarch64` via `uname -m` and skip tests that need background processes.
+- **`$!`** → always empty (0.8.14); `kill "$!"` signals nothing and the test can still pass. Let the child publish its PID: `/bin/sh -c 'echo $$ > "$F"; exec sleep 60' &`. **Enforced by `test-toybox-pitfalls.sh`.** `wait PID` is unreliable too (may return 0 for a signalled child, or hang): have a wrapper shell write `$?` to a file and poll it.
+- **`if ! func`** → `!` is ignored for shell functions (external commands and `[` are fine). Use `if func; then :; else ...; fi`. **Enforced by `test-toybox-pitfalls.sh`.**
+- **`command -v X`** → no `command` builtin in 0.8.14, always fails; `030_check-dmesg` skipped itself for months this way. **Enforced by `test-toybox-pitfalls.sh`.** Also: `printf "$BIG" | grep` deadlocks above 64 KB (KT-001; 0.8.14 as well) — grep a file.
+- **busyloops** (`while :; do :; done`, `while true; ...`) → leak memory until the guest OOMs; use `exec sleep N` as a background target. Earlier notes blaming arm64 TCG `fork()`/`sleep` for this were caused by the empty `$!`.
 - **`elif`** → Toybox sh 0.8.9 bug: when `if...elif...else...fi` is used and `if` is true, both the `if` body and the `else` body execute. Fix: nested `if/else/fi`. **Enforced by `test-toybox-pitfalls.sh`.**
 - **`$_varname` leading underscore** → Toybox sh parses `$_name` as `$_` (last-arg special var) + literal `name`. Rename to a plain name (`src` not `_src`). **Enforced by `test-toybox-pitfalls.sh`.**
 - **bare `sh -c`** → NOFORK in Toybox 0.8.11+: runs via longjmp, no fork/exec. Applies to `unshare`/`nsenter` args too. Always use `/bin/sh -c` (path forces fork+exec). **Enforced by `test-toybox-pitfalls.sh`.**
