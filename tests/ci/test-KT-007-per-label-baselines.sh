@@ -51,7 +51,7 @@ run_report() {
     BUILD_DIR="$bdir" DATA_REPO="$DATA_REPO" REPORT_DIR="$REPORT_DIR" \
     KERNEL_TREE="$KERNEL_TREE" CONFIGS=tinyconfig ARCHS=x86_64 \
     BUILD_ONLY_CONFIGS="allmodconfig randconfig" RUN_STAMP="2026-01-05T10:00:00Z" \
-    LABEL="$label" GCC=gcc TOYBOX_VERSION=0.8.14 TIMEOUT=360 \
+    LABEL="$label" GCC=gcc TIMEOUT=360 \
         "$REPO/lib/report.sh" > /dev/null 2>&1 || true
     RUN_DIR=$(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d -name "${label}-*2026-01-05_10-00-00-*")
 }

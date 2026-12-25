@@ -38,10 +38,7 @@ fi
 
 # Large data through pipe — exceeds the default 64 KiB kernel pipe buffer,
 # forcing the writer to block and the reader to wake it.
-# head -c instead of dd: Toybox 0.8.9 dd does not parse key=value options.
 # /dev/zero absent on tinyconfig; fall back to /dev/urandom, then skip.
-# No elif: Toybox 0.8.9 bug executes else body even when if is true.
-# No leading underscore: Toybox parses $_name as $_ + literal "name".
 if [ -e /dev/zero ]; then
     large_src=/dev/zero
 else

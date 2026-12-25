@@ -11,7 +11,7 @@ ARENA_BIN=/usr/bin/arena-test
 [ -f /tests/arena-enabled ] || { skip "arena not enabled for this config (no /tests/arena-enabled)"; exit 0; }
 [ -x "$ARENA_BIN" ] || { skip "arena-test binary absent (run: make bootstrap)"; exit 0; }
 
-# Run binary; redirect to avoid Toybox if-out=$() pitfall.
+# Run binary; keep stdout and stderr apart.
 "$ARENA_BIN" > /tmp/arena-out.txt 2>/tmp/arena-err.txt
 rc=$?
 if [ "$rc" -ne 0 ]; then

@@ -12,12 +12,12 @@
 
 ## Overview
 
-Bash harness for testing Linux release-candidate kernels: build under multiple config profiles, boot in QEMU/KVM with a minimal Toybox initramfs, run tests inside the VM, write HTML/text report.
+Bash harness for testing Linux release-candidate kernels: build under multiple config profiles, boot in QEMU/KVM with a minimal BusyBox initramfs, run tests inside the VM, write HTML/text report.
 
 - **Entry point**: `Makefile` — all commands via `make <target> [VAR=value]`
 - **Language**: Bash for all harness scripts (`set -euo pipefail`); POSIX sh for VM test scripts
 - **Archs**: x86_64, i386 (KVM); arm64, riscv (TCG — slower, 1 G RAM, `TIMEOUT×2`)
-- **Userland**: Toybox 0.8.14 static binary in cpio initramfs (`TOYBOX_VERSION` pin)
+- **Userland**: BusyBox 1.38.0 static binary in cpio initramfs (version and checksums pinned in `lib/busybox-pins.sh`)
 - **Data**: builds in `build/`, reports in `DATA_REPO/reports/` (default `~/git/kernel-test-data/`)
 
 ---
@@ -41,8 +41,8 @@ make ci                                        # full GitHub Actions pipeline lo
 make dev-test                                  # branch gate: ≤6 min, >70% of 52 decision paths; SEED=N replays, BUDGET=N cap
 make hook-dev-test                             # toggle dev-test in .githooks/pre-push (opt-in; run again removes)
 make bug-hunt                                  # Claude Code bug hunt: find 3 high-severity bugs; results in bug-hunt/ (requires claude CLI)
-make bootstrap                                 # install deps, download Toybox, activate git hooks
-make ccache-init                               # create/configure ~/git/kernel-test-ccache/ (30G); run once after bootstrap; idempotent
+make bootstrap                                 # install deps, download BusyBox, activate git hooks
+make ccache-init                               # create/configure ~/git/kernel-test-ccache/ (30G); run once after bootstrap; safe to re-run, but resets the hit statistics
 make ccache-status                             # show active CCACHE_DIR + --show-stats
 make install CONFIGS=localconfig ARCHS=x86_64  # deploy to /boot as vmlinuz-kt-localconfig-<label>-<version>-x86_64 (e.g. 7.2.13-rc2); writes /etc/grub.d/06_kernel-test
 make install-fast CONFIGS=localconfig ARCHS=x86_64  # bisect shortcut: copy bzImage only; skips mkinitcpio/grub-mkconfig; fails if target file absent
@@ -85,24 +85,20 @@ Pre-push hook enforces all of the following — fix before pushing:
 - **design doc** — `docs/plans/<slug>-plan.md` required for `feat/*` and `fix/*` branches
 - **memory files ≤ 150 lines** — `memory/*.md` (except `MEMORY.md`)
 - **CLAUDE.md ≤ 200 lines** — this file
-- **no `awk`** in VM test scripts — not compiled into the Toybox binary; use `grep | cut`
 
 ---
 
 ## VM Test Script Rules
 
-VM tests run under Toybox sh (POSIX only). Critical pitfalls:
+VM tests run under BusyBox sh (ash). `tests/ci/test-KT-011-busybox-userland.sh` checks what
+they may rely on: `$!`, `wait`, `trap`, `elif`, `if out=$(cmd)`, `command -v`, `awk`. Rules:
 
-- **No `if out=$(cmd); then`** — Toybox sh bug: the variable assignment always exits 0, silently masking the command's real exit code. Use `cmd > /tmp/out.txt 2>&1` (file redirect) to capture output.
-- **No `out=$(cmd) || fallback`** — same Toybox bug: `||` never fires because assignment exits 0. Use file redirect + size check: `cmd > /tmp/out.txt 2>/dev/null; [ -s /tmp/out.txt ] || { skip; exit 0; }`
-- **No `awk`** — not in Toybox; use `grep | cut`
-- **No `[[ ]]`** — use `[ ]` (POSIX)
-- **No `elif`** — Toybox 0.8.9 bug: both branches execute; use nested `if/else/fi`
-- **No `$_varname`** — Toybox parses `$_x` as `$_` (last-arg special var) + literal `x`; always use plain names without leading underscores
-- **`$(( ))`** — avoid in while loops (OOM in 512 MB VM); use `for i in 1 2 3 ...`
-- **`/bin/sh`** — always full path when forking a shell; bare `sh` hits Toybox NOFORK and loses stdout
-- **No `\<newline>` inside pipelines** — Toybox sh bug: `cmd | grep -q 'pat' \` + newline passes the next line's leading whitespace as a filename to grep; use `if cmd | grep -q 'pat'; then ok; else fail; fi`
-- See `memory/code-quality.md` for the full pitfall list and pattern template
+- **POSIX sh** — no arrays or other bash-only features; prefer `[ ]` over `[[ ]]`
+- **Never `cmd < /proc/self/...`** — the shell opens the file before `cmd` starts, so `cmd` reads a dead process; use `/proc/$$/...`
+- **Builtins do not fork** — `true`, `echo`, `printf`, `kill`, `[` run inside the shell; use `/bin/true` etc. to exercise fork/exec
+- **i386 `sleep` is our own helper** (`syscall-tests sleep`); the BusyBox one returns 0 without sleeping when `CONFIG_COMPAT_32BIT_TIME=n`
+- **A skip must be visible** — print `skip: <reason>`; never let a missing tool look like a pass
+- See `memory/code-quality.md` for the details and the pattern template
 
 ---
 
@@ -140,7 +136,7 @@ a matching path. `make lint` checks this table, the rules and the launch budget.
 
 | Read | Before you |
 |---|---|
-| `memory/code-quality.md` | edit any script (Toybox + bash pitfalls), change a hook, or open a PR (review checklist) |
+| `memory/code-quality.md` | edit any script (VM test + bash pitfalls), change a hook, or open a PR (review checklist) |
 | `memory/test-inventory.md` | add, rename or remove a VM test |
 | `memory/config-profiles.md` | touch `configs/`, `presets/` or a profile in `lib/build.sh` |
 | `memory/patch-workflow.md` | write, verify or review a kernel patch |

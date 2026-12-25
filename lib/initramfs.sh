@@ -1,9 +1,10 @@
 #!/bin/bash
-# Build a minimal Toybox cpio initramfs for one (config, arch) pair.
+# Build a minimal BusyBox cpio initramfs for one (config, arch) pair.
 # Usage: initramfs.sh <config> <arch>
 # Output: build/initramfs-<config>-<arch>.cpio.gz
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
+. "$(dirname "$0")/busybox-pins.sh"
 
 CONFIG=${1:?usage: initramfs.sh <config> <arch>}
 ARCH=${2:?usage: initramfs.sh <config> <arch>}
@@ -13,52 +14,51 @@ require_env BUILD_DIR CACHE_DIR
 STAGE="$BUILD_DIR/initramfs-$CONFIG-$ARCH"
 OUTPUT="$BUILD_DIR/initramfs-$CONFIG-$ARCH.cpio.gz"
 
-# ── Locate Toybox binary for this arch ───────────────────────────────────────
+# ── Locate BusyBox binary for this arch ──────────────────────────────────────
 
-TOYBOX_ARCH=$(arch_toybox_name "$ARCH")
+# Missing, damaged or outdated: fetch it. Parallel builds share CACHE_DIR, so
+# only one of them downloads; the others then find it cached.
 
-TOYBOX="$CACHE_DIR/toybox-$TOYBOX_ARCH"
-[[ -f $TOYBOX && -x $TOYBOX ]] || \
-    die "Toybox binary not found: $TOYBOX — run: make bootstrap"
+BUSYBOX="$CACHE_DIR/busybox-$ARCH"
+if ! busybox_verify "$ARCH" "$BUSYBOX" || [[ ! -s $BUSYBOX.applets ]]; then
+    mkdir -p "$CACHE_DIR"
+    flock "$CACHE_DIR/.busybox.lock" "$(dirname "$0")/download-busybox.sh" "$ARCH" || \
+        die "No usable BusyBox for $ARCH in $CACHE_DIR — run: make busybox"
+fi
 
 # ── Build staging tree ────────────────────────────────────────────────────────
 
-info "Building initramfs for $CONFIG/$ARCH in $STAGE (toybox-$TOYBOX_ARCH)"
+info "Building initramfs for $CONFIG/$ARCH in $STAGE (busybox $BUSYBOX_VERSION)"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"/{bin,usr/bin,dev,proc,sys,tmp,tests,etc,root}
 
 SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
-# ── Install Toybox ────────────────────────────────────────────────────────────
+# ── Install BusyBox + one symlink per command ─────────────────────────────────
 
-cp "$TOYBOX" "$STAGE/bin/toybox"
-chmod +x "$STAGE/bin/toybox"
+cp "$BUSYBOX" "$STAGE/bin/busybox"
+chmod +x "$STAGE/bin/busybox"
+while read -r applet; do
+    ln -sf busybox "$STAGE/bin/$applet"
+done < "$BUSYBOX.applets"
+
+# i386: the BusyBox sleep calls the old 32-bit nanosleep, which kernels with
+# CONFIG_COMPAT_32BIT_TIME=n do not have, and returns 0 without sleeping. Use our
+# helper instead. Without the helper it must fail, so that tests skip.
+if [[ $ARCH == i386 ]]; then
+    rm "$STAGE/bin/sleep"
+    cat > "$STAGE/bin/sleep" << 'EOF'
+#!/bin/sh
+[ -x /usr/bin/syscall-tests ] || exit 1
+exec /usr/bin/syscall-tests sleep "$1"
+EOF
+    chmod +x "$STAGE/bin/sleep"
+fi
 
 # ── Write /etc/passwd and /etc/group ─────────────────────────────────────────
-# Toybox sh calls getpwuid(0) in setup_env() to populate HOME/USER/SHELL.
-# Without /etc/passwd it falls back to a BSS struct that is corrupted by NOFORK
-# TT-union aliasing on SMP hardware (SIGSEGV observed on VisionFive 2 / riscv).
+# Lets the shell and the tools resolve uid/gid 0 to a name and home directory.
 printf 'root:x:0:0:root:/root:/bin/sh\n' > "$STAGE/etc/passwd"
 printf 'root:x:0:\n'                      > "$STAGE/etc/group"
-
-# Symlinks for all Toybox applets.
-# Cross-arch binaries (arm64, riscv) cannot execute on the x86_64 build host;
-# fall back to the native x86_64 binary for the applet list — the set is
-# identical across arches for the same Toybox version.
-# --list may emit space-separated or newline-separated output depending on version;
-# tr normalises to one-per-line; grep strips blanks and the "toybox" entry so the
-# loop body is a plain ln — avoids [[ ]] && continue triggering set -e on mismatch.
-TOYBOX_LIST_BIN="$STAGE/bin/toybox"
-if ! "$TOYBOX_LIST_BIN" &>/dev/null; then
-    TOYBOX_LIST_BIN="$CACHE_DIR/toybox-x86_64"
-    [[ -x $TOYBOX_LIST_BIN ]] || \
-        die "Toybox applet list unavailable: $ARCH binary is not natively executable and toybox-x86_64 not found in $CACHE_DIR"
-fi
-"$TOYBOX_LIST_BIN" 2>/dev/null \
-    | tr ' ' '\n' | grep -v '^$' | grep -vxF 'toybox' \
-    | while read -r applet; do
-        ln -sf toybox "$STAGE/bin/$applet"
-    done
 
 # ── Write /init ───────────────────────────────────────────────────────────────
 
@@ -79,10 +79,8 @@ mount -t devtmpfs none /dev       2>/dev/null || {
 # breaking parse_serial_output's grep anchor. The ring buffer is unaffected.
 dmesg -n 1 2>/dev/null || true
 
-# Protocol markers go directly to /dev/console, bypassing Toybox sh's
-# block-buffered stdout.  Without this, markers accumulate in the userspace
-# buffer and appear out-of-order relative to child test output; TEST_DONE is
-# lost entirely because reboot -f skips atexit and never flushes the buffer.
+# Protocol markers go directly to /dev/console, so no userspace buffering can
+# reorder them or lose TEST_DONE: reboot -f never flushes stdio.
 printf 'BOOT_OK: kernel reached init\n' > /dev/console
 
 # Capture clean boot state before test scripts run or add output to the ring buffer.

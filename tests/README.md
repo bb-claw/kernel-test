@@ -21,13 +21,13 @@ tests/
 
 | Tier | Where it runs | Language | How to run |
 |---|---|---|---|
-| `001_smoke.sh` + `custom/` | Inside the QEMU VM | POSIX sh (Toybox) | `make all` or `make test` |
+| `001_smoke.sh` + `custom/` | Inside the QEMU VM | POSIX sh (BusyBox) | `make all` or `make test` |
 | `hardware/` | On the physical machine | bash | `bash tests/hardware/verify.sh` |
 | `ci/` | On the build host | bash | `make ci-test` |
 
 ## VM tests (`001_smoke.sh` + `custom/`)
 
-Copied into the Toybox cpio initramfs by `lib/initramfs.sh` and run inside the
+Copied into the BusyBox cpio initramfs by `lib/initramfs.sh` and run inside the
 VM by `/init` in filename-sorted order. The runner emits structured markers that
 `lib/vm.sh` counts:
 
@@ -38,11 +38,9 @@ ok: /proc/cpuinfo readable
 ```
 
 **Rules — enforced by pre-push hook:**
-- `#!/bin/sh` — Toybox sh only; no bash features
-- No `awk` — not compiled into the Toybox binary; use `grep | cut`
-- No `[[ ]]` — use `[ ]` (POSIX sh)
-- No `elif` — Toybox 0.8.9 bug; use nested `if/else/fi`
-- No `if out=$(cmd); then` — assignment always exits 0 in Toybox; use file redirect
+- `#!/bin/sh` — BusyBox sh (ash); no bash arrays, no bash-only features
+- Prefer POSIX: `[ ]` over `[[ ]]`
+- Never `< /proc/self/...`: the shell opens the file before the command starts; use `/proc/$$/...`
 - Exit 0 = pass, non-zero = fail; print `ok:` / `FAIL:` / `skip:` prefixes
 - Skip + `exit 0` when a required kernel option is absent
 

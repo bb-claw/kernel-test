@@ -43,14 +43,6 @@ for s in "${ARCH_SCRIPTS[@]}"; do
     assert_contains "$content" 'fails=$((fails + 1))' "$s increments fails"
 done
 
-# ── No awk ───────────────────────────────────────────────────────────────────
-
-begin_test "arch-scripts-no-awk"
-for s in "${ARCH_SCRIPTS[@]}"; do
-    content=$(cat "$REPO/tests/custom/$s")
-    assert_not_contains "$content" " awk " "$s has no awk"
-done
-
 # ── Inventory coverage ────────────────────────────────────────────────────────
 
 begin_test "arch-scripts-inventory"

@@ -117,7 +117,7 @@ Parses `config` and `arch` from filename; copies archived `.config`, runs `oldde
 
 ### Config bisect
 ```sh
-make bisect CONFIG_FILE=configs/archive_failed/kconfig-rand500config-i386-<ver>-<sha>-BOOT_FAIL-timeout.config DRY_RUN=1
+make bisect CONFIG_FILE=~/git/kernel-test-data/configs/archive_failed/kconfig-rand500config-i386-<ver>-<sha>-BOOT_FAIL-timeout.config DRY_RUN=1
 make bisect CONFIG_FILE=<path>
 # Multi-pass: pin first suspect, bisect remaining candidates
 make bisect CONFIG_FILE=<path> PINNED_OPTS=CONFIG_DEBUG_TEST_DRIVER_REMOVE=y
@@ -127,7 +127,7 @@ make bisect CONFIG_FILE=<path> PINNED_OPTS=CONFIG_X=y,CONFIG_Y=y
 Binary-searches candidate options (archived − tinyconfig+bootability baseline) in ~8 cycles.
 Result types: `single` (confirmed alone), `suspect` (needs co-required option → use PINNED_OPTS),
 `interaction` (both halves pass → reports minimum known failing set).
-Artifacts in `bisect/<timestamp>-<config>-<arch>-<sha256>/` (gitignored). Resumes on interruption.
+Artifacts in `bisect/<timestamp>-<config>-<arch>-<sha256>/` (gitignored); an interrupted run starts over. Only `BOOT_FAIL`, `BUILD_FAIL`, `BUILD_TIMEOUT`.
 Multi-pass tip: when `interaction` occurs, use the archived minimum-set config as the new
 `CONFIG_FILE` and pin the most suspicious option as `PINNED_OPTS`; repeat until single confirmed.
 The archived `-bisect-from-<sha>` suffix is always one level only (chaining is stripped).
@@ -147,4 +147,4 @@ make valgrind                                   # build + run all C programs AND
 ```
 `BASE=` before/after comparison via git worktree; Clang needs `clang`+`lld`+`llvm`. **Rule:** Always use `make all NO_FETCH=1 ...` not chained targets.
 **CI/preflight/dev-test:** `make preflight` — validate host compiler, cross-compilers per `ARCHS`, QEMU binaries, disk space; auto-runs at `make build`. `make lint` — Tier 1 (bash -n, shellcheck bash+sh, context sizes + Claude context wiring/48 KB launch budget, test-inventory, design doc). `make ci-test` — Tier 2 (tests/ci/test-*.sh, no kernel/QEMU). `make ci` — full pipeline locally (lint → programs → ci-test, i386 excluded). GitHub Actions: `lint → programs → ci-test` on every PR to `main`; ubuntu-22.04 runner; i386 excluded (gcc-multilib conflicts with aarch64/riscv cross-compilers on Ubuntu). `make dev-test` — ≤6-min branch gate; >70% of 52 paths; SEED=N replays, BUDGET=N cap; `make hook-dev-test` toggles pre-push opt-in. `make bug-hunt` — 3 high-severity bugs; results in `bug-hunt/`; MAX_MINUTES=30, MAX_TURNS=80; requires `claude` CLI.
-**Operational:** `make list-kernels` + `make uninstall` (KT-005) for /boot cleanup — never touches distro/pacman-owned/running kernels or `99-sysrq.conf`; `make clean` on tree switch (also deletes Toybox — use `make tidyup` for routine cron-safe reclaim: drops regenerable build/scratch >`TIDY_AGE_DAYS`, keeps Toybox, `DRY_RUN=1` previews); `GCC=gcc-15` for stable kernels pre-GCC 16; **Stable-rc is not a tag** — `v7.2.1-rc1` is the rolling `linux-7.2.y` branch tip; use `make fetch-stable-rc`.
+**Operational:** `make list-kernels` + `make uninstall` (KT-005) for /boot cleanup — never touches distro/pacman-owned/running kernels or `99-sysrq.conf`; `make clean` on tree switch (also deletes BusyBox — use `make tidyup` for routine cron-safe reclaim: drops regenerable build/scratch >`TIDY_AGE_DAYS`, keeps BusyBox, `DRY_RUN=1` previews); `GCC=gcc-15` for stable kernels pre-GCC 16; **Stable-rc is not a tag** — `v7.2.1-rc1` is the rolling `linux-7.2.y` branch tip; use `make fetch-stable-rc`.

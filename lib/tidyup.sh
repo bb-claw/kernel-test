@@ -6,7 +6,7 @@
 # Anything touched by a recent run stays, so the next build is always ccache-warm.
 #
 # Two invariants:
-#   1. The pinned Toybox binaries in cache/ (toybox-<arch> + .toybox-<arch>-version)
+#   1. The pinned BusyBox binaries in cache/ (busybox-<arch> + busybox-<arch>.applets)
 #      are ALWAYS preserved, regardless of age — they are slow to re-download and
 #      the version is pinned.  'make clean' deletes them; 'make tidyup' never does.
 #   2. The ccache object store is bounded by its own max_size cap (see ccache-init),
@@ -18,7 +18,7 @@
 #   TIDY_AGE_DAYS   age threshold in days (default 14)
 #   DRY_RUN         1 = list what would be removed, delete nothing (default 0)
 #   BUILD_DIR       build artifact root (default build)
-#   CACHE_DIR       local ccache fallback / toybox store (default cache)
+#   CACHE_DIR       local ccache fallback / busybox store (default cache)
 #   CCACHE_SHARED   1 = a shared ccache supersedes CACHE_DIR, so its stale object
 #                   store is dead weight and may be pruned (default 0 = leave it)
 set -euo pipefail
@@ -58,7 +58,7 @@ remove_entry() {   # $1 = path, $2 = note
 }
 
 mode="DELETE"; [[ "$DRY_RUN" == 1 ]] && mode="DRY-RUN"
-log "mode=$mode  age=>${AGE_DAYS}d  (Toybox binaries always preserved)"
+log "mode=$mode  age=>${AGE_DAYS}d  (BusyBox binaries always preserved)"
 
 # ── 1. Regenerable scratch roots, age-filtered ───────────────────────────────
 for root in "${ROOTS[@]}"; do
@@ -69,11 +69,11 @@ for root in "${ROOTS[@]}"; do
 done
 
 # ── 2. Stale local ccache fallback — only when a shared ccache is active ──────
-# Preserve the Toybox binaries + version stamps unconditionally (by name).
+# Preserve the BusyBox binaries + command lists unconditionally (by name).
 if [[ "$CCACHE_SHARED" == 1 && -d "$CACHE_DIR" ]]; then
     while IFS= read -r -d '' entry; do
         case "$(basename "$entry")" in
-            toybox-*|.toybox-*-version) continue ;;
+            busybox-*|.busybox.lock) continue ;;
         esac
         remove_entry "$entry" "(stale local ccache)"
     done < <(find "$CACHE_DIR" -mindepth 1 -maxdepth 1 -mtime "+$AGE_DAYS" -print0 2>/dev/null)

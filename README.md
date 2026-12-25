@@ -8,7 +8,7 @@ back to the Linux kernel community.
 
 1. Fetches the latest `-rc` tag from Linus's upstream tree (or a stable point release)
 2. Builds the kernel under nine configuration profiles: `defconfig`, `tinyconfig`, `allnoconfig`, `kunitconfig`, `kunitrandconfig`, `allmodconfig`, `randconfig`, `rand500config`, `randdefconfig`
-3. Constructs a minimal Toybox initramfs (cpio) for each architecture
+3. Constructs a minimal BusyBox initramfs (cpio) for each architecture
 4. Boots each bootable kernel variant in QEMU/KVM for `x86_64`, `i386`, `arm64`, and `riscv` (arm64/riscv run in TCG on an x86 host)
 5. Runs numbered test scripts inside the VM in order; each test emits structured pass/fail output; KUnit KTAP results also parsed
 6. Writes a pass/fail report as a local HTML/text file — always written even on build or test failure
@@ -32,7 +32,7 @@ make bootstrap   # needs sudo once; also activates git hooks
 | `qemu-system-riscv64` | VM execution for riscv (TCG on x86 host) |
 | `cpio`, `gzip`, `lzop` | Initramfs packing + kernel LZO compression |
 | `bc`, `flex`, `bison`, `libelf`, `pahole` | Kernel build dependencies |
-| Toybox static binary | Minimal userland inside the initramfs (downloaded by `make bootstrap`) |
+| BusyBox static binary | Minimal userland inside the initramfs (downloaded by `make bootstrap`, or on demand) |
 
 ## Quick Start
 
@@ -140,7 +140,7 @@ kernel-test/
 │   ├── common.sh         # Shared helpers + arch helpers (arch_cross_compile, arch_kernel_image, ...)
 │   ├── fetch.sh          # Fetch latest -rc tag from upstream
 │   ├── build.sh          # Kernel build (ccache, out-of-tree O=)
-│   ├── initramfs.sh      # Build Toybox cpio initramfs + inject tests
+│   ├── initramfs.sh      # Build BusyBox cpio initramfs + inject tests
 │   ├── vm.sh             # QEMU/KVM launch and serial console capture
 │   ├── report.sh         # Aggregate results into HTML/text report
 │   ├── diff.sh           # Compare two report dirs for regressions/fixes
@@ -149,7 +149,7 @@ kernel-test/
 │   ├── list-kernels.sh   # Read-only kernel overview (make list-kernels)
 │   ├── boot-kernels.sh   # Shared discovery/plan library for the two above
 │   ├── dmesg.sh          # Capture and analyse host kernel dmesg
-│   └── bootstrap.sh      # Install build/test dependencies + Toybox binaries
+│   └── bootstrap.sh      # Install build/test dependencies + BusyBox binaries
 ├── scripts/              # On-demand tools (kconfig sweep, bisect, archive, canary)
 │   ├── build-kconfig.sh  # Exhaustive per-option build+boot sweep (make kconfig-build)
 │   ├── config-bisect.sh  # Binary-search a failing archived config (make bisect)
@@ -173,7 +173,7 @@ kernel-test/
 │   └── stories/          # User stories (KT-NNN-slug.md)
 ├── memory/               # Persistent AI context (auto-memory for Claude Code)
 ├── reports/              # gitignored; HTML + text reports per run
-└── cache/                # gitignored; Toybox binaries (cache/toybox-*) + local ccache fallback (unused when ~/git/kernel-test-ccache/ exists); do not delete — Toybox binaries require re-running make bootstrap
+└── cache/                # gitignored; BusyBox binaries (cache/busybox-*) + local ccache fallback (unused when ~/git/kernel-test-ccache/ exists); BusyBox is re-downloaded on demand
 ```
 
 ## Make Targets
@@ -190,7 +190,8 @@ kernel-test/
 | `make ns-full` | Namespace full: defnsconfig tinynsconfig kunitnsconfig randdefnsconfig rand500nsconfig |
 | `make extended` | perf-build → full → ns-full in one pass; phases are independent; combined 10-config report |
 | `make build` | Build kernels for all configs × archs |
-| `make initramfs` | Assemble the Toybox cpio initramfs |
+| `make busybox` | Download the pinned BusyBox test userland into `cache/` (checksum-verified; `make initramfs` also does this on demand) |
+| `make initramfs` | Assemble the BusyBox cpio initramfs |
 | `make test` | Boot VMs and run tests |
 | `make report` | Generate the HTML/text report from last test results |
 | `make diff` | Compare the newest run with the previous run of its label (same series first) |
@@ -210,8 +211,8 @@ kernel-test/
 | `make hooks` | Activate git hooks only (no package install) |
 | `make ccache-init` | Create `~/git/kernel-test-ccache/` and write `ccache.conf` (30G, sloppiness, compression level 1; `base_dir` is set per build by `lib/build.sh`); idempotent |
 | `make ccache-status` | Show active `CCACHE_DIR`, size limit, and full `ccache --show-stats` output |
-| `make tidyup` | Cron-safe reclaim: delete regenerable `build/` + scratch older than `TIDY_AGE_DAYS` (14) and stale local `cache/` ccache objects; **always keeps the pinned Toybox binaries**; `DRY_RUN=1` previews |
-| `make clean` | Remove `build/` and local `cache/` — **also deletes the Toybox binaries** (re-downloaded on next build); shared ccache is preserved. Use `make tidyup` for routine reclaim |
+| `make tidyup` | Cron-safe reclaim: delete regenerable `build/` + scratch older than `TIDY_AGE_DAYS` (14) and stale local `cache/` ccache objects; **always keeps the pinned BusyBox binaries**; `DRY_RUN=1` previews |
+| `make clean` | Remove `build/` and local `cache/` — **also deletes the BusyBox binaries** (re-downloaded on next build); shared ccache is preserved. Use `make tidyup` for routine reclaim |
 | `make distclean` | Remove `build/`, local `cache/`, and `reports/` |
 | `make help` | List all targets with descriptions |
 
@@ -284,7 +285,7 @@ Override on the command line:
 | `SHARED_CCACHE_DIR` | `~/git/kernel-test-ccache` | Shared ccache directory; auto-detected — when the dir exists all clones use it with the 30G limit; absent = fallback to local `cache/` (25G) |
 | `SHARED_CCACHE_MAX_SIZE` | `30G` | Shared ccache cap (used by `ccache-init` and the shared branch); raise in `local.mk` on hosts with spare disk |
 | `CCACHE_MAX_SIZE` | `30G` (shared) / `25G` (local) | ccache size limit; auto-set based on whether `SHARED_CCACHE_DIR` exists; override on command line or in `local.mk` |
-| `TIDY_AGE_DAYS` | `14` | `make tidyup`: delete regenerable build/scratch older than N days (Toybox always kept); `DRY_RUN=1` previews |
+| `TIDY_AGE_DAYS` | `14` | `make tidyup`: delete regenerable build/scratch older than N days (BusyBox always kept); `DRY_RUN=1` previews |
 | `REPORT_DIR` | `reports` | Output directory for test reports |
 | `V` | `0` | Set to `1` for verbose output |
 

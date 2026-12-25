@@ -25,7 +25,6 @@ done
 if [ -r /sys/kernel/osrelease ]; then
     ver=$(cat /sys/kernel/osrelease)
     # Must start with a digit and contain a dot.
-    # Avoid case [0-9] — Toybox sh 0.8.9 character class bug (see 050_check-kernel).
     if printf '%s\n' "$ver" | grep -qE '^[0-9]+\.'; then
         ok "/sys/kernel/osrelease=$ver"
     else

@@ -12,7 +12,7 @@ if [ ! -d /proc/net ] && [ ! -d /sys/class/net ]; then
     exit 0
 fi
 
-# Bring up loopback — Toybox provides ifconfig, not ip
+# Bring up loopback
 if ifconfig lo up 2>/dev/null; then
     ok "loopback interface up"
 else
@@ -28,7 +28,7 @@ else
     exit 0
 fi
 
-# ICMP echo — Toybox ping uses SOCK_DGRAM (not raw); allow GID 0 via sysctl
+# ICMP echo — ping may use SOCK_DGRAM (not raw); allow GID 0 via sysctl
 printf '0\t2147483647\n' > /proc/sys/net/ipv4/ping_group_range 2>/dev/null || true
 if ping -c1 -W2 127.0.0.1 >/dev/null 2>&1; then
     ok "ping 127.0.0.1"

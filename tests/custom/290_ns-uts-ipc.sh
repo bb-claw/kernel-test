@@ -48,7 +48,7 @@ for knob in max_uts_namespaces max_ipc_namespaces max_pid_namespaces max_net_nam
     fi
 done
 
-# ── UTS: hostname isolation (Toybox unshare) ─────────────────────────────────
+# ── UTS: hostname isolation (unshare) ─────────────────────────────────
 
 orig=$(hostname)
 result=$(unshare -u /bin/sh -c 'hostname ns-test-290; hostname' 2>/dev/null)

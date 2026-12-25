@@ -435,8 +435,7 @@ fi
 # ── 21. /init writes protocol markers directly to /dev/console ───────────────
 
 begin_test "initramfs-console-markers"
-# Toybox sh 0.8.11+ uses block-buffered stdout; reboot -f skips atexit so the
-# buffer is never flushed.  All protocol markers must write to /dev/console
+# reboot -f skips atexit, so a stdout buffer is never flushed.  All protocol markers must write to /dev/console
 # directly to appear in order and not be lost before reboot.
 assert_contains "$(grep 'BOOT_OK'         "$REPO/lib/initramfs.sh")" "/dev/console" \
     "init: BOOT_OK writes to /dev/console"

@@ -26,10 +26,10 @@ fi
 # ── cross-setns: enter a foreign UTS namespace via fd ─────────────────────
 
 # The background process has to outlive the check, which needs a working sleep.
-# Toybox i386 has none with CONFIG_COMPAT_32BIT_TIME=n.
+# On i386 that depends on a helper binary (lib/initramfs.sh).
 if sleep 0.1 2>/dev/null; then
     # Start a persistent process in a new UTS namespace. It writes its own PID once
-    # it is inside the namespace: '$!' is always empty in Toybox sh.
+    # it is inside the namespace.
     BGFILE=/tmp/ns-setns-pid
     export BGFILE
     rm -f "$BGFILE"

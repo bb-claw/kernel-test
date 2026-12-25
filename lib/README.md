@@ -11,14 +11,14 @@ Core pipeline scripts invoked by the `Makefile`. Each script handles one stage.
 | `fetch-next.sh` | `make fetch-next` | Fetch linux-next `origin/master`; reset HEAD |
 | `checkout.sh` | `make checkout TAG=` | Fetch and checkout a specific tag or commit |
 | `build.sh` | `make build` | Kernel build with ccache, out-of-tree `O=build/<config>-<arch>/` |
-| `initramfs.sh` | `make initramfs` | Assemble Toybox cpio initramfs; inject test scripts |
+| `initramfs.sh` | `make initramfs` | Assemble BusyBox cpio initramfs; inject test scripts |
 | `vm.sh` | `make test` | Launch QEMU/KVM (or TCG for arm64/riscv), capture serial console, count test pass/fail + KUnit KTAP |
 | `report.sh` | `make report` | Collate results; write `summary.html`, `summary.txt`, `summary.mail.txt` |
 | `diff.sh` | `make diff` | Compare two report dirs for per-test regressions/fixes; called by `report.sh` automatically |
 | `install.sh` | `make install` | Install built kernel to `/boot`; update mkinitcpio + GRUB (Arch/Manjaro) |
 | `dmesg.sh` | `make dmesg` | Capture and analyse host kernel dmesg; diff warning/error lines vs previous capture |
-| `bootstrap.sh` | `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo); download Toybox binaries |
-| `common.sh` | sourced by others | Shared helpers: `log`/`info`/`warn`/`die`, `require_env`, `is_build_only`; arch helpers: `arch_cross_compile`, `arch_kernel_image`, `arch_toybox_name`, `apply_arch_overlay` |
+| `bootstrap.sh` | `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo); download BusyBox binaries |
+| `common.sh` | sourced by others | Shared helpers: `log`/`info`/`warn`/`die`, `require_env`, `is_build_only`; arch helpers: `arch_cross_compile`, `arch_kernel_image`, `apply_arch_overlay` |
 
 ## Conventions
 

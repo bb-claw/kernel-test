@@ -32,7 +32,7 @@ One-line description of what this capability guarantees.
 
 Cron-safe disk reclaim: `make tidyup` deletes regenerable `build/` and scratch
 dirs older than `TIDY_AGE_DAYS` (default 14) plus the stale local `cache/` ccache
-fallback, always preserving the pinned Toybox binaries and never wiping the shared
+fallback, always preserving the pinned BusyBox binaries and never wiping the shared
 ccache object store (bounded by its own cap). `DRY_RUN=1` previews.
 
 - **Delivered by:** KT-002 (tidyup-disk-reclaim)
@@ -113,6 +113,15 @@ whose target has the same label). Baseline links are never treated as runs
 - **Delivered by:** KT-007 (per-label-baselines)
 - **Covered by:** `tests/ci/test-KT-007-per-label-baselines.sh`
 
+### cap.config.bisect
+
+`make bisect` finds the option that makes an archived config fail to boot or build,
+and archives a minimal config. `make kconfig-build` boots one kernel per option of a
+subsystem. A problem in the harness stops both instead of being blamed on the kernel.
+
+- **Delivered by:** KT-012 (bisect-initramfs)
+- **Covered by:** `tests/ci/test-KT-012-bisect-initramfs.sh`
+
 ### cap.vm-tests.config-aware
 
 The bpf, ns-time and perf VM tests tell a missing config option from a broken
@@ -137,12 +146,23 @@ pointers to missing files.
 - **Delivered by:** KT-008 (claude-context)
 - **Covered by:** `tests/ci/test-KT-008-claude-context.sh`
 
+### cap.vm-tests.busybox-userland
+
+The test VMs run on a pinned static BusyBox, identical in version and build on
+x86_64, i386, arm64 and riscv. Archive and binary are checksum-verified, fetched
+on demand without Docker, and a damaged cached binary is replaced. The shell
+features VM tests rely on are checked under that binary, and `sleep` works on i386
+kernels without 32-bit time syscalls.
+
+- **Delivered by:** KT-011 (busybox-userland)
+- **Covered by:** `tests/ci/test-KT-011-busybox-userland.sh`
+
 ### cap.vm-tests.toybox-safe
 
-VM tests use only shell features that work in the pinned Toybox `sh`, so a pass
-means the check ran: signals are verified by exit status, the kernel log is
+A pass means the check ran, in the shell the VM really uses (Toybox when this was
+delivered, BusyBox since KT-011): signals are verified by exit status, the kernel log is
 scanned for BUG/Oops from a file (no 64 KB pipe hang), and a foreign namespace is
-really entered. `$!`, `! function` and `command -v` are banned in VM tests.
+really entered.
 
 - **Delivered by:** KT-009 (toybox-silent-tests)
 - **Covered by:** `tests/ci/test-KT-009-toybox-silent-tests.sh`

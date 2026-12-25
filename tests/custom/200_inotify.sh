@@ -2,7 +2,7 @@
 # inotify: filesystem change notification subsystem (CONFIG_INOTIFY_USER).
 # Checks /proc/sys/fs/inotify limit knobs — confirms the subsystem compiled
 # in and initialized with sane defaults.  Actual inotify_init/add_watch
-# syscall testing requires a helper binary not present in the Toybox initramfs.
+# syscall testing requires a helper binary not present in the initramfs.
 
 fails=0
 ok()   { printf 'ok: %s\n' "$*"; }

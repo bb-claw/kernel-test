@@ -31,7 +31,7 @@ Exit 0 = all checks passed.  Exit 1 = one or more failures.
 
 ## Differences from QEMU tests
 
-- Uses `bash`, not Toybox sh — standard Linux tools available
+- Uses `bash`, not BusyBox sh — standard Linux tools available
 - Reads real hardware: `/sys/class/hwmon`, `/sys/class/bluetooth`, etc.
 - `dmesg` may be restricted (`kernel.dmesg_restrict=1`); dmesg-dependent
   checks degrade to `skip` gracefully

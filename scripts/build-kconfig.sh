@@ -168,15 +168,6 @@ generate_seed() {
     rm -rf "$tmp"
 }
 
-# ── Build initramfs once per arch ─────────────────────────────────────────────
-
-for arch in "${ARCHS_ARR[@]}"; do
-    if [[ ! -f "$BUILD_DIR/initramfs-$arch.cpio.gz" ]]; then
-        info "Building initramfs for $arch"
-        "$REPO_ROOT/lib/initramfs.sh" "$arch"
-    fi
-done
-
 # ── Main build+boot loop ───────────────────────────────────────────────────────
 
 SEEDS_DIR="$BUILD_DIR/kconfig-build-seeds"
@@ -219,6 +210,9 @@ for arch in "${ARCHS_ARR[@]}"; do
             FAIL=$(( FAIL + 1 ))
             continue
         fi
+
+        "$REPO_ROOT/lib/initramfs.sh" "$cfg_name" "$arch" \
+            || die "Could not build the initramfs for $cfg_name / $arch"
 
         if "$REPO_ROOT/lib/vm.sh" "$cfg_name" "$arch"; then
             info "  PASS — $opt $arch"

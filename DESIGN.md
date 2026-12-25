@@ -19,7 +19,7 @@ a structured test report to the community.
 **In scope:**
 - Fetching the latest upstream -rc tag automatically (mainline, stable, stable-rc, linux-next)
 - Building the kernel for x86_64, i386, arm64, and riscv under nine config profiles
-- Booting each build in QEMU/KVM (x86) or TCG (arm64/riscv) with a minimal Toybox initramfs
+- Booting each build in QEMU/KVM (x86) or TCG (arm64/riscv) with a minimal BusyBox initramfs
 - Running a boot smoke test and 29 functional kernel-path tests inside the VM
 - KUnit KTAP output parsed and reported alongside shell tests
 - Writing a pass/fail report as local HTML and plain text (LKML-ready preamble)
@@ -71,7 +71,7 @@ Makefile  (make all / make fetch / make checkout / make info / make build / ...)
     │                     write build/<config>-<arch>/build.status (PASS|FAIL|TIMEOUT)
     │
     ├── make initramfs → lib/initramfs.sh  (for each arch)
-    │                     copy Toybox static binary
+    │                     copy BusyBox static binary
     │                     generate /init shell script with > TEST RUN / < TEST PASS/FAIL markers
     │                     copy tests/001_smoke.sh + tests/custom/NNN_*.sh (in filename order)
     │                     pack with cpio + gzip → initramfs-<arch>.cpio.gz
@@ -238,7 +238,7 @@ The initramfs is built once per architecture (shared across config variants):
 
 ```
 initramfs-<arch>/
-  bin/          # toybox + symlinks (sh, ls, cat, dmesg, ...)
+  bin/          # busybox + symlinks (sh, ls, cat, dmesg, ...)
   dev/          # null, console (mknod fallback if devtmpfs unavailable)
   proc/
   sys/
@@ -399,7 +399,7 @@ Reports directory is gitignored. Users choose what to share publicly.
 | `make checkout TAG=v7.2-rc2` | Fetch and checkout a specific tag or commit; verifies Makefile version |
 | `make info` | Show HEAD commit, git tag, kernel Makefile version, and version file |
 | `make build` | Build kernels for all `CONFIGS` × `ARCHS` |
-| `make initramfs` | Assemble the Toybox cpio initramfs for each arch |
+| `make initramfs` | Assemble the BusyBox cpio initramfs for each arch |
 | `make test` | Boot each (config, arch) in QEMU and run tests |
 | `make report` | Aggregate results into HTML and plain-text report |
 | `make install` | Install built kernel to `/boot`; reads `KERNEL_TREE` from `build.status`; modules, custom mkinitcpio conf (`MODULES=()`) + preset, grub-mkconfig (Arch/Manjaro, needs sudo) |
@@ -473,7 +473,7 @@ make V=1 KERNEL_TREE=~/git/linux-stable                  # verbose output
 | qemu-system-x86 | 6.0 | `-enable-kvm`, `-serial file:` (x86_64 + i386) |
 | qemu-system-aarch64 | 6.0 | TCG on x86 host; arm64 |
 | qemu-system-riscv64 | 6.0 | TCG on x86 host; riscv |
-| toybox | 0.8.14 (static) | Initramfs userland (downloaded by `make bootstrap`) |
+| busybox | 1.38.0 (static, musl) | Initramfs userland (pinned in `lib/busybox-pins.sh`, downloaded on demand) |
 | cpio | — | Initramfs packing |
 | git | 2.30 | `git -C`, `--sort=version:refname` |
 

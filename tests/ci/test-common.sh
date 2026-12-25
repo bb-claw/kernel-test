@@ -23,14 +23,6 @@ assert_eq "$(arch_kernel_image i386)"   "bzImage" "i386 image"
 assert_eq "$(arch_kernel_image arm64)"  "Image"   "arm64 image"
 assert_eq "$(arch_kernel_image riscv)"  "Image"   "riscv image"
 
-# ── arch_toybox_name ──────────────────────────────────────────────────────────
-
-begin_test "arch_toybox_name"
-assert_eq "$(arch_toybox_name x86_64)" "x86_64"  "x86_64 toybox"
-assert_eq "$(arch_toybox_name i386)"   "i686"    "i386 toybox"
-assert_eq "$(arch_toybox_name arm64)"  "aarch64" "arm64 toybox"
-assert_eq "$(arch_toybox_name riscv)"  "riscv64" "riscv toybox"
-
 # ── apply_arch_overlay ────────────────────────────────────────────────────────
 
 begin_test "apply_arch_overlay"

@@ -14,7 +14,9 @@ if [ ! -r /proc/self/maps ]; then
 fi
 
 # VMA table has multiple entries
-vma_count=$(wc -l < /proc/self/maps)
+# $$ is this shell. '< /proc/self/maps' would open the map of a child that then
+# replaces itself with wc, and read nothing.
+vma_count=$(grep -c '' "/proc/$$/maps")
 if [ "$vma_count" -gt 2 ]; then
     ok "VMA table has $vma_count entries"
 else
@@ -36,10 +38,9 @@ else
 fi
 
 # Fork+exec must not disturb the parent's VMA table.
-# /bin/sh (full path) forces fork+exec; bare 'sh' is NOFORK in Toybox 0.8.11+.
-maps_before=$(wc -l < /proc/self/maps)
+maps_before=$(grep -c '' "/proc/$$/maps")
 /bin/sh -c 'exit 0'
-maps_after=$(wc -l < /proc/self/maps)
+maps_after=$(grep -c '' "/proc/$$/maps")
 if [ "$maps_before" -eq "$maps_after" ]; then
     ok "parent VMA table stable after fork/exec ($maps_before entries)"
 else
