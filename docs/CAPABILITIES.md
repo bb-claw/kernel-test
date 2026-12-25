@@ -140,6 +140,14 @@ the kernels of that run. A known kernel bug that breaks riscv with LLD and GCC 1
 - **Delivered by:** KT-015 (riscv-cfi-lld)
 - **Covered by:** `tests/ci/test-KT-015-riscv-cfi-lld.sh`, `tests/ci/test-lld.sh`
 
+### cap.build.kunit-suites
+
+Every KUnit suite a `kunit*` profile asks for is part of the kernel. If the kernel does not
+have one, the build log and the Notes column of the report name it.
+
+- **Delivered by:** KT-016 (riscv-kunit-suites)
+- **Covered by:** `tests/ci/test-KT-016-riscv-kunit-suites.sh`
+
 ### cap.host.bootstrap-safe
 
 `make bootstrap` can be repeated at any time: it installs only missing packages, never
