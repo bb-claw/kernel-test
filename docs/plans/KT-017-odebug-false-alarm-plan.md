@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-017-odebug-false-alarm.md`](../stories/KT-017-odebug-false-alarm.md)
 **Branch**: `fix/KT-017-odebug-false-alarm`
-**Status**: in-progress
+**Status**: shipped
 
 ## Situation
 
@@ -35,7 +35,7 @@ kernel's object debugging code, so `ODEBUG: selftest passed` was counted as a ke
 
 - [x] `README.md`: no change needed (no target or variable changed)
 - [x] `memory/test-inventory.md`, `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #194 merged as 9596367)
 
 ## Testing commands
 

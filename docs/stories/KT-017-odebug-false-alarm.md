@@ -1,7 +1,7 @@
 ---
 id: KT-017
 slug: odebug-false-alarm
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-017-odebug-false-alarm"
@@ -67,4 +67,5 @@ Scenario: real bugs still fail
 
 - Plan: `docs/plans/KT-017-odebug-false-alarm-plan.md`
 - Acceptance test: `tests/ci/test-KT-017-odebug-false-alarm.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/194
 - Capabilities: `docs/CAPABILITIES.md`
