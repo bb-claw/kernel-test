@@ -122,7 +122,7 @@ Scenario: unsafe shell features stay out
 
 - Plan: `docs/plans/KT-009-toybox-silent-tests-plan.md`
 - Acceptance test: `tests/ci/test-KT-009-toybox-silent-tests.sh`
-- Static bans: `tests/ci/test-toybox-pitfalls.sh`
+- Static bans: `tests/ci/test-toybox-pitfalls.sh`, removed by KT-011: BusyBox has none of these shell bugs
 - Related: KT-001 (Toybox 0.8.15 revert), KT-010 (config-aware tests)
 - PR: https://github.com/bb-claw/kernel-test/pull/173
 - Capabilities: `docs/CAPABILITIES.md`

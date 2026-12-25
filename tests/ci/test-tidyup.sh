@@ -1,6 +1,6 @@
 #!/bin/bash
 # Acceptance test for KT-002 — make tidyup (cron-safe disk reclaim).
-# Verifies: Toybox binaries always preserved, stale regenerable dirs removed,
+# Verifies: BusyBox binaries always preserved, stale regenerable dirs removed,
 # fresh dirs kept, DRY_RUN deletes nothing, local cache/ left alone when not shared,
 # and the Makefile wiring (target, variable, 30G ccache default).
 set -euo pipefail
@@ -21,19 +21,19 @@ make_sandbox() {
     echo obj > "$d/build/oldconfig-x86_64/vmlinux"
     echo obj > "$d/build/freshconfig-x86_64/vmlinux"
     echo ccache > "$d/cache/0/abc"
-    printf '\x7fELF' > "$d/cache/toybox-x86_64"
-    printf '\x7fELF' > "$d/cache/toybox-riscv64"
-    echo 0.8.14 > "$d/cache/.toybox-x86_64-version"
+    printf '\x7fELF' > "$d/cache/busybox-x86_64"
+    printf '\x7fELF' > "$d/cache/busybox-riscv64"
+    echo sh > "$d/cache/busybox-x86_64.applets"
     echo log > "$d/bisect/old-run/log"
     echo cap > "$d/dmesg/old-cap/dmesg.txt"
     echo vg > "$d/valgrind/old-run.log"
     echo finding > "$d/bug-hunt/findings-old.md"
-    # Age the "old" set to 20 days; toybox is deliberately aged too, to prove the
+    # Age the "old" set to 20 days; busybox is deliberately aged too, to prove the
     # name-based exclusion wins over the age filter.
     touch -d '20 days ago' \
         "$d/build/oldconfig-x86_64" "$d/cache/0" "$d/cache/lock" \
-        "$d/cache/toybox-x86_64" "$d/cache/toybox-riscv64" \
-        "$d/cache/.toybox-x86_64-version" "$d/bisect/old-run" "$d/dmesg/old-cap" \
+        "$d/cache/busybox-x86_64" "$d/cache/busybox-riscv64" \
+        "$d/cache/busybox-x86_64.applets" "$d/bisect/old-run" "$d/dmesg/old-cap" \
         "$d/valgrind/old-run.log" "$d/bug-hunt/findings-old.md"
     SANDBOX="$d"
 }
@@ -45,13 +45,13 @@ run_tidyup() {   # extra env=val args forwarded to the script
 
 exists() { [[ -e "$SANDBOX/$1" ]]; }
 
-# ── 1. Apply: stale removed, fresh + Toybox preserved ────────────────────────
-begin_test "tidyup removes stale regenerable dirs, keeps fresh + Toybox"
+# ── 1. Apply: stale removed, fresh + BusyBox preserved ────────────────────────
+begin_test "tidyup removes stale regenerable dirs, keeps fresh + BusyBox"
 make_sandbox
 run_tidyup CCACHE_SHARED=1 DRY_RUN=0
-exists cache/toybox-x86_64            && pass "toybox-x86_64 preserved (aged 20d)"           || fail "toybox-x86_64 deleted"
-exists cache/toybox-riscv64          && pass "toybox-riscv64 preserved (aged 20d)"          || fail "toybox-riscv64 deleted"
-exists cache/.toybox-x86_64-version  && pass "toybox version stamp preserved"               || fail "toybox version stamp deleted"
+exists cache/busybox-x86_64            && pass "busybox-x86_64 preserved (aged 20d)"           || fail "busybox-x86_64 deleted"
+exists cache/busybox-riscv64          && pass "busybox-riscv64 preserved (aged 20d)"          || fail "busybox-riscv64 deleted"
+exists cache/busybox-x86_64.applets  && pass "busybox command list preserved"               || fail "busybox command list deleted"
 exists build/freshconfig-x86_64      && pass "fresh build dir preserved"                    || fail "fresh build dir deleted"
 exists build/oldconfig-x86_64        && fail "stale build dir NOT removed"                  || pass "stale build dir removed"
 exists cache/0                       && fail "stale ccache object NOT removed"              || pass "stale ccache object removed"
@@ -72,7 +72,7 @@ begin_test "tidyup leaves local cache/ alone when CCACHE_SHARED=0"
 make_sandbox
 run_tidyup CCACHE_SHARED=0 DRY_RUN=0
 exists cache/0                && pass "local ccache object kept (active cache)" || fail "active local cache object removed"
-exists cache/toybox-x86_64    && pass "toybox kept"                            || fail "toybox deleted"
+exists cache/busybox-x86_64    && pass "busybox kept"                            || fail "busybox deleted"
 exists build/oldconfig-x86_64 && fail "stale build dir NOT removed"            || pass "stale build dir still removed"
 
 # ── 4. Makefile wiring ───────────────────────────────────────────────────────

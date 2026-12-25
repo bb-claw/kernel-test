@@ -13,9 +13,9 @@ skip() { printf '[lint] skip: %s\n' "$*"; }
 
 # All tracked .sh files
 mapfile -t ALL_SH < <(git -C "$REPO_ROOT" ls-files '*.sh')
-# VM test scripts (Toybox POSIX target)
+# VM test scripts (POSIX sh target)
 mapfile -t TEST_SH < <(git -C "$REPO_ROOT" ls-files 'tests/custom/*.sh' 'tests/001_smoke.sh')
-# Harness scripts (bash target) — everything except Toybox test scripts
+# Harness scripts (bash target) — everything except VM test scripts
 mapfile -t HARNESS_SH < <(
     git -C "$REPO_ROOT" ls-files '*.sh' \
         | grep -v '^tests/custom/' \
@@ -51,15 +51,15 @@ else
         fail "shellcheck bash mode: issues found"
     fi
 
-    # ── 3. shellcheck on Toybox test scripts (POSIX sh mode) ─────────────────
+    # ── 3. shellcheck on VM test scripts (POSIX sh mode) ───────────────────
 
     if [[ ${#TEST_SH[@]} -gt 0 ]]; then
-        info "shellcheck --shell=sh (${#TEST_SH[@]} Toybox test scripts) ..."
+        info "shellcheck --shell=sh (${#TEST_SH[@]} VM test scripts) ..."
         abs_tests=("${TEST_SH[@]/#/$REPO_ROOT/}")
         if shellcheck --shell=sh --severity=warning "${abs_tests[@]}" 2>&1; then
             ok "shellcheck --shell=sh"
         else
-            fail "shellcheck --shell=sh: issues in Toybox test scripts"
+            fail "shellcheck --shell=sh: issues in VM test scripts"
         fi
     fi
 fi

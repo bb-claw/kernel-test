@@ -115,7 +115,7 @@ install_packages() {
             # Install dwarves and qemu-system-misc from backports via explicit -t.
             # dwarves: bookworm ships 1.24; ≥1.25 needed for BTF on kernels ≥6.0.
             # qemu-system-misc: bookworm QEMU 7.2 has riscv64 ISA gaps — the
-            # B-extension (zba/zbb/zbs) used by Toybox 0.8.14 is not emulated,
+            # B-extension (zba/zbb/zbs) is not emulated,
             # causing SIGILL in init. Backports ships QEMU ≥8.x which emulates
             # these instructions correctly.
             if [[ -n ${CODENAME:-} ]] && [[ -f /etc/apt/sources.list.d/${CODENAME}-backports.list ]]; then
@@ -185,25 +185,15 @@ MUSL_CLANG_WRAPPER
 info "Installing packages..."
 install_packages
 
-# ── Toybox: download static binaries for each arch ───────────────────────────
+# ── BusyBox: pinned static binary for each arch ──────────────────────────────
 
-TOYBOX_VERSION=${TOYBOX_VERSION:-0.8.14}
-CACHE_DIR=${CACHE_DIR:-cache}
-
-download_toybox() {
-    mkdir -p "$CACHE_DIR"
-    for ta in ${ARCH}; do
-        lib/download-toybox.sh "${ta}"
-    done
-}
-
-info "Downloading Toybox ${TOYBOX_VERSION} static binaries..."
-download_toybox
+# shellcheck disable=SC2086  # ARCH is a word list
+CACHE_DIR=${CACHE_DIR:-cache} lib/download-busybox.sh $ARCH
 
 # ── Namespace test binaries ───────────────────────────────────────────────────
 # Build the ns-* static C binaries for all 4 arches.
 # These are injected into the initramfs at usr/bin/ns-* so the VM tests can
-# exercise namespace regression paths that Toybox shell cannot cover directly.
+# exercise namespace regression paths that shell tools cannot cover directly.
 
 NS_DIR="$(cd "$(dirname "$0")/../tests/ns" && pwd)"
 if [[ -d $NS_DIR ]]; then

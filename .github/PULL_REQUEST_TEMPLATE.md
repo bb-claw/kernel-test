@@ -19,4 +19,4 @@
 
 - [ ] Commit messages follow `<type>[(<scope>)]: <desc>` format (enforced by commit-msg hook)
 - [ ] `shellcheck` clean — pre-push hook confirms
-- [ ] No Toybox sh pitfalls (leading-underscore vars, `trap`, `sleep` on i386, `$(( ))` in while loops)
+- [ ] VM tests: POSIX sh only, no `< /proc/self/...`, every skip prints its reason

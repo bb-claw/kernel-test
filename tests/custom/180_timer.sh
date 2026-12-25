@@ -23,7 +23,6 @@ fi
 # (1577836800).  epoch < 1000 means the clock was never set by an RTC (starts
 # at 0 at boot and ticks up); skip rather than fail — not a kernel bug.
 # A non-trivial but pre-2020 value (e.g. wrong RTC battery) is a real failure.
-# Use nested if/else instead of elif — Toybox sh 0.8.9 elif runs both branches.
 epoch=$(date +%s 2>/dev/null || true)
 if [ -n "$epoch" ] && [ "$epoch" -gt 1577836800 ] 2>/dev/null; then
     ok "clock epoch sane: $epoch ($(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || echo ?))"
@@ -37,8 +36,7 @@ fi
 
 # Uptime advances — read /proc/uptime integer-seconds before and after a 1 s sleep;
 # confirms jiffies/hrtimers are ticking and nanosleep delivers the wakeup.
-# Guard with sleep exit-code check: Toybox i686 sleep exits non-zero (userspace bug,
-# not a kernel issue), so skip rather than false-fail when sleep itself is broken.
+# Skip when sleep itself fails: on i386 it needs a helper (lib/initramfs.sh).
 if [ -r /proc/uptime ]; then
     before=$(cut -d'.' -f1 /proc/uptime)
     if sleep 1 2>/dev/null; then
@@ -56,8 +54,7 @@ else
 fi
 
 # sleep 0 — zero-duration nanosleep must succeed immediately.
-# Treat failure as skip: Toybox i686 sleep exits non-zero for any duration
-# (userspace limitation, not a kernel issue).
+# A failure is a skip: on i386 sleep needs a helper (lib/initramfs.sh).
 if sleep 0 2>/dev/null; then
     ok "sleep 0: zero-duration nanosleep exits successfully"
 else

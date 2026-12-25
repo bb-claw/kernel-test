@@ -51,32 +51,14 @@ jobs:
           git config --global user.name  "CI"
           git config --global user.email "ci@kernel-test.local"
 
-      - name: Read TOYBOX_VERSION
-        id: toybox
-        run: |
-          ver=$(grep '^TOYBOX_VERSION' Makefile | head -1 | sed 's/.*?= *//')
-          echo "version=$ver" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Toybox binaries
+      - name: Cache BusyBox binaries
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: cache/
-          key: toybox-${{ steps.toybox.outputs.version }}
+          key: busybox-${{ hashFiles('lib/busybox-pins.sh') }}
 
-      - name: Download Toybox
-        run: |
-          mkdir -p cache
-          for arch in x86_64 i686 aarch64 riscv64; do
-            dest="cache/toybox-${arch}"
-            if [[ -f "$dest" && -x "$dest" ]]; then
-              echo "toybox-${arch}: cached"
-              continue
-            fi
-            url="https://www.landley.net/toybox/downloads/binaries/${{ steps.toybox.outputs.version }}/toybox-${arch}"
-            echo "Downloading toybox-${arch}..."
-            curl -fsSL --output "$dest" "$url"
-            chmod +x "$dest"
-          done
+      - name: make busybox
+        run: make busybox
 
       - name: make lint
         run: make lint

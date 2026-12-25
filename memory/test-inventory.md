@@ -127,6 +127,6 @@ skip() { printf 'skip: %s\n' "$*"; }
 [ -r /path ] && ok "readable" || fail "not readable"
 [ $fails -eq 0 ] || exit 1
 ```
-3. Avoid Toybox sh pitfalls — see `memory/code-quality.md`
+3. Follow the VM test rules in `memory/code-quality.md`
 4. If the test depends on a config capability (ns, watchdog, perf, arena): check the matching `/tests/<feature>-enabled` marker as the *first* guard; runtime probing follows as the second guard (double-guard pattern)
 5. Update this file and `CLAUDE.md` Key files table

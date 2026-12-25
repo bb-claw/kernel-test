@@ -1,43 +1,11 @@
 #!/bin/bash
 # Static bug-hunt checks not covered by existing CI tests.
-# Detects: dead Toybox sh skip guards, dev-test/coverage-map drift,
+# Detects: dev-test/coverage-map drift,
 # build.sh stale-status sentinel absence, and \r stripping gaps in serial parsing.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=tests/ci/lib.sh
 . "$REPO/tests/ci/lib.sh"
-
-# ── Check 1: dead var=$(cmd) || guard in VM test scripts ─────────────────────
-# Toybox sh bug: variable assignment always exits 0 — the || branch never fires.
-# Pattern: <name>=$(cmd) || { ... } on the same line.
-# Legitimate uses of || INSIDE $() (e.g. val=$(cmd || echo 0)) are excluded.
-# Only flags cases where || appears AFTER the closing ) of the substitution.
-
-begin_test "no-dead-assignment-guard-in-test-scripts"
-
-mapfile -t ALL_SCRIPTS < <(
-    find "$REPO/tests/custom" -name '*.sh' | sort
-    [[ -f "$REPO/tests/001_smoke.sh" ]] && printf '%s\n' "$REPO/tests/001_smoke.sh"
-)
-
-dead_guard_hits=()
-for s in "${ALL_SCRIPTS[@]}"; do
-    # Exclude comment lines, then look for: word=$(...)  ||
-    # The pattern after the closing ) must be || (not inside the substitution).
-    # Simplified: find lines matching /[a-z_]+=\$(...) *||/ where ) closes the subshell.
-    if grep -qE '^[[:space:]]*[a-zA-Z_][a-zA-Z_0-9]*=\$\([^)]*\)[[:space:]]*\|\|' \
-            < <(grep -v $'^[[:space:]]*#' "$s" 2>/dev/null); then
-        dead_guard_hits+=("$(basename "$s")")
-    fi
-done
-
-if [[ ${#dead_guard_hits[@]} -eq 0 ]]; then
-    pass "no dead var=\$(cmd) || guard in test scripts"
-else
-    for h in "${dead_guard_hits[@]}"; do
-        fail "dead assignment guard in $h: var=\$(cmd) || fallback — Toybox sh assigns 0 exit, || never fires; use file redirect instead"
-    done
-fi
 
 # ── Check 2: dev-test total_paths matches coverage-map.md row count ──────────
 # Each path row in coverage-map.md starts with "| [A-Z][0-9]".

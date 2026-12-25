@@ -6,8 +6,8 @@ architectures and injected into the initramfs at `usr/bin/ns-*`.
 ## Why C binaries?
 
 The namespace regression paths (clone flags, setns, pivot_root, idmaps, …)
-require syscalls that Toybox sh cannot make directly.  C binaries cross-compiled
-with `-static` run in the minimal Toybox initramfs without any dynamic libraries.
+require syscalls that shell tools cannot make directly.  C binaries cross-compiled
+with `-static` run in the minimal BusyBox initramfs without any dynamic libraries.
 
 ## Binaries
 

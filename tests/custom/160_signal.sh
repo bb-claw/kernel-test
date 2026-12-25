@@ -1,15 +1,8 @@
 #!/bin/sh
 # Signal delivery: kill syscall, process termination by signal, signal tracking.
 # Exercises kernel do_send_sig and per-thread signal state.
-# Toybox sh limitations that shape this test:
-#   - '$!' is always empty (0.8.14), so the target writes its own PID to a file
-#   - 'wait PID' is unreliable: it can return 0 for a signalled child, or hang.
-#     A wrapper shell runs the target in the foreground and records its exit
-#     status (128 + signal number) in a file instead.
-#   - 'trap' is not a builtin; the builtin 'kill' only handles signal 0
-#     reliably, so real signals use /bin/kill
-# The target sleeps rather than spinning: a ':' busyloop in Toybox sh leaks
-# memory until the guest is out of RAM.
+# The target writes its own PID to a file and sleeps. A wrapper shell runs it in
+# the foreground and records its exit status (128 + signal number) in a file.
 
 fails=0
 ok()   { printf 'ok: %s\n' "$*"; }
@@ -48,7 +41,6 @@ signal_test() {
     rm -f "$PIDFILE" "$RCFILE"
     /bin/sh -c '/bin/sh $TARGET; echo $? > $RCFILE' 2>/dev/null &
 
-    # Positive conditions only: Toybox sh ignores '!' in front of a function.
     if wait_file "$PIDFILE"; then :; else
         fail "SIG$1: target process did not start"
         return

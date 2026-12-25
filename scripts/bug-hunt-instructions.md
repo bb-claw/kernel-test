@@ -8,7 +8,7 @@ have confirmed 3 bugs. Do not modify any files — search and report only.
 ## Repository Context
 
 A Bash harness that builds Linux release-candidate kernels under multiple config profiles,
-boots them in QEMU/KVM with a minimal Toybox initramfs, runs shell test scripts inside
+boots them in QEMU/KVM with a minimal BusyBox initramfs, runs shell test scripts inside
 the VM, and produces an HTML+text report for LKML submission.
 
 Key files to examine:
@@ -17,9 +17,9 @@ Key files to examine:
 - `lib/vm.sh` — launch QEMU; capture serial to `dmesg.txt`
 - `lib/report.sh` — aggregate `build.status` + `vm.status` → `summary.html` + `summary.txt`
 - `lib/diff.sh` — compare two report directories for per-test regressions
-- `lib/initramfs.sh` — build Toybox cpio initramfs; inject test scripts; write `/init`
+- `lib/initramfs.sh` — build BusyBox cpio initramfs; inject test scripts; write `/init`
 - `scripts/dev-test.sh` — branch gate: fixed-core CI runs + random VM combos
-- `tests/custom/*.sh` — VM test scripts (run under Toybox sh 0.8.14, POSIX only)
+- `tests/custom/*.sh` — VM test scripts (run under BusyBox sh, POSIX only)
 - `tests/ci/test-*.sh` — host-side CI tests (Bash; no kernel/QEMU needed)
 - `memory/code-quality.md` — full pitfall list; read this first for context
 - `FINDINGS.md` — past bugs found in production; read for recurring patterns
@@ -30,10 +30,7 @@ These patterns are already caught by existing CI checks:
 
 | Pattern | Caught by |
 |---|---|
-| `elif` in VM test scripts | `test-toybox-pitfalls.sh` |
-| `$_varname` in VM test scripts | `test-toybox-pitfalls.sh` |
-| bare `sh -c` (NOFORK) in VM test scripts | `test-toybox-pitfalls.sh` |
-| `var=$(cmd) \|\| fallback` in VM test scripts | `test-static-analysis.sh` check 1 |
+| `< /proc/self/...` in VM test scripts | `test-KT-011-busybox-userland.sh` |
 | `total_paths` / `coverage-map.md` row-count drift | `test-static-analysis.sh` check 2 |
 | ci9_tests missing a fixed-core entry | `test-static-analysis.sh` check 3 |
 | `build.sh` missing STATUS sentinel before early die | `test-static-analysis.sh` check 4 |
@@ -77,10 +74,10 @@ Check the generated `/init` script. Look for: bare `sh` (not `/bin/sh`) for test
 invocation, protocol markers (`TEST PASS`, `TEST FAIL`) written to buffered stdout instead
 of `/dev/console`, test scripts injected without executable bit.
 
-**6. `tests/custom/*.sh` — VM test scripts (Toybox sh)**
-Beyond patterns already caught, look for: `awk` or `tr` (not in Toybox binary), `[[ ]]`
-(not POSIX sh), `$(( ))` in a while loop (OOM in 512 MB VM), `dd` with key=value args
-(Toybox ignores them), multi-line `[ ]` string comparison (Toybox bug).
+**6. `tests/custom/*.sh` — VM test scripts (BusyBox sh)**
+Beyond patterns already caught, look for: bash-only syntax, checks that can pass or skip
+without testing anything, builtins used where a real process is meant, `usleep`/`timeout`
+(broken on i386 without 32-bit time syscalls).
 
 **7. `tests/ci/test-*.sh` — CI test correctness**
 Look for: fixture-based tests that assume a fixed line number or field position that could

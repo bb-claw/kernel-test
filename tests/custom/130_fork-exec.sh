@@ -8,7 +8,6 @@ fail() { printf 'FAIL: %s\n' "$*"; fails=$((fails + 1)); }
 skip() { printf 'skip: %s\n' "$*"; }
 
 # Single fork+exec+wait
-# Use /bin/sh (full path) to force fork+exec; bare 'sh' is a NOFORK builtin in Toybox 0.8.11+.
 if /bin/sh -c 'exit 0' 2>/dev/null; then
     ok "fork/exec single subprocess"
 else
@@ -24,11 +23,10 @@ else
 fi
 
 # 20 sequential fork/exec cycles — stresses pid allocation and scheduler.
-# Fixed word list avoids $(( )) arithmetic expansion: Toybox sh 0.8.9 has a
-# buffer pre-allocation bug in $((expr)) that causes OOM inside while loops.
+# /bin/true with its path: plain 'true' is a shell builtin and forks nothing.
 fork_ok=1
 for seq_i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    true || { fail "fork/exec failed at iteration $seq_i"; fork_ok=0; break; }
+    /bin/true || { fail "fork/exec failed at iteration $seq_i"; fork_ok=0; break; }
 done
 if [ "$fork_ok" -eq 1 ]; then
     ok "20 sequential fork/exec cycles"
@@ -43,8 +41,7 @@ else
 fi
 
 # Background child — exercises scheduler wakeup and exit status collection.
-# '$!' is always empty in Toybox sh and 'wait' is unreliable, so a wrapper shell
-# collects the child's status and stores it in a file.
+# A wrapper shell collects the child's status and stores it in a file.
 BGFILE=/tmp/fork-exec-rc
 export BGFILE
 rm -f "$BGFILE"

@@ -23,7 +23,7 @@ printf '  Format:  <type>[(<scope>)]: <description>\n' >&2
 printf '  Types:   feat  fix  docs  refactor  chore  ci  test  style  perf\n' >&2
 printf '\n' >&2
 printf '  OK:      feat: add 200_my-test.sh\n' >&2
-printf '  OK:      fix(180_timer): skip sleep on Toybox i686\n' >&2
+printf '  OK:      fix(180_timer): skip sleep on i386\n' >&2
 printf '  OK:      chore(hooks): add commit-msg conventional format check\n' >&2
 printf '\n' >&2
 printf '  Got:     %s\n' "$subject" >&2

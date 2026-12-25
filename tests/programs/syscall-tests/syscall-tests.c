@@ -29,6 +29,7 @@
 #include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/un.h>
+#include <time.h>
 #include <unistd.h>
 
 /* timerfd / eventfd / signalfd */
@@ -909,12 +910,51 @@ static int test_sysvipc_msg(void)
 
 /* ── Dispatcher ─────────────────────────────────────────────────────────── */
 
+/*
+ * sleep SECONDS: stands in for the BusyBox applet on i386 (lib/initramfs.sh).
+ * The applet uses the old nanosleep syscall and ignores its error, so with
+ * CONFIG_COMPAT_32BIT_TIME=n it returns 0 without having slept.
+ */
+static int do_sleep(const char *arg)
+{
+	char *end;
+	double sec = strtod(arg, &end);
+	if (end == arg || *end != '\0' || !(sec >= 0.0 && sec < 1e9)) {
+		fprintf(stderr, "sleep: invalid time '%s'\n", arg);
+		return 1;
+	}
+	long long whole = (long long)sec;
+	long nsec = (long)((sec - (double)whole) * 1e9);
+#ifdef SYS_clock_nanosleep_time64
+	/* two 64-bit fields on every libc */
+	long long ts64[2] = { whole, nsec };
+	if (syscall(SYS_clock_nanosleep_time64, CLOCK_MONOTONIC, 0, ts64,
+		    NULL) == 0)
+		return 0;
+	if (errno != ENOSYS) {
+		perror("sleep");
+		return 1;
+	}
+#endif
+	struct timespec ts;
+	ts.tv_sec = (time_t)whole;
+	ts.tv_nsec = nsec;
+	if (nanosleep(&ts, NULL) != 0) {
+		perror("sleep");
+		return 1;
+	}
+	return 0;
+}
+
 int main(int argc, char *argv[])
 {
+	if (argc == 3 && strcmp(argv[1], "sleep") == 0)
+		return do_sleep(argv[2]);
 	if (argc != 2) {
 		fprintf(stderr, "usage: syscall-tests"
 				" <32bit|seccomp|io_uring|fds|unix|landlock"
-				"|bpf|sysvipc-shm|sysvipc-sem|sysvipc-msg>\n");
+				"|bpf|sysvipc-shm|sysvipc-sem|sysvipc-msg>\n"
+				"       syscall-tests sleep SECONDS\n");
 		return 1;
 	}
 	const char *cmd = argv[1];
