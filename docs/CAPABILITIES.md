@@ -113,6 +113,15 @@ whose target has the same label). Baseline links are never treated as runs
 - **Delivered by:** KT-007 (per-label-baselines)
 - **Covered by:** `tests/ci/test-KT-007-per-label-baselines.sh`
 
+### cap.config.bisect
+
+`make bisect` finds the option that makes an archived config fail to boot or build,
+and archives a minimal config. `make kconfig-build` boots one kernel per option of a
+subsystem. A problem in the harness stops both instead of being blamed on the kernel.
+
+- **Delivered by:** KT-012 (bisect-initramfs)
+- **Covered by:** `tests/ci/test-KT-012-bisect-initramfs.sh`
+
 ### cap.vm-tests.config-aware
 
 The bpf, ns-time and perf VM tests tell a missing config option from a broken

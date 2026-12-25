@@ -117,7 +117,7 @@ Parses `config` and `arch` from filename; copies archived `.config`, runs `oldde
 
 ### Config bisect
 ```sh
-make bisect CONFIG_FILE=configs/archive_failed/kconfig-rand500config-i386-<ver>-<sha>-BOOT_FAIL-timeout.config DRY_RUN=1
+make bisect CONFIG_FILE=~/git/kernel-test-data/configs/archive_failed/kconfig-rand500config-i386-<ver>-<sha>-BOOT_FAIL-timeout.config DRY_RUN=1
 make bisect CONFIG_FILE=<path>
 # Multi-pass: pin first suspect, bisect remaining candidates
 make bisect CONFIG_FILE=<path> PINNED_OPTS=CONFIG_DEBUG_TEST_DRIVER_REMOVE=y
@@ -127,7 +127,7 @@ make bisect CONFIG_FILE=<path> PINNED_OPTS=CONFIG_X=y,CONFIG_Y=y
 Binary-searches candidate options (archived − tinyconfig+bootability baseline) in ~8 cycles.
 Result types: `single` (confirmed alone), `suspect` (needs co-required option → use PINNED_OPTS),
 `interaction` (both halves pass → reports minimum known failing set).
-Artifacts in `bisect/<timestamp>-<config>-<arch>-<sha256>/` (gitignored). Resumes on interruption.
+Artifacts in `bisect/<timestamp>-<config>-<arch>-<sha256>/` (gitignored); an interrupted run starts over. Only `BOOT_FAIL`, `BUILD_FAIL`, `BUILD_TIMEOUT`.
 Multi-pass tip: when `interaction` occurs, use the archived minimum-set config as the new
 `CONFIG_FILE` and pin the most suspicious option as `PINNED_OPTS`; repeat until single confirmed.
 The archived `-bisect-from-<sha>` suffix is always one level only (chaining is stripped).
