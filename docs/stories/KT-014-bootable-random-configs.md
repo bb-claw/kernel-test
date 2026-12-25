@@ -1,7 +1,7 @@
 ---
 id: KT-014
 slug: bootable-random-configs
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-014-bootable-random-configs"
@@ -78,4 +78,5 @@ Scenario: options that find real bugs stay in
 
 - Plan: `docs/plans/KT-014-bootable-random-configs-plan.md`
 - Acceptance test: `tests/ci/test-KT-014-bootable-random-configs.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/186
 - Capabilities: `docs/CAPABILITIES.md`

@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-014-bootable-random-configs.md`](../stories/KT-014-bootable-random-configs.md)
 **Branch**: `fix/KT-014-bootable-random-configs`
-**Status**: in progress
+**Status**: shipped
 
 ## Situation
 
@@ -67,7 +67,7 @@ Test boots of `tinyconfig` plus one option, 7.4-rc5:
 
 - [x] `README.md`: no change needed (no target or variable changed)
 - [x] `memory/config-profiles.md`, `memory/project.md`, `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #186 merged as fc8e130)
 
 ## Testing commands
 
