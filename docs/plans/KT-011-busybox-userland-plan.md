@@ -113,7 +113,7 @@ make all NO_FETCH=1
 | `make lint check-docs verify-traceability` passes | ✅ |
 | `make ci-test` passes | ✅ 61 of 61 files |
 | VM scripts pass shellcheck 0.8.0 (the CI version) | ✅ |
-| `make dev-test` passes | @DEV@ |
+| `make dev-test` passes | ✅ paths=64/71, 234s, `SEED=466280559`. The first run ran out of time (19/71): the full ccache had dropped three kernels, which were rebuilt |
 | Negative controls: each deliberate break fails the acceptance test | ✅ no checksum check, no lock, no i386 `sleep`, `sleep` without helper, no 64-bit syscall, `/proc/self` redirect, Toybox in place of BusyBox (9 shell checks fail) |
 
 ### Lens 4 — VM evidence

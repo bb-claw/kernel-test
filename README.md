@@ -32,7 +32,7 @@ make bootstrap   # needs sudo once; also activates git hooks
 | `qemu-system-riscv64` | VM execution for riscv (TCG on x86 host) |
 | `cpio`, `gzip`, `lzop` | Initramfs packing + kernel LZO compression |
 | `bc`, `flex`, `bison`, `libelf`, `pahole` | Kernel build dependencies |
-| BusyBox static binary | Minimal userland inside the initramfs (downloaded by `make bootstrap`) |
+| BusyBox static binary | Minimal userland inside the initramfs (downloaded by `make bootstrap`, or on demand) |
 
 ## Quick Start
 
