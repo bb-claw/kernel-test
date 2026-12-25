@@ -208,7 +208,7 @@ kernel-test/
 | `make list-kernels` | List every kernel (distro, kernel-test, debris, leftover modules) with owner, state, size, running/GRUB-default markers and the uninstall plan; read-only |
 | `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo) + activate git hooks |
 | `make hooks` | Activate git hooks only (no package install) |
-| `make ccache-init` | Create `~/git/kernel-test-ccache/` and write `ccache.conf` (30G, sloppiness, base_dir); idempotent |
+| `make ccache-init` | Create `~/git/kernel-test-ccache/` and write `ccache.conf` (30G, sloppiness, compression level 1; `base_dir` is set per build by `lib/build.sh`); idempotent |
 | `make ccache-status` | Show active `CCACHE_DIR`, size limit, and full `ccache --show-stats` output |
 | `make tidyup` | Cron-safe reclaim: delete regenerable `build/` + scratch older than `TIDY_AGE_DAYS` (14) and stale local `cache/` ccache objects; **always keeps the pinned Toybox binaries**; `DRY_RUN=1` previews |
 | `make clean` | Remove `build/` and local `cache/` — **also deletes the Toybox binaries** (re-downloaded on next build); shared ccache is preserved. Use `make tidyup` for routine reclaim |

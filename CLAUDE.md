@@ -42,7 +42,7 @@ make dev-test                                  # branch gate: ≤6 min, >70% of 
 make hook-dev-test                             # toggle dev-test in .githooks/pre-push (opt-in; run again removes)
 make bug-hunt                                  # Claude Code bug hunt: find 3 high-severity bugs; results in bug-hunt/ (requires claude CLI)
 make bootstrap                                 # install deps, download Toybox, activate git hooks
-make ccache-init                               # create/configure ~/git/kernel-test-ccache/ (75G); run once after bootstrap; idempotent
+make ccache-init                               # create/configure ~/git/kernel-test-ccache/ (30G); run once after bootstrap; idempotent
 make ccache-status                             # show active CCACHE_DIR + --show-stats
 make install CONFIGS=localconfig ARCHS=x86_64  # deploy to /boot as vmlinuz-kt-localconfig-<label>-<version>-x86_64 (e.g. 7.2.13-rc2); writes /etc/grub.d/06_kernel-test
 make install-fast CONFIGS=localconfig ARCHS=x86_64  # bisect shortcut: copy bzImage only; skips mkinitcpio/grub-mkconfig; fails if target file absent

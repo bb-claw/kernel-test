@@ -62,6 +62,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- `make ccache-init` docs: `CLAUDE.md` gave the old 75G cap (it is 30G since
+  `make tidyup`), and `README.md` said it writes `base_dir` to `ccache.conf`.
+  It writes `max_size`, `sloppiness` and `compression_level`; `base_dir` comes
+  from `CCACHE_BASEDIR`, which `lib/build.sh` sets per build.
 - KT-009: five VM tests passed or skipped without testing anything, because
   Toybox 0.8.14 `sh` has no `$!` and no `command` builtin. `160_signal` now
   checks the exit status of the signalled process (and no longer eats the
