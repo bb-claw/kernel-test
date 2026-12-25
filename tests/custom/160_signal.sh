@@ -29,6 +29,7 @@ else
 fi
 
 # Target process: publish the PID, then sleep until a signal arrives.
+# shellcheck disable=SC2016  # expanded by the target shell
 printf '%s\n' 'echo $$ > $PIDFILE' 'exec sleep 60' > "$TARGET"
 
 # Wait up to ~10 s for a file to become non-empty.

@@ -30,6 +30,7 @@ fi
 BGFILE=/tmp/ns-setns-pid
 export BGFILE
 rm -f "$BGFILE"
+# shellcheck disable=SC2016  # expanded by the child shell
 unshare -u /bin/sh -c 'echo $$ > $BGFILE; exec sleep 30' &
 # shellcheck disable=SC2034  # plain retry counter
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
