@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-015-riscv-cfi-lld.md`](../stories/KT-015-riscv-cfi-lld.md)
 **Branch**: `fix/KT-015-riscv-cfi-lld`
-**Status**: in progress
+**Status**: shipped
 
 ## Situation
 
@@ -49,7 +49,7 @@ as `-f cf-protection=full` and adds a bogus `AUXILIARY` entry. The flag is only 
 
 - [x] `README.md`: no change needed (no target or variable changed)
 - [x] `memory/project.md`, `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #190 merged as d2c329e)
 
 ## Testing commands
 
