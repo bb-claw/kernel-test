@@ -36,3 +36,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-012 | shipped | bisect-initramfs | make bisect and make kconfig-build work again |
 | KT-013 | shipped | bootstrap-safe | make bootstrap can be repeated at any time |
 | KT-014 | shipped | bootable-random-configs | Random configs only fail for kernel reasons |
+| KT-015 | in-progress | riscv-cfi-lld | riscv builds with LLD and GCC 16, and the report names the right linker |

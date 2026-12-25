@@ -131,6 +131,15 @@ Each exclusion states its reason; options that trigger real kernel bugs stay in.
 - **Delivered by:** KT-014 (bootable-random-configs)
 - **Covered by:** `tests/ci/test-KT-014-bootable-random-configs.sh`
 
+### cap.build.linker
+
+Kernels are linked with LLD where that works, and the report names the linker that built
+the kernels of that run. A known kernel bug that breaks riscv with LLD and GCC 16
+(`RISCV_USER_CFI`) is avoided for as long as the kernel source has it.
+
+- **Delivered by:** KT-015 (riscv-cfi-lld)
+- **Covered by:** `tests/ci/test-KT-015-riscv-cfi-lld.sh`, `tests/ci/test-lld.sh`
+
 ### cap.host.bootstrap-safe
 
 `make bootstrap` can be repeated at any time: it installs only missing packages, never

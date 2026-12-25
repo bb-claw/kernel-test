@@ -72,6 +72,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-015: riscv kernels build again with `ld.lld` and GCC 16. The kernel passes a compiler flag to the
+  linker when `RISCV_USER_CFI` is on; `build.sh` now switches the option off for riscv with LLD, until
+  the kernel is fixed. The report names the linker of its own builds instead of the first one found in
+  `build/`, and arm64/riscv kernels built without `llvm-objcopy` are recorded as `bfd`, not `lld`.
 - KT-014: random configs no longer fail because of our VMs. x86 VMs now use `-cpu max`: without KVM,
   kernels with `X86_NATIVE_CPU` or `MATOM` died before the first line of output. `rand500config` no
   longer picks `RCU_REF_SCALE_TEST` and `RCU_SCALE_TEST` (they switch the kernel off in the middle of
