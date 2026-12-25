@@ -7,7 +7,7 @@
 | `defconfig` | yes | arch default | `configs/defconfig.config` | Broad baseline; most subsystems enabled; fragment adds subsystem options not in arch defconfigs (e.g. watchdog) |
 | `tinyconfig` | yes | minimal | `configs/tinyconfig.config` | Near-empty; fragment pins bootability options |
 | `allnoconfig` | yes | all-no | `configs/allnoconfig.config` | Absolute minimum boot path |
-| `kunitconfig` | yes | defconfig | `configs/kunitconfig.config` | KUnit framework + core test suites; KTAP results shown as kunit:N/N |
+| `kunitconfig` | yes | defconfig | `configs/kunitconfig.config` | KUnit framework + core test suites; KTAP results shown as kunit:N/N; needs `RUNTIME_TESTING_MENU=y` (off in riscv defconfig); suites the kernel lacks → `no KUnit: …` in Notes (KT-016) |
 | `kunitrandconfig` | yes | defconfig | `configs/kunitrandconfig.config` | defconfig + all available KUnit modules (enumerated from randconfig, olddefconfig drops unmet deps); random set per run — rebuild required each time; KUnit KTAP tracked; use `kunitconfig` for deterministic results |
 | `rand500config` | yes | tinyconfig | `configs/rand500config.config` | 500 random =y lines sampled from constrained randconfig |
 | `randdefconfig` | yes | defconfig | `configs/randdefconfig.config` | 300 random options disabled; heavy subsystems forced off |

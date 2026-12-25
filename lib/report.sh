@@ -96,11 +96,12 @@ for config in "${EXTRA_CONFIGS[@]}" $CONFIGS; do
             build_dur=$(read_status    "$out/build.status" DURATION)
             config_sha256=$(read_status "$out/build.status" CONFIG_SHA256)
             config_corrected=$(read_status "$out/build.status" CONFIG_CORRECTED)
+            kunit_dropped=$(read_status "$out/build.status" KUNIT_DROPPED)
             linker=$(read_status "$out/build.status" LINKER)
             [[ -n $linker ]] && LINKERS+=("$linker")
         else
             build_status='?'; build_start=''; build_dur=''; config_sha256=''
-            config_corrected=''
+            config_corrected=''; kunit_dropped=''
         fi
 
         if is_build_only "$config"; then
@@ -160,7 +161,7 @@ for config in "${EXTRA_CONFIGS[@]}" $CONFIGS; do
         [[ $config_verify != MISMATCH ]] || OVERALL=FAIL
         CONFIG_ROWS+=("$config|$arch|${config_sha256:-unknown}|$config_file|$config_verify")
 
-        ROWS+=("$config|$arch|$build_status|$boot|$tests_pass|$tests_total|${kunit_pass:-0}|${kunit_fail:-0}|$started|$duration|$fail_reason|${failed_tests:-}|${config_corrected:-}")
+        ROWS+=("$config|$arch|$build_status|$boot|$tests_pass|$tests_total|${kunit_pass:-0}|${kunit_fail:-0}|$started|$duration|$fail_reason|${failed_tests:-}|${config_corrected:-}|${kunit_dropped:-}")
     done
 done
 
@@ -232,7 +233,7 @@ TXT="$RUN_DIR/summary.txt"
         ------ ---- ----- ---- ----- ------- --- -----
 
     for row in "${ROWS[@]}"; do
-        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr <<< "$row"
+        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr kdrop <<< "$row"
         if [[ $tp == '-' ]]; then
             tests_col='—'
         else
@@ -253,6 +254,7 @@ TXT="$RUN_DIR/summary.txt"
         fi
         [[ $fail_count -gt 0 ]] 2>/dev/null && notes="${notes:+$notes | }${fail_count} failed" || true
         [[ ${corr:-} == 1 ]] && notes="${notes:+$notes | }cfg-fixed"
+        [[ -n ${kdrop:-} ]] && notes="${notes:+$notes | }no KUnit: $kdrop"
         printf '%-16s %-8s %-8s %-12s %-14s %-9s %-8s %s\n' \
             "$cfg" "$arc" "$bld" "$bt" "$tests_col" "$ts" "$dur" "$notes"
     done
@@ -260,7 +262,7 @@ TXT="$RUN_DIR/summary.txt"
     # List individual failed test names below the table (avoids line-wrap in Notes column)
     _any_failed=0
     for row in "${ROWS[@]}"; do
-        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr <<< "$row"
+        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr kdrop <<< "$row"
         [[ -n $ftests ]] || continue
         if [[ $_any_failed -eq 0 ]]; then
             printf '\nFailed tests:\n'
@@ -358,7 +360,7 @@ overall_cls=$( [[ $OVERALL == PASS ]] && echo pass || echo fail )
 HTMLHEAD
 
     for row in "${ROWS[@]}"; do
-        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr <<< "$row"
+        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr kdrop <<< "$row"
 
         # shellcheck disable=SC2015  # echo always succeeds; A && echo x || echo y is safe
         bld_cls=$( [[ $bld == PASS ]] && echo pass || { [[ $bld == FAIL || $bld == TIMEOUT ]] && echo fail || echo unk; } )
@@ -389,6 +391,7 @@ HTMLHEAD
             notes_content="${notes_content}<span class=\"fail\">failed: ${ftests// /, }</span>"
         fi
         [[ ${corr:-} == 1 ]] && notes_content="${notes_content:+$notes_content }cfg-fixed"
+        [[ -n ${kdrop:-} ]] && notes_content="${notes_content:+$notes_content }no KUnit: $kdrop"
 
         if [[ $tp == '-' ]]; then
             tests_cell='<td>—</td>'
@@ -427,7 +430,7 @@ HTMLHEAD
     printf '</table>\n<h2 style="font-size:1em;margin-top:1.5em">All report files</h2>\n'
     printf '<table>\n<tr><th>Config</th><th>Arch</th><th>dmesg</th><th>build log</th><th>QEMU log</th><th>kconfig</th><th>Extras</th></tr>\n'
     for row in "${ROWS[@]}"; do
-        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr <<< "$row"
+        IFS='|' read -r cfg arc bld bt tp tt kp kf ts dur fr ftests corr kdrop <<< "$row"
         _dmesg="dmesg-${cfg}-${arc}.txt"
         _blog="build-${cfg}-${arc}.log"
         _qlog="qemu-${cfg}-${arc}.log"

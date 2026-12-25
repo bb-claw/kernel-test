@@ -72,6 +72,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-016: riscv ran only 29 of about 260 KUnit tests, because its defconfig switches the menu off that
+  most suites sit below. `kunitconfig` and `kunitrandconfig` now switch it on. The `linear_ranges`
+  suite never ran anywhere, because it was requested under a name the kernel does not have. Suites
+  missing from a kernel are now named in the build log and in the report.
 - KT-015: riscv kernels build again with `ld.lld` and GCC 16. The kernel passes a compiler flag to the
   linker when `RISCV_USER_CFI` is on; `build.sh` now switches the option off for riscv with LLD, until
   the kernel is fixed. The report names the linker of its own builds instead of the first one found in

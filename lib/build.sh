@@ -62,7 +62,7 @@ NPROC=$(( _host_cpus / _effective_par ))
 [[ $NPROC -lt 2 ]] && NPROC=2
 
 printf '%d\n' "$NPROC" > "$OUT_DIR/.build-active"   # sentinel for make monitor; content is -j value; removed in EXIT trap
-_cleanup_sentinel() { rm -f "$OUT_DIR/.build-active"; printf "LINKER=%s\n" "${LINKER:-bfd}" >> "${STATUS_FILE}"; }
+_cleanup_sentinel() { rm -f "$OUT_DIR/.build-active"; printf "LINKER=%s\n" "${LINKER:-bfd}" >> "${STATUS_FILE}"; [[ -z ${KUNIT_DROPPED:-} ]] || printf "KUNIT_DROPPED=%s\n" "$KUNIT_DROPPED" >> "${STATUS_FILE}"; }
 
 # ── Linker selection ──────────────────────────────────────────────────────────
 LINKER=bfd
@@ -527,6 +527,16 @@ if ! is_build_only "$EFFECTIVE_CONFIG"; then
         CONFIG_CORRECTED=1
         info "Boot baseline corrected (pass ${_correction_pass}): ${missing[*]}"
     done
+fi
+
+# A KUnit suite that olddefconfig dropped (closed menu, renamed option) does not fail, it
+# just never runs. Name the suites the fragment asks for and the kernel does not have (KT-016).
+KUNIT_DROPPED=""
+if [[ -z "${SEED_CONFIG:-}" && $EFFECTIVE_CONFIG == kunit*config ]]; then
+    while IFS= read -r key; do
+        grep -q "^${key}=y" "$PWD/$OUT_DIR/.config" || KUNIT_DROPPED+="${KUNIT_DROPPED:+ }${key#CONFIG_}"
+    done < <(sed -nE 's/^(CONFIG_[A-Z0-9_]*(KUNIT|_TEST)[A-Z0-9_]*)=y.*/\1/p' "$FRAGMENT")
+    [[ -z $KUNIT_DROPPED ]] || warn "KUnit suites missing from this kernel: $KUNIT_DROPPED"
 fi
 
 # Fingerprint the final .config — config is now fully resolved
