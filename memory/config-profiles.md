@@ -59,7 +59,7 @@ Config cache: deterministic configs save `.config-base` (pre-fragment) keyed by 
 3. Apply `configs/randconfig.config` constraints to the temp dir (no modules, no heavy subsystems)
 4. Run `olddefconfig` on temp dir
 5. `shuf -n 500` on `CONFIG_*=y` lines → append to `$OUT_DIR/.config`
-6. Apply `configs/rand500config.config` bootability fragment
+6. Apply `configs/rand500config.config` (+ arch overlay): bootability, and options that cannot pass in our VMs off (KT-014; needs test-boot proof + reason, never for real kernel bugs)
 7. `make olddefconfig` — resolve all dependencies
 
 The 500-line count compensates for dependency attrition (many sampled options disabled by `olddefconfig` due to absent prerequisites in the tinyconfig base).
