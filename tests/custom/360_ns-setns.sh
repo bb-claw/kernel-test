@@ -25,13 +25,20 @@ fi
 
 # ── cross-setns: enter a foreign UTS namespace via fd ─────────────────────
 
-# Start a persistent process in a new UTS namespace
-unshare -u sleep 10 &
-bg=$!
-# Allow the child to enter its namespace before we reference its ns path
-sleep 1
+# Start a persistent process in a new UTS namespace. It writes its own PID once
+# it is inside the namespace: '$!' is always empty in Toybox sh.
+BGFILE=/tmp/ns-setns-pid
+export BGFILE
+rm -f "$BGFILE"
+unshare -u /bin/sh -c 'echo $$ > $BGFILE; exec sleep 30' &
+# shellcheck disable=SC2034  # plain retry counter
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    [ -s "$BGFILE" ] && break
+    sleep 0.5
+done
+bg=$(cat "$BGFILE" 2>/dev/null)
 
-if [ -e "/proc/$bg/ns/uts" ]; then
+if [ -n "$bg" ] && [ -e "/proc/$bg/ns/uts" ]; then
     self_inode=$(readlink /proc/self/ns/uts 2>/dev/null)
     target_inode=$(readlink "/proc/$bg/ns/uts" 2>/dev/null)
     if [ -n "$target_inode" ] && [ "$target_inode" != "$self_inode" ]; then
@@ -41,13 +48,12 @@ if [ -e "/proc/$bg/ns/uts" ]; then
             fail "setns: ns-uts setns into foreign UTS namespace failed"
         fi
     else
-        skip "setns: child inode same as parent or unreadable — skipping cross-setns"
+        fail "setns: child UTS namespace is not a new one (child '$target_inode', parent '$self_inode')"
     fi
 else
-    skip "setns: background process exited before ns path was readable (timing)"
+    fail "setns: background process in new UTS namespace not found (pid '$bg')"
 fi
-kill "$bg" 2>/dev/null
-wait "$bg" 2>/dev/null
+[ -z "$bg" ] || /bin/kill -KILL "$bg" 2>/dev/null
 
 # ── net namespace setns: exercises a separate setns(2) code path ──────────
 
