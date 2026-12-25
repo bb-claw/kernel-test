@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-016-riscv-kunit-suites.md`](../stories/KT-016-riscv-kunit-suites.md)
 **Branch**: `fix/KT-016-riscv-kunit-suites`
-**Status**: in progress
+**Status**: shipped
 
 ## Situation
 
@@ -43,7 +43,7 @@ Passing tests were counted, missing ones were not, so the reports showed `29/29`
 
 - [x] `README.md`: no change needed (no target or variable changed)
 - [x] `memory/config-profiles.md`, `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #192 merged as 1e00aa7)
 
 ## Testing commands
 

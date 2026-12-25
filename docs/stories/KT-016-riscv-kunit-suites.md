@@ -1,7 +1,7 @@
 ---
 id: KT-016
 slug: riscv-kunit-suites
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-016-riscv-kunit-suites"
@@ -75,4 +75,5 @@ Scenario: no false alarm
 
 - Plan: `docs/plans/KT-016-riscv-kunit-suites-plan.md`
 - Acceptance test: `tests/ci/test-KT-016-riscv-kunit-suites.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/192
 - Capabilities: `docs/CAPABILITIES.md`
