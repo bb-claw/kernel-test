@@ -69,6 +69,11 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-014: random configs no longer fail because of our VMs. x86 VMs now use `-cpu max`: without KVM,
+  kernels with `X86_NATIVE_CPU` or `MATOM` died before the first line of output. `rand500config` no
+  longer picks `REED_SOLOMON_TEST`, on x86 `DEBUG_TEST_DRIVER_REMOVE`, and on riscv 32-bit and
+  `BUILTIN_DTB`: every kernel with one of them failed to boot. Options that trigger real kernel bugs
+  stay in.
 - KT-013: `make bootstrap` no longer breaks running builds. On Debian every run removed the
   arm64 and riscv compilers for a few seconds, because `gcc-multilib` conflicts with them; kernels
   then failed with "Could not find compiler". It now uses `gcc-<N>-multilib`, installs only what is

@@ -21,6 +21,8 @@ STATUS_FILE="$OUT_DIR/vm.status"
 # KVM is only available when the guest ISA matches the host; arm64/riscv run
 # in TCG (software emulation) on x86 hosts — expect ~5× slower boots.
 # TCG arches get 2× timeout and 1 G RAM: COW fork OOMs in 512 M on arm64.
+# x86 uses -cpu max: QEMU's default CPU lacks instructions that kernels built with
+# X86_NATIVE_CPU or MATOM need, and those die before the first line of output.
 # x86 earlycon uses an explicit COM1 address; bare earlycon silently breaks
 # when CONFIG_SERIAL_EARLYCON=y but CONFIG_ACPI=n.
 
@@ -31,7 +33,7 @@ case "$ARCH" in
         KERNEL_IMAGE="$OUT_DIR/arch/x86/boot/bzImage"
         CONSOLE=ttyS0
         EARLYCON="earlycon=uart8250,io,0x3f8"
-        QEMU_CPU_FLAGS=()
+        QEMU_CPU_FLAGS=(-cpu max)
         if [[ -r /dev/kvm ]]; then
             KVM_FLAGS=(-enable-kvm); VM_TIMEOUT=$TIMEOUT
         else
@@ -46,7 +48,7 @@ case "$ARCH" in
         KERNEL_IMAGE="$OUT_DIR/arch/x86/boot/bzImage"
         CONSOLE=ttyS0
         EARLYCON="earlycon=uart8250,io,0x3f8"
-        QEMU_CPU_FLAGS=()
+        QEMU_CPU_FLAGS=(-cpu max)
         if [[ -r /dev/kvm ]]; then
             KVM_FLAGS=(-enable-kvm); VM_TIMEOUT=$TIMEOUT
         else

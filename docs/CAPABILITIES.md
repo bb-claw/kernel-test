@@ -122,6 +122,15 @@ subsystem. A problem in the harness stops both instead of being blamed on the ke
 - **Delivered by:** KT-012 (bisect-initramfs)
 - **Covered by:** `tests/ci/test-KT-012-bisect-initramfs.sh`
 
+### cap.config.random-bootable
+
+Random configs do not fail because of our VMs. x86 VMs offer every CPU feature QEMU has
+(`-cpu max`), and `rand500config` never picks an option that is proven unable to pass.
+Each exclusion states its reason; options that trigger real kernel bugs stay in.
+
+- **Delivered by:** KT-014 (bootable-random-configs)
+- **Covered by:** `tests/ci/test-KT-014-bootable-random-configs.sh`
+
 ### cap.host.bootstrap-safe
 
 `make bootstrap` can be repeated at any time: it installs only missing packages, never
