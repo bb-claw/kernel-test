@@ -113,6 +113,16 @@ whose target has the same label). Baseline links are never treated as runs
 - **Delivered by:** KT-007 (per-label-baselines)
 - **Covered by:** `tests/ci/test-KT-007-per-label-baselines.sh`
 
+### cap.vm-tests.config-aware
+
+The bpf, ns-time and perf VM tests tell a missing config option from a broken
+feature: no BPF socket filter with `CONFIG_NET=n` is a skip, i386 works with
+`CONFIG_COMPAT_32BIT_TIME=n`, and a TASK_CLOCK that only moves on ticks is waited
+for. A rejected program, a clock error or a dead counter still fails.
+
+- **Delivered by:** KT-010 (config-aware-tests)
+- **Covered by:** `tests/ci/test-KT-010-config-aware-tests.sh`
+
 ### cap.dev-cycle.claude-context
 
 Claude Code launch context is limited to `CLAUDE.md` plus the core memory files
