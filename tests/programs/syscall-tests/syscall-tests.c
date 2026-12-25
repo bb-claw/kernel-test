@@ -744,6 +744,17 @@ static int test_bpf(void)
 			skip("bpf() EPERM — unprivileged BPF restricted");
 			return 0;
 		}
+		if (e == EINVAL) {
+			/* The socket filter type is only registered with
+			 * CONFIG_NET=y; without it socket() is ENOSYS. */
+			int sk = socket(AF_UNIX, SOCK_STREAM, 0);
+			if (sk < 0 && errno == ENOSYS) {
+				skip("CONFIG_NET=n: no BPF socket filter type");
+				return 0;
+			}
+			if (sk >= 0)
+				close(sk);
+		}
 		printf("FAIL: bpf(BPF_PROG_LOAD) errno=%d\n", e);
 		if (log_buf[0])
 			printf("  verifier: %s\n", log_buf);

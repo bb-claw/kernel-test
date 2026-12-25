@@ -80,6 +80,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   stable-rc clones), and `report.sh` / `warnings.sh` use only the run's own
   label's pin. A legacy global link is still honoured for runs of its own
   label. `config-archive.sh` no longer indexes baseline links as runs.
+- KT-010: `490_bpf`, `350_ns-time` and `400_perf-events` no longer fail on
+  healthy kernels: skip with `CONFIG_NET=n`, use `clock_gettime64` on i386
+  (`CONFIG_COMPAT_32BIT_TIME=n`), and burn CPU until the perf counter moves.
 - KT-006: every run is auto-diffed against the right previous run. The label
   was read back from report dir names with `${dir%%-*}`, so `stable-rc-…`
   became `stable` and `next-…` / `linux-next-…` became `mainline`. The result:

@@ -53,12 +53,12 @@ and run in filename-sorted order by `/init`. Protocol:
 | `320_ns-net` | Net ns inode + host interface leak detection (lo + per-namespace admin tunnels allowed; real host iface = fail); ns-net clone + proc-net |
 | `330_ns-user` | User ns inode + uid 0 in ns; ns-user idmap + nested-6 (CVE-2018-18955) |
 | `340_ns-cgroup` | Cgroup ns inode + /sys/fs/cgroup; ns-cgroup scoping + release-agent (CVE-2022-0492) |
-| `350_ns-time` | Time ns timens_offsets; ns-time offset (+100s CLOCK_MONOTONIC) + setns-mt (CVE-2023-23586) |
+| `350_ns-time` | Time ns timens_offsets; ns-time offset (+100s CLOCK_MONOTONIC, raw syscall, time64 first on i386) + setns-mt (CVE-2023-23586) |
 | `360_ns-setns` | setns(2) code path via ns-uts setns: self-setns + cross-setns into foreign UTS ns |
 | `370_riscv-isa` | RISC-V ISA string from /proc/cpuinfo: base extensions I M A F D C present; 64-bit confirmed; skip on non-riscv |
 | `380_arm64-features` | ARM64 mandatory features from /proc/cpuinfo Features line: FP + NEON (asimd); atomics (LSE) and SVE/PAC/MTE optional (QEMU `-cpu cortex-a57` is ARMv8.0-A — LSE absent is expected, not a regression); skip on non-arm64 |
 | `390_watchdog` | Watchdog subsystem: /dev/watchdog presence + char-device check; /sys/class/watchdog/* enumeration (all registered devices; name-based correlation to match $WD to its sysfs entry for correct nowayout); magic-close write "V" (skipped when NOWAYOUT=1); softlockup sysctl opportunistic; /proc/config.gz verification (FAIL if device present but CONFIG_WATCHDOG=n); skip when device absent (tinyconfig, allnoconfig) |
-| `400_perf-events` | perf_event_open(PERF_TYPE_SOFTWARE/TASK_CLOCK) via C helper; non-zero counter verified; skip if binary absent or CONFIG_PERF_EVENTS=n; opportunistic starfive-starlink-pmu sysfs check (ok on real VF2, skip in QEMU) |
+| `400_perf-events` | perf_event_open(PERF_TYPE_SOFTWARE/TASK_CLOCK) via C helper; burns CPU until the counter moves; skip if binary absent or CONFIG_PERF_EVENTS=n; opportunistic starfive-starlink-pmu sysfs check (ok on real VF2, skip in QEMU) |
 | `410_arena-memory` | Arena allocator: alloc/reset/destroy correctness; pointer alignment (8-byte on 64-bit, 4-byte on i386); page-size block overflow; 32 MiB write stress; skip if binary absent |
 | `420_32bit-boundary` | lseek64 >4 GiB on tmpfs (VFS off_t truncation class) + 128 MiB anonymous mmap write-read-back; skip if /tmp not writable or mmap fails; skip if binary absent |
 | `430_seccomp` | seccomp-filter enforcement: BPF filter blocks SYS_getpid (ENOSYS); skip if CONFIG_SECCOMP_FILTER absent (ENOSYS/EINVAL); skip if binary absent |
@@ -67,7 +67,7 @@ and run in filename-sorted order by `/init`. Protocol:
 | `460_unix-socket` | AF_UNIX socketpair SOCK_STREAM send/recv round-trip; skip if CONFIG_UNIX absent (EAFNOSUPPORT); skip if binary absent |
 | `470_landlock` | Landlock ABI version check + ruleset create + restrict path + verify open(/proc/version) blocked (EACCES); skip if CONFIG_SECURITY_LANDLOCK absent (ENOSYS); skip if binary absent |
 | `480_snapshot` | On-board system snapshot: validates /tmp/snapshot.txt written by /init at boot; checks SNAPSHOT header + 27 fields (identity: HOSTNAME/UNAME/INIT; system: UPTIME/LOADAVG/PAGESIZE/CLOCKSOURCE; memory: MEMORY/KERNELMEM/HUGEPAGES/SWAP; cpu: CPU/FLAGS; security: LSM/ASLR/DMESG_RESTRICT/KPTR_RESTRICT/TAINTED; kernel: SCHEDSTATS/CGROUP_CTRL/ENTROPY/#MODULES/FS/DMESG/ISSUES/CMDLINE); ISSUES: 0 at boot (exit 0=clean 1-254=issue-count 255=infra-fail); SCHEDSTATS/CGROUP_CTRL silently skipped if absent; skip if binary absent |
-| `490_bpf` | eBPF socket filter: `bpf(BPF_PROG_LOAD, SOCKET_FILTER)` with minimal 2-insn program (MOV r0=0; EXIT); verifies BPF verifier acceptance and JIT/interpreter path; skip if binary absent or CONFIG_BPF_SYSCALL=n (ENOSYS/EPERM) |
+| `490_bpf` | eBPF socket filter: `bpf(BPF_PROG_LOAD, SOCKET_FILTER)` with minimal 2-insn program (MOV r0=0; EXIT); verifies BPF verifier acceptance and JIT/interpreter path; skip if binary absent, CONFIG_BPF_SYSCALL=n (ENOSYS/EPERM) or CONFIG_NET=n |
 | `500_sysvipc` | System V IPC: shmget/shmat/shmdt/shmctl (write+read 4096-byte segment); semget/semop V+P/semctl; msgget/msgsnd/msgrcv/msgctl; skip if binary absent or /proc/sysvipc absent (CONFIG_SYSVIPC=n) |
 
 Next available slot: **510_** — 52 total (tests/001_smoke.sh + tests/custom/*.sh)

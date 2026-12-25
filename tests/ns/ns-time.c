@@ -32,6 +32,37 @@ static int write_file(const char *path, const char *content)
 	return (r == (ssize_t)strlen(content)) ? 0 : -1;
 }
 
+/*
+ * Read CLOCK_MONOTONIC with a raw syscall, not clock_gettime() via the vDSO.
+ * On riscv under QEMU 11.x TCG, the vDSO seqlock for the per-namespace vvar page
+ * is not made coherent after the timens_offsets write, causing an infinite spin.
+ * The kernel syscall path applies the timens offset correctly everywhere.
+ *
+ * 32-bit: the old time32 syscall is missing with CONFIG_COMPAT_32BIT_TIME=n, so
+ * try clock_gettime64 first. Its struct is two 64-bit fields on every libc.
+ */
+static int raw_monotonic_sec(long long *sec)
+{
+#ifdef SYS_clock_gettime64
+	long long ts64[2];
+	if (syscall(SYS_clock_gettime64, CLOCK_MONOTONIC, ts64) == 0) {
+		*sec = ts64[0];
+		return 0;
+	}
+	if (errno != ENOSYS)
+		return -1;
+#endif
+#ifdef SYS_clock_gettime
+	/* struct of two longs: time32 on 32-bit, native on 64-bit */
+	long ts[2];
+	if (syscall(SYS_clock_gettime, CLOCK_MONOTONIC, ts) == 0) {
+		*sec = ts[0];
+		return 0;
+	}
+#endif
+	return -1;
+}
+
 static int cmd_offset(void)
 {
 	if (unshare(CLONE_NEWTIME) < 0) {
@@ -80,25 +111,22 @@ static int cmd_offset(void)
 		return 1;
 	}
 	if (child == 0) {
-		struct timespec ts;
-		/*
-		 * Use raw syscall, not clock_gettime() via the vDSO.  On riscv
-		 * under QEMU 11.x TCG, the vDSO seqlock for the per-namespace
-		 * vvar page is not made coherent after the timens_offsets write,
-		 * causing an infinite spin.  The kernel syscall path applies the
-		 * timens offset correctly on all QEMU versions.
-		 */
-		if (syscall(SYS_clock_gettime, CLOCK_MONOTONIC, &ts) < 0)
+		long long sec;
+		if (raw_monotonic_sec(&sec) < 0) {
+			fprintf(stderr, "offset: clock_gettime: %s\n",
+				strerror(errno));
 			_exit(1);
+		}
 		/* With a +100s offset the time must be at least 100 seconds */
-		if (ts.tv_sec < 100) {
+		if (sec < 100) {
 			fprintf(stderr,
 				"offset: CLOCK_MONOTONIC=%lld expected >=100\n",
-				(long long)ts.tv_sec);
+				sec);
 			_exit(1);
 		}
 		printf("offset: CLOCK_MONOTONIC=%llds (+100s offset applied ok)\n",
-		       (long long)ts.tv_sec);
+		       sec);
+		fflush(stdout);
 		_exit(0);
 	}
 	int status;

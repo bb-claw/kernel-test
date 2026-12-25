@@ -31,3 +31,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-007 | shipped | per-label-baselines | Per-label baselines: make baseline pins reports/baseline-<label> |
 | KT-008 | shipped | claude-context | Claude Code launch context: core memory at launch, the rest on demand |
 | KT-009 | in-progress | toybox-silent-tests | VM tests really test something under Toybox sh |
+| KT-010 | in-progress | config-aware-tests | VM tests do not fail on healthy kernels with a valid config |
