@@ -1,0 +1,18 @@
+BOOT_OK: kernel reached init
+> TEST RUN: 001_print-dmesg
+[    0.570780] KTAP version 1
+[    0.570781] 1..2
+[    0.570785]     KTAP version 1
+[    0.570786]     # Subtest: suite_a
+[    0.570795]     ok 1 test_alpha
+[    0.570796]         KTAP version 1
+[    0.570797]         # Subtest: test_beta
+[    0.570798]         ok 1 param=1
+[    0.570799]         not ok 2 param=2
+[    0.570800]     not ok 2 test_beta
+[    0.570801] not ok 1 suite_a
+    ok 1 test_gamma
+ok 2 suite_b
+info: this is ok 5 times, not a result
+< TEST PASS: 001_print-dmesg
+TEST_DONE

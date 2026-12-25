@@ -14,6 +14,7 @@ fixtures/
 │   ├── transcript-timeout-qemu.txt   Empty (QEMU killed before output)
 │   ├── transcript-timeout-board.txt  Partial output (real hardware timeout)
 │   ├── transcript-ktap.txt     KTAP version block with ok/not ok lines (KUnit)
+│   ├── transcript-ktap-nested.txt  nested KTAP results with indentation, as BusyBox dmesg prints them
 │   ├── transcript-ktap-notimestamp.txt  KTAP without CONFIG_PRINTK_TIME timestamps
 │   └── transcript-canary.txt   CANARY_EARLY marker present
 │

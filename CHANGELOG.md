@@ -69,6 +69,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-011: KUnit results inside a suite are counted again (260 instead of 11 on `kunitconfig`).
+  BusyBox `dmesg` keeps their indentation, which Toybox had dropped, and the parser skipped
+  indented lines. All tests ran, and a failing one still failed its suite; only the numbers in
+  the reports of v0.1.26 and v0.1.27 are too low.
 - KT-012: `make bisect` and `make kconfig-build` work again. Both were broken since 2026-08-08, when
   the initramfs became per config: bisect blamed the baseline for every boot failure, and
   kconfig-build stopped at once. The minimal config now goes to `DATA_REPO/configs/archive_failed/`.

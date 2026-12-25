@@ -135,3 +135,8 @@ Kernel v7.4-rc5, 2026-12-25, on one x86_64 host (KVM for x86, TCG for arm64 and 
 ### Post-merge (2026-12-25)
 
 CI on PR #177 passed. Not yet run on the hetzner-staging host.
+
+**Regression found after the release:** the "no check lost" comparison covered the VM test lines
+but not KUnit. BusyBox `dmesg` keeps the indentation of nested KTAP results, and
+`parse_serial_output` only counted lines without it: 11 instead of 260. Fixed in
+`lib/common.sh`, with a nested fixture in `tests/ci/test-vm-parser.sh`.
