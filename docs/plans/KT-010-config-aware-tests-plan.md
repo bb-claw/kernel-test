@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-010-config-aware-tests.md`](../stories/KT-010-config-aware-tests.md)
 **Branch**: `fix/KT-010-config-aware-tests`
-**Status**: in-progress
+**Status**: shipped
 
 ## Situation
 
@@ -57,7 +57,7 @@ No changes to: `lib/`, `configs/`, the VM shell scripts.
 - [x] `README.md`: no change needed (no make target or variable changed)
 - [x] `memory/` files updated
 - [x] `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #174 merged as bc3f584)
 
 ## Testing commands
 
@@ -116,3 +116,9 @@ booting locally within 90 s with either version, so `490_bpf` was shown on
 - `kunitconfig`, `kunitnsconfig`, `randdefconfig` and `randdefnsconfig` on riscv fail
   to compile with `CONFIG_RISCV_USER_CFI=y` and the local GCC 16.2.1
   (`arch/riscv/kernel/alternative.c`). Unrelated to this change, so untested there.
+
+### Lens 6 — Post-merge (2026-12-25)
+
+CI on PR #174: `lint → programs → ci-test` pass (1m55s). On merged `dev` (bc3f584),
+`tests/`, `lib/`, `configs/` and the `Makefile` are identical to the tree used for
+the full run in Lens 5. Not yet run on the hetzner-staging host.

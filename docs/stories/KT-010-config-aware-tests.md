@@ -1,7 +1,7 @@
 ---
 id: KT-010
 slug: config-aware-tests
-status: in-progress    # draft → ready → in-progress → shipped
+status: shipped        # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-010-config-aware-tests"
@@ -102,4 +102,5 @@ Scenario: a dead perf counter is still reported
 - Plan: `docs/plans/KT-010-config-aware-tests-plan.md`
 - Acceptance test: `tests/ci/test-KT-010-config-aware-tests.sh`
 - Related: KT-009 (silent tests)
+- PR: https://github.com/bb-claw/kernel-test/pull/174
 - Capabilities: `docs/CAPABILITIES.md`

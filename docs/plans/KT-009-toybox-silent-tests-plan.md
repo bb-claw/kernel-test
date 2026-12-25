@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-009-toybox-silent-tests.md`](../stories/KT-009-toybox-silent-tests.md)
 **Branch**: `fix/KT-009-toybox-silent-tests`
-**Status**: in-progress
+**Status**: shipped
 
 ## Situation
 
@@ -66,7 +66,7 @@ No changes to: `lib/`, the Toybox pin, other VM tests.
 - [x] `README.md`: no change needed (no make target or variable changed)
 - [x] `memory/` files updated
 - [x] `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #173 merged as 25f3fe0)
 
 ## Testing commands
 
@@ -125,3 +125,9 @@ make all NO_FETCH=1
   (`arch/riscv/kernel/alternative.c`). Unrelated to this change, so untested there.
 - The first pass found one failure: `360_ns-setns` on rand500nsconfig i386, where
   `sleep` does not work. Fixed with a visible skip; all 36 kernels were then rerun.
+
+### Lens 6 — Post-merge (2026-12-25)
+
+CI on PR #173: `lint → programs → ci-test` pass (1m46s). On merged `dev` (bc3f584),
+`tests/`, `lib/`, `configs/` and the `Makefile` are identical to the tree used for
+the full run in Lens 5. Not yet run on the hetzner-staging host.
