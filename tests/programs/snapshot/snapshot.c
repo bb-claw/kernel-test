@@ -37,6 +37,7 @@
  *   CMDLINE       /proc/cmdline
  */
 
+#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pwd.h>
@@ -325,6 +326,26 @@ static void dump_pagesize(void)
 #define MAX_ISSUE_LINES 10
 #define MAX_ISSUE_LINE_LEN 200
 
+/*
+ * "BUG:" counts as a word of its own: "DEBUG:" is no bug. "ODEBUG:" lines are
+ * errors of the object debugging code, except a passed selftest (KT-017).
+ */
+static int is_bug_line(const char *line)
+{
+	const char *p = line;
+
+	if (strstr(line, "ODEBUG:"))
+		return !strstr(line, "ODEBUG: selftest passed");
+
+	while ((p = strstr(p, "BUG:")) != NULL) {
+		if (p == line ||
+		    (!isalnum((unsigned char)p[-1]) && p[-1] != '_'))
+			return 1;
+		p++;
+	}
+	return 0;
+}
+
 static void dump_dmesg(void)
 {
 	char str[256];
@@ -370,7 +391,7 @@ static void dump_dmesg(void)
 		if (strstr(line, "BUG: soft lockup") ||
 		    strstr(line, "BUG: hard lockup"))
 			lockup++;
-		else if (strstr(line, "BUG:"))
+		else if (is_bug_line(line))
 			bugs++;
 		if (strstr(line, "WARNING:"))
 			warns++;
@@ -388,7 +409,7 @@ static void dump_dmesg(void)
 				kunit_fail++;
 		}
 		if (n_issue_lines < MAX_ISSUE_LINES &&
-		    (strstr(line, "Oops:") || strstr(line, "BUG:") ||
+		    (strstr(line, "Oops:") || is_bug_line(line) ||
 		     strstr(line, "Kernel panic") ||
 		     strstr(line, "self-detected stall") ||
 		     strstr(line, "blocked for more than") ||

@@ -310,7 +310,7 @@ get_fail_detail() {
             ;;
         BOOT_FAIL-oops)
             [[ -f "$dmesg_txt" ]] && \
-                detail=$(grep -m1 'Oops\|BUG:' "$dmesg_txt" || true)
+                detail=$(grep -m1 'Oops\|\bBUG:' "$dmesg_txt" || true)
             ;;
         BOOT_FAIL-no-console)
             detail="no console output"
