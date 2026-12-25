@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-011-busybox-userland.md`](../stories/KT-011-busybox-userland.md)
 **Branch**: `feat/KT-011-busybox-userland`
-**Status**: in progress
+**Status**: shipped
 
 ## Situation
 
@@ -71,7 +71,7 @@ No changes to: kernel config options, `lib/vm.sh`, the report, test names or tes
 
 - [x] `README.md` (target, cache contents), `DESIGN.md`, `CLAUDE.md`, `memory/` updated
 - [x] `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row to `shipped` after the merge
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #177 merged as 802b979)
 - Old `cache/toybox-*` files are unused; `make tidyup` removes them when they are stale.
 
 ## Testing commands
@@ -131,3 +131,7 @@ Kernel v7.4-rc5, 2026-12-25, on one x86_64 host (KVM for x86, TCG for arm64 and 
 - **Not tested:** `kunitconfig`, `kunitnsconfig`, `randdefconfig` and `randdefnsconfig` on
   riscv, which do not compile with the local GCC 16 (see KT-009, Lens 5); VisionFive 2
   hardware; the hetzner-staging host.
+
+### Post-merge (2026-12-25)
+
+CI on PR #177 passed. Not yet run on the hetzner-staging host.

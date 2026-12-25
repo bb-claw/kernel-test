@@ -1,7 +1,7 @@
 ---
 id: KT-012
 slug: bisect-initramfs
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-012-bisect-initramfs"
@@ -96,4 +96,5 @@ Scenario: callers and initramfs.sh stay in step
 
 - Plan: `docs/plans/KT-012-bisect-initramfs-plan.md`
 - Acceptance test: `tests/ci/test-KT-012-bisect-initramfs.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/178
 - Capabilities: `docs/CAPABILITIES.md`
