@@ -127,3 +127,12 @@ pointers to missing files.
 - **Delivered by:** KT-008 (claude-context)
 - **Covered by:** `tests/ci/test-KT-008-claude-context.sh`
 
+### cap.vm-tests.toybox-safe
+
+VM tests use only shell features that work in the pinned Toybox `sh`, so a pass
+means the check ran: signals are verified by exit status, the kernel log is
+scanned for BUG/Oops from a file (no 64 KB pipe hang), and a foreign namespace is
+really entered. `$!`, `! function` and `command -v` are banned in VM tests.
+
+- **Delivered by:** KT-009 (toybox-silent-tests)
+- **Covered by:** `tests/ci/test-KT-009-toybox-silent-tests.sh`
