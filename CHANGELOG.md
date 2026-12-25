@@ -132,6 +132,15 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   Proven end-to-end: `ci-release` promoted `v0.1.18` to `main` via the promote
   step (the first release not landed out-of-band).
 
+### Security
+
+- `shepherd-gates.yml` `resolve-pr`: PR label names and event fields now reach the
+  script through `env:` instead of `${{ }}` pasted into `run:`, so a label name
+  containing a quote can no longer inject shell into a job that holds the workflow
+  token. The label check is now an exact match (a `not-shepherd-agent` label no
+  longer counts), and the job runs with `pull-requests: read` only. Synced from
+  bboortz/shepherd#98.
+
 ## [0.1.16]
 
 ### Added
