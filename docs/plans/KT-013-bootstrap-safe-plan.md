@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-013-bootstrap-safe.md`](../stories/KT-013-bootstrap-safe.md)
 **Branch**: `fix/KT-013-bootstrap-safe`
-**Status**: in progress
+**Status**: shipped
 
 ## Situation
 
@@ -46,7 +46,7 @@ Ansible runs it once per clone. The apt log of the build host shows this since A
 ## Rollout
 
 - [x] `README.md`, `lib/README.md`, `docs/CAPABILITIES.md` updated
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] `docs/stories/INDEX.md` row updated to `shipped` (PR #183 merged as 86f2cfb)
 
 ## Testing commands
 

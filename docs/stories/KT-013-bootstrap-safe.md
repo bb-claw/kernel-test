@@ -1,7 +1,7 @@
 ---
 id: KT-013
 slug: bootstrap-safe
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-013-bootstrap-safe"
@@ -87,4 +87,5 @@ Scenario: root leaves no files behind
 
 - Plan: `docs/plans/KT-013-bootstrap-safe-plan.md`
 - Acceptance test: `tests/ci/test-KT-013-bootstrap-safe.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/183
 - Capabilities: `docs/CAPABILITIES.md`
