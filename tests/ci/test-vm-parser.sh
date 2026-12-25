@@ -41,6 +41,11 @@ assert_eq "$KUNIT_PASS" "3" "KUNIT_PASS"
 assert_eq "$KUNIT_FAIL" "3" "KUNIT_FAIL"
 assert_eq "$BOOT_OK"    "1" "BOOT_OK"
 
+begin_test "parse: nested KTAP results are counted (BusyBox dmesg keeps the indentation)"
+parse_serial_output "$FX/transcript-ktap-nested.txt"
+assert_eq "$KUNIT_PASS" 4 "KUNIT_PASS counts every level"
+assert_eq "$KUNIT_FAIL" 3 "KUNIT_FAIL counts every level"
+
 begin_test "parse: KTAP block no timestamps — KUNIT_PASS=2, KUNIT_FAIL=3 (CONFIG_PRINTK_TIME=n)"
 parse_serial_output "$FX/transcript-ktap-notimestamp.txt"
 assert_eq "$KUNIT_PASS" "2" "KUNIT_PASS (no timestamps)"
