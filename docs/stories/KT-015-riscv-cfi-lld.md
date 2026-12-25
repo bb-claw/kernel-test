@@ -1,7 +1,7 @@
 ---
 id: KT-015
 slug: riscv-cfi-lld
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-015-riscv-cfi-lld"
@@ -77,4 +77,5 @@ Scenario: the report names the right linker
 
 - Plan: `docs/plans/KT-015-riscv-cfi-lld-plan.md`
 - Acceptance test: `tests/ci/test-KT-015-riscv-cfi-lld.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/190
 - Capabilities: `docs/CAPABILITIES.md`
