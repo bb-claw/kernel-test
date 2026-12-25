@@ -94,8 +94,8 @@ make all NO_FETCH=1
 | New CAPs from story §9 all appear in `docs/CAPABILITIES.md` | ✅ |
 | `make verify-traceability` passes | ✅ |
 | `make ci-test` passes | ✅ |
-| `make all NO_FETCH=1` (both fixes merged, 10 configs × 4 arches) | ⚠️ running |
-| `make dev-test` passes | ⚠️ after the full run |
+| `make all NO_FETCH=1` (both fixes merged, 10 configs × 4 arches) | ✅ all 36 kernels that built: 52/52; 4 riscv kernels did not compile (see Lens 5) |
+| `make dev-test` passes | ✅ paths=63/71 (88%), 364s, `SEED=615496996` |
 | `memory/` files updated where applicable | ✅ |
 
 ### Lens 4 — VM evidence
@@ -109,3 +109,10 @@ make all NO_FETCH=1
 The archived `rand500config` arm64 kernel from the v7.3.11-rc1 run did not finish
 booting locally within 90 s with either version, so `490_bpf` was shown on
 `NET=n` kernels built for this purpose instead.
+
+### Lens 5 — Full run (2026-12-25, v7.4-rc5, KT-009 and KT-010 merged)
+
+- 36 of 40 kernels built and booted; every VM test passes on all of them.
+- `kunitconfig`, `kunitnsconfig`, `randdefconfig` and `randdefnsconfig` on riscv fail
+  to compile with `CONFIG_RISCV_USER_CFI=y` and the local GCC 16.2.1
+  (`arch/riscv/kernel/alternative.c`). Unrelated to this change, so untested there.
