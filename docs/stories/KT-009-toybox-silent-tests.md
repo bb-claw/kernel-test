@@ -1,7 +1,7 @@
 ---
 id: KT-009
 slug: toybox-silent-tests
-status: in-progress    # draft → ready → in-progress → shipped
+status: shipped        # draft → ready → in-progress → shipped
 created: 2026-12-25
 owner: "@bb-claw"
 branch: "fix/KT-009-toybox-silent-tests"
@@ -124,4 +124,5 @@ Scenario: unsafe shell features stay out
 - Acceptance test: `tests/ci/test-KT-009-toybox-silent-tests.sh`
 - Static bans: `tests/ci/test-toybox-pitfalls.sh`
 - Related: KT-001 (Toybox 0.8.15 revert), KT-010 (config-aware tests)
+- PR: https://github.com/bb-claw/kernel-test/pull/173
 - Capabilities: `docs/CAPABILITIES.md`
