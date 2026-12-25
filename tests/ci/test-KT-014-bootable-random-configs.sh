@@ -50,7 +50,9 @@ picked() { # arch option
 
 begin_test "options that cannot pass in our VMs are switched off"
 for a in x86_64 i386 arm64 riscv; do
-    assert_eq "$(picked "$a" REED_SOLOMON_TEST)" n "$a: REED_SOLOMON_TEST"
+    for o in REED_SOLOMON_TEST RCU_REF_SCALE_TEST RCU_SCALE_TEST; do
+        assert_eq "$(picked "$a" "$o")" n "$a: $o"
+    done
 done
 for a in x86_64 i386; do
     assert_eq "$(picked "$a" DEBUG_TEST_DRIVER_REMOVE)" n "$a: DEBUG_TEST_DRIVER_REMOVE"

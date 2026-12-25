@@ -18,6 +18,7 @@ Archived random configs of all runs since 7.1, both hosts:
 |---|---|---|---|
 | `DEBUG_TEST_DRIVER_REMOVE` | x86_64, i386 | 41 of 41 | serial console is lost (kernel bug) |
 | `REED_SOLOMON_TEST` | i386, arm64 | 8 of 8 | self-test runs for minutes |
+| `RCU_REF_SCALE_TEST`, `RCU_SCALE_TEST` | all | 32 powered off before the tests ended | benchmark calls `kernel_power_off()` |
 | `MATOM` | i386 | 6 of 6 | CPU features |
 | `BUILTIN_DTB` | riscv | 5 of 5 | no device tree |
 | `32BIT` | riscv | 3 of 3 | 64-bit QEMU |
@@ -33,6 +34,7 @@ Test boots of `tinyconfig` plus one option, 7.4-rc5:
 | unchanged x86_64 and i386, KVM and no KVM | 52/52 | 52/52 |
 | `REED_SOLOMON_TEST`, i386, KVM | 52/52 after 294 s | excluded |
 | `DEBUG_TEST_DRIVER_REMOVE`, x86_64 and i386 | no test runs | excluded |
+| `RCU_REF_SCALE_TEST` / `RCU_SCALE_TEST`, i386 | "Power down" after 10 s, 17 tests done | excluded |
 | riscv 32-bit; riscv `BUILTIN_DTB` | silent (control: 52/52) | excluded |
 
 ## Design decisions
@@ -54,7 +56,8 @@ Test boots of `tinyconfig` plus one option, 7.4-rc5:
 
 ## Non-goals
 
-- `SCF_TORTURE_TEST`: 3 of 5 kernels with it boot, so there is no proof.
+- `SCF_TORTURE_TEST`: most kernels with it boot, it passes 52/52 in a test boot, and no
+  archived kernel was powered off by it alone.
 
 ## Breaking changes
 
