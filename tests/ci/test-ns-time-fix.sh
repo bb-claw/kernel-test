@@ -1,8 +1,8 @@
 #!/bin/bash
 # Tests for the ns-time vDSO seqlock fix (QEMU 11.x riscv TCG hang).
 # Strategy:
-#   1. Static grep — verify cmd_offset() uses syscall(SYS_clock_gettime, ...)
-#      not bare clock_gettime(), so the vDSO bypass is actually in the binary.
+#   1. Static grep — verify cmd_offset() uses a raw syscall, not bare
+#      clock_gettime(), and tries the 64-bit syscall first for i386.
 #   2. x86_64 integration — run ns-time-gcc offset end-to-end; assert exit 0
 #      and "+100s offset applied ok" in output. Skip gracefully when
 #      CLONE_NEWTIME is not permitted on the host (no CAP_SYS_ADMIN).
@@ -17,13 +17,22 @@ NS_TIME_SRC="$REPO/tests/ns/ns-time.c"
 
 # ── Static analysis ───────────────────────────────────────────────────────────
 
-begin_test "ns-time.c: cmd_offset child uses syscall(SYS_clock_gettime, ...) not clock_gettime()"
-# Extract only the cmd_offset function body and verify the syscall form is present.
-# Fail if the bare clock_gettime() call is still there (would spin under QEMU 11.x).
-if grep -q 'syscall(SYS_clock_gettime' < <(grep -A 80 'static int cmd_offset' "$NS_TIME_SRC"); then
-    pass "syscall(SYS_clock_gettime, ...) present in cmd_offset"
+begin_test "ns-time.c: cmd_offset reads the clock with a raw syscall, not clock_gettime()"
+# The bare clock_gettime() call would spin under QEMU 11.x.
+if grep -q 'raw_monotonic_sec(&sec)' < <(grep -A 80 'static int cmd_offset' "$NS_TIME_SRC") \
+    && grep -q 'syscall(SYS_clock_gettime,' "$NS_TIME_SRC"; then
+    pass "cmd_offset uses the raw syscall helper"
 else
-    fail "syscall(SYS_clock_gettime, ...) not found — vDSO bypass missing"
+    fail "raw syscall helper not used in cmd_offset — vDSO bypass missing"
+fi
+
+begin_test "ns-time.c: tries clock_gettime64 first (i386, CONFIG_COMPAT_32BIT_TIME=n)"
+line64=$(grep -n 'syscall(SYS_clock_gettime64,' "$NS_TIME_SRC" | head -1 | cut -d: -f1 || true)
+line32=$(grep -n 'syscall(SYS_clock_gettime,' "$NS_TIME_SRC" | head -1 | cut -d: -f1 || true)
+if [[ -n $line64 && -n $line32 && $line64 -lt $line32 ]]; then
+    pass "clock_gettime64 is tried before the time32 syscall"
+else
+    fail "clock_gettime64 missing or tried after the time32 syscall"
 fi
 
 begin_test "ns-time.c: cmd_offset child has no bare clock_gettime() call"
