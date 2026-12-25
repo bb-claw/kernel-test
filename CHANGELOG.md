@@ -34,14 +34,6 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   repo-relative and present, launch context ≤ 48 KB (`CLAUDE_CONTEXT_MAX_KB`), every memory file
   reachable, every rule path-scoped, with live globs and existing pointers.
 
-### Fixed
-
-- KT-012: `make bisect` and `make kconfig-build` work again. Both were broken since 2026-08-08, when
-  the initramfs became per config: bisect blamed the baseline for every boot failure, and
-  kconfig-build stopped at once. The minimal config now goes to `DATA_REPO/configs/archive_failed/`.
-  Bisect also stops with the real reason when a kernel does not compile, and refuses `TEST_FAIL`
-  and `KUNIT_FAIL` configs, which it cannot check.
-
 ### Added
 
 - release v0.1.24: bump VERSION so `ci-release` can promote dev → main
@@ -77,6 +69,15 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-012: `make bisect` and `make kconfig-build` work again. Both were broken since 2026-08-08, when
+  the initramfs became per config: bisect blamed the baseline for every boot failure, and
+  kconfig-build stopped at once. The minimal config now goes to `DATA_REPO/configs/archive_failed/`.
+  Bisect also stops with the real reason when a kernel does not compile, and refuses `TEST_FAIL`
+  and `KUNIT_FAIL` configs, which it cannot check.
+- `make ccache-init` docs matched neither the cap nor the keys: `CLAUDE.md` gave the old 75G cap (30G
+  since `make tidyup`), and `README.md` and the coverage map said it writes `base_dir`. It writes
+  `max_size`, `sloppiness` and `compression_level`, and resets the statistics; kernel builds get their
+  base directory from `CCACHE_BASEDIR` in `lib/build.sh`. The test now checks all of this.
 - KT-009: five VM tests passed or skipped without testing anything, because
   Toybox 0.8.14 `sh` has no `$!` and no `command` builtin. `160_signal` now
   checks the exit status of the signalled process (and no longer eats the

@@ -59,5 +59,13 @@ _conf=""
 [[ -f "$_shared/ccache.conf" ]] && _conf=$(cat "$_shared/ccache.conf")
 assert_contains "$_conf" "max_size = 30G"      "K4: max_size=30G in ccache.conf"
 assert_contains "$_conf" "sloppiness = time_macros" "K4: sloppiness=time_macros in ccache.conf"
+assert_contains "$_conf" "compression_level = 1" "K4: compression_level=1 in ccache.conf"
+# base_dir is per build (CCACHE_BASEDIR in lib/build.sh); a fixed value here would mislead.
+assert_not_contains "$_conf" "base_dir" "K4: base_dir not written"
+
+begin_test "ccache-init-rerun-keeps-objects"
+echo object > "$_shared/keep-me"
+make -s -C "$REPO" ccache-init SHARED_CCACHE_DIR="$_shared" 2>/dev/null
+assert_eq "$(cat "$_shared/keep-me" 2>/dev/null)" "object" "K4: re-run deletes nothing"
 
 finish
