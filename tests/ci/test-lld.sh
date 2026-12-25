@@ -1,5 +1,6 @@
 #!/bin/bash
-# CI tests for LLD auto-detect: detect_lld() unit tests, preflight output, report LINKER field.
+# CI tests for LLD auto-detect: detect_lld() unit tests, preflight output.
+# What build.sh and report.sh do with the linker: test-KT-015-riscv-cfi-lld.sh
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 . "$REPO/tests/ci/lib.sh"
@@ -145,23 +146,6 @@ grep -qE "not found|BFD" <<< "$out" \
     || fail "expected 'not found' in output, got: $out"
 rm -rf "$bd"
 
-# ── LINKER detection in report.sh (detection logic unit test) ─────────────────
-begin_test "report: detects LINKER=lld from build.status"
-tmp=$(mktemp -d)
-mkdir -p "$tmp/build/defconfig-x86_64"
-printf 'STATUS=PASS\nLINKER=lld\n' > "$tmp/build/defconfig-x86_64/build.status"
-# Replicate the LINKER_USED scan from report.sh
-LINKER_USED=bfd
-for _bs in "$tmp/build"/*-*/build.status; do
-    [[ -f "$_bs" ]] || continue
-    _l=$(grep "^LINKER=" "$_bs" 2>/dev/null | cut -d= -f2 || true)
-    if [[ -n "$_l" ]]; then LINKER_USED="$_l"; break; fi
-done
-[[ "$LINKER_USED" == "lld" ]] \
-    && pass "LINKER_USED=lld when build.status has LINKER=lld" \
-    || fail "expected lld, got '$LINKER_USED'"
-rm -rf "$tmp"
-
 # ── llvm-objcopy detection (preflight output) ────────────────────────────────
 begin_test "preflight: no objcopy warning when llvm-objcopy present"
 bd=$(make_base_dir)
@@ -191,63 +175,5 @@ grep -q "llvm-objcopy not found" <<< "$out" \
     && pass "objcopy warning printed when llvm-objcopy absent" \
     || fail "expected objcopy warning in output, got: $out"
 rm -rf "$bd" "$kdir"
-
-# ── kmake OBJCOPY arg logic (inline replication from build.sh) ────────────────
-begin_test "kmake-args: LLD + llvm-objcopy present → LD and OBJCOPY both set"
-LINKER=lld LINKER_OBJCOPY=llvm-objcopy ARCH=x86_64
-make_args=()
-if [[ ${LINKER:-bfd} == lld ]]; then
-    if [[ -n "${LINKER_OBJCOPY:-}" ]]; then
-        make_args+=( LD=ld.lld OBJCOPY="$LINKER_OBJCOPY" )
-    elif [[ "$ARCH" == x86_64 || "$ARCH" == i386 ]]; then
-        make_args+=( LD=ld.lld )
-    fi
-fi
-[[ " ${make_args[*]} " == *" LD=ld.lld "* && " ${make_args[*]} " == *" OBJCOPY=llvm-objcopy "* ]] \
-    && pass "LD=ld.lld and OBJCOPY=llvm-objcopy both present" \
-    || fail "expected LD+OBJCOPY, got: ${make_args[*]}"
-
-begin_test "kmake-args: LLD + no llvm-objcopy, ARCH=x86_64 → LD set, no OBJCOPY"
-LINKER=lld LINKER_OBJCOPY="" ARCH=x86_64
-make_args=()
-if [[ ${LINKER:-bfd} == lld ]]; then
-    if [[ -n "${LINKER_OBJCOPY:-}" ]]; then
-        make_args+=( LD=ld.lld OBJCOPY="$LINKER_OBJCOPY" )
-    elif [[ "$ARCH" == x86_64 || "$ARCH" == i386 ]]; then
-        make_args+=( LD=ld.lld )
-    fi
-fi
-[[ " ${make_args[*]} " == *" LD=ld.lld "* && " ${make_args[*]} " != *"OBJCOPY"* ]] \
-    && pass "LD=ld.lld present, no OBJCOPY for x86_64 without llvm-objcopy" \
-    || fail "expected LD only, got: ${make_args[*]}"
-
-begin_test "kmake-args: LLD + no llvm-objcopy, ARCH=arm64 → neither LD nor OBJCOPY"
-LINKER=lld LINKER_OBJCOPY="" ARCH=arm64
-make_args=()
-if [[ ${LINKER:-bfd} == lld ]]; then
-    if [[ -n "${LINKER_OBJCOPY:-}" ]]; then
-        make_args+=( LD=ld.lld OBJCOPY="$LINKER_OBJCOPY" )
-    elif [[ "$ARCH" == x86_64 || "$ARCH" == i386 ]]; then
-        make_args+=( LD=ld.lld )
-    fi
-fi
-[[ ${#make_args[@]} -eq 0 ]] \
-    && pass "no LD or OBJCOPY for arm64 without llvm-objcopy (BFD path)" \
-    || fail "expected empty make_args, got: ${make_args[*]}"
-
-begin_test "report: falls back to bfd when LINKER absent"
-tmp=$(mktemp -d)
-mkdir -p "$tmp/build/defconfig-x86_64"
-printf 'STATUS=PASS\n' > "$tmp/build/defconfig-x86_64/build.status"
-LINKER_USED=bfd
-for _bs in "$tmp/build"/*-*/build.status; do
-    [[ -f "$_bs" ]] || continue
-    _l=$(grep "^LINKER=" "$_bs" 2>/dev/null | cut -d= -f2 || true)
-    if [[ -n "$_l" ]]; then LINKER_USED="$_l"; break; fi
-done
-[[ "$LINKER_USED" == "bfd" ]] \
-    && pass "LINKER_USED=bfd when build.status has no LINKER field" \
-    || fail "expected bfd, got '$LINKER_USED'"
-rm -rf "$tmp"
 
 finish

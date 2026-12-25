@@ -81,6 +81,7 @@ fmt_time() {
 
 ROWS=()
 CONFIG_ROWS=()
+LINKERS=()
 OVERALL=PASS
 
 for config in "${EXTRA_CONFIGS[@]}" $CONFIGS; do
@@ -95,6 +96,8 @@ for config in "${EXTRA_CONFIGS[@]}" $CONFIGS; do
             build_dur=$(read_status    "$out/build.status" DURATION)
             config_sha256=$(read_status "$out/build.status" CONFIG_SHA256)
             config_corrected=$(read_status "$out/build.status" CONFIG_CORRECTED)
+            linker=$(read_status "$out/build.status" LINKER)
+            [[ -n $linker ]] && LINKERS+=("$linker")
         else
             build_status='?'; build_start=''; build_dur=''; config_sha256=''
             config_corrected=''
@@ -190,16 +193,11 @@ else
 fi
 ARCH_LIST=$(echo "$ARCHS" | tr ' ' '/')
 
-# ── Linker used (read from first build.status that has the LINKER field) ──────
-LINKER_USED=bfd
-for _bs in "$BUILD_DIR"/*-*/build.status; do
-    [[ -f "$_bs" ]] || continue
-    _l=$(read_status "$_bs" LINKER)
-    if [[ -n "$_l" ]]; then
-        LINKER_USED="$_l"
-        break
-    fi
-done
+# ── Linker used by the builds of this run, e.g. "lld" or "bfd, lld" ───────────
+LINKER_USED='?'
+if [[ ${#LINKERS[@]} -gt 0 ]]; then
+    LINKER_USED=$(printf '%s\n' "${LINKERS[@]}" | sort -u | paste -sd, | sed 's/,/, /g')
+fi
 
 # ── summary.txt ───────────────────────────────────────────────────────────────
 

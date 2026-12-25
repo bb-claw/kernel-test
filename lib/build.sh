@@ -68,9 +68,12 @@ _cleanup_sentinel() { rm -f "$OUT_DIR/.build-active"; printf "LINKER=%s\n" "${LI
 LINKER=bfd
 LINKER_OBJCOPY=""
 if detect_lld; then
-    LINKER=lld
-    info "Linker: ld.lld ${LLD_VERSION}"
     command -v llvm-objcopy >/dev/null 2>&1 && LINKER_OBJCOPY="llvm-objcopy"
+    # The cross binutils objcopy cannot read LLD output, so arm64/riscv need llvm-objcopy.
+    if [[ -n $LINKER_OBJCOPY || $ARCH == x86_64 || $ARCH == i386 ]]; then
+        LINKER=lld
+        info "Linker: ld.lld ${LLD_VERSION}"
+    fi
 fi
 trap '_cleanup_sentinel' EXIT
 
@@ -150,11 +153,8 @@ kmake() {
     )
     [[ -n $CROSS_COMPILE ]] && make_args+=( CROSS_COMPILE="$CROSS_COMPILE" )
     if [[ ${LINKER:-bfd} == lld ]]; then
-        if [[ -n "${LINKER_OBJCOPY:-}" ]]; then
-            make_args+=( LD=ld.lld OBJCOPY="$LINKER_OBJCOPY" )
-        elif [[ "$ARCH" == x86_64 || "$ARCH" == i386 ]]; then
-            make_args+=( LD=ld.lld )
-        fi
+        make_args+=( LD=ld.lld )
+        [[ -n $LINKER_OBJCOPY ]] && make_args+=( OBJCOPY="$LINKER_OBJCOPY" )
     fi
     if [[ ${V:-0} == 1 ]]; then
         "${pfx[@]}" make "${make_args[@]}" 2>&1 | tee -a "$LOG_FILE"
@@ -436,6 +436,16 @@ if [[ -z "${SEED_CONFIG:-}" ]]; then
     if [[ -f "$ARCH_OVERLAY" ]]; then
         info "Applying arch overlay: $ARCH_OVERLAY"
         cat "$ARCH_OVERLAY" >> "$PWD/$OUT_DIR/.config"
+        _applied=1
+    fi
+    # Kernel bug (KT-015): the riscv vDSO passes a compiler flag to the linker, which LLD
+    # rejects. Only affects compilers with Zicfilp/Zicfiss support (GCC 16). The check on
+    # the kernel source ends the workaround once the kernel is fixed.
+    # shellcheck disable=SC2016  # literal make variables
+    if [[ $ARCH == riscv && $LINKER == lld ]] \
+        && grep -qF '$(LD) $(CFI_FULL)' "$KERNEL_TREE/arch/riscv/kernel/vdso/Makefile" 2>/dev/null; then
+        info "Switching RISCV_USER_CFI off: this kernel cannot build it with ld.lld"
+        echo 'CONFIG_RISCV_USER_CFI=n' >> "$PWD/$OUT_DIR/.config"
         _applied=1
     fi
     if [[ $_applied -eq 1 ]]; then
