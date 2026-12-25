@@ -106,8 +106,8 @@ make all NO_FETCH=1
 | New CAPs from story §9 all appear in `docs/CAPABILITIES.md` | ✅ |
 | `make verify-traceability` passes | ✅ |
 | `make ci-test` passes | ✅ |
-| `make all NO_FETCH=1` (both fixes merged, 10 configs × 4 arches) | ⚠️ running |
-| `make dev-test` passes | ⚠️ after the full run |
+| `make all NO_FETCH=1` (both fixes merged, 10 configs × 4 arches) | ✅ all 36 kernels that built: 52/52; 4 riscv kernels did not compile (see Lens 5) |
+| `make dev-test` passes | ✅ paths=63/71 (88%), 364s, `SEED=615496996` |
 | `memory/` files updated where applicable | ✅ |
 
 ### Lens 4 — VM evidence
@@ -116,3 +116,12 @@ make all NO_FETCH=1
   143/137/138 and "entered foreign UTS namespace".
 - `160` on tinyconfig: x86_64 passes, i386 skips visibly (no working `sleep`).
 - `030`, `090`: pass on eight kernels, including two that log WARNINGs.
+
+### Lens 5 — Full run (2026-12-25, v7.4-rc5, KT-009 and KT-010 merged)
+
+- 36 of 40 kernels built and booted; every VM test passes on all of them.
+- `kunitconfig`, `kunitnsconfig`, `randdefconfig` and `randdefnsconfig` on riscv fail
+  to compile with `CONFIG_RISCV_USER_CFI=y` and the local GCC 16.2.1
+  (`arch/riscv/kernel/alternative.c`). Unrelated to this change, so untested there.
+- The first pass found one failure: `360_ns-setns` on rand500nsconfig i386, where
+  `sleep` does not work. Fixed with a visible skip; all 36 kernels were then rerun.
