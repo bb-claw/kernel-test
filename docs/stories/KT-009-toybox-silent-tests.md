@@ -49,7 +49,8 @@ make all NO_FETCH=1 CONFIGS=defconfig ARCHS=x86_64
 
 ## 6. Edge cases / failure modes
 
-- `sleep` does not work (tinyconfig i386) → signal tests are a visible skip.
+- `sleep` does not work (i386 with `COMPAT_32BIT_TIME=n`, e.g. tinyconfig) → the
+  signal tests and the foreign-namespace check are a visible skip.
 - Kernel log above 64 KB → scanned from a file; a shell pipe would deadlock (KT-001).
 - `dmesg` missing or empty (`CONFIG_PRINTK=n`) → visible skip.
 - Small ring buffer has wrapped → missing version line is a skip, not a failure.
@@ -100,6 +101,11 @@ Scenario: a foreign namespace is entered
   Given a background process in its own UTS namespace
   When  360_ns-setns runs on a kernel with namespaces
   Then  it enters that namespace and prints "entered foreign UTS namespace"
+
+Scenario: a kernel without a working sleep is not blamed
+  Given an i386 kernel with CONFIG_COMPAT_32BIT_TIME=n
+  When  130_fork-exec, 160_signal and 360_ns-setns run
+  Then  checks that need sleep are a visible skip and the tests pass
 
 Scenario: unsafe shell features stay out
   Given a VM test that uses $!, "! function" or "command -v"

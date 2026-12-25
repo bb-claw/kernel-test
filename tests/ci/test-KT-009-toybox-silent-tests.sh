@@ -96,4 +96,19 @@ for sh in "${SHELLS[@]}"; do
     assert_eq "$RC" 1 "no clocksource fails"
 done
 
+begin_test "a kernel without a working sleep is a skip, not a failure"
+# i386 with CONFIG_COMPAT_32BIT_TIME=n: Toybox sleep fails at once.
+mkdir -p "$WORK/nosleep"
+printf '#!/bin/sh\nexit 1\n' > "$WORK/nosleep/sleep"
+chmod +x "$WORK/nosleep/sleep"
+# shellcheck disable=SC2016  # literal text of the VM script
+sed -e '/ns-enabled/d' -e 's|^NS_UTS=.*|NS_UTS=true|; s|-x "$NS_UTS"|-n "$NS_UTS"|' \
+    -e "s|^NS_NET=.*|NS_NET=$WORK/none|" "$CUSTOM/360_ns-setns.sh" > "$WORK/360_ns-setns.sh"
+for s in "$CUSTOM/130_fork-exec.sh" "$CUSTOM/160_signal.sh" "$WORK/360_ns-setns.sh"; do
+    RC=0
+    OUT=$(PATH="$WORK/nosleep:$PATH" timeout 60 /bin/sh "$s" 2>&1 < /dev/null) || RC=$?
+    assert_eq "$RC" 0 "$(basename "$s") does not fail"
+done
+assert_contains "$OUT" "skip: setns: foreign UTS namespace not tested" "360_ns-setns skip is visible"
+
 finish

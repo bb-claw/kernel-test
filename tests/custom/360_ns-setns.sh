@@ -25,36 +25,42 @@ fi
 
 # ── cross-setns: enter a foreign UTS namespace via fd ─────────────────────
 
-# Start a persistent process in a new UTS namespace. It writes its own PID once
-# it is inside the namespace: '$!' is always empty in Toybox sh.
-BGFILE=/tmp/ns-setns-pid
-export BGFILE
-rm -f "$BGFILE"
-# shellcheck disable=SC2016  # expanded by the child shell
-unshare -u /bin/sh -c 'echo $$ > $BGFILE; exec sleep 30' &
-# shellcheck disable=SC2034  # plain retry counter
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    [ -s "$BGFILE" ] && break
-    sleep 0.5
-done
-bg=$(cat "$BGFILE" 2>/dev/null)
+# The background process has to outlive the check, which needs a working sleep.
+# Toybox i386 has none with CONFIG_COMPAT_32BIT_TIME=n.
+if sleep 0.1 2>/dev/null; then
+    # Start a persistent process in a new UTS namespace. It writes its own PID once
+    # it is inside the namespace: '$!' is always empty in Toybox sh.
+    BGFILE=/tmp/ns-setns-pid
+    export BGFILE
+    rm -f "$BGFILE"
+    # shellcheck disable=SC2016  # expanded by the child shell
+    unshare -u /bin/sh -c 'echo $$ > $BGFILE; exec sleep 30' &
+    # shellcheck disable=SC2034  # plain retry counter
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+        [ -s "$BGFILE" ] && break
+        sleep 0.5
+    done
+    bg=$(cat "$BGFILE" 2>/dev/null)
 
-if [ -n "$bg" ] && [ -e "/proc/$bg/ns/uts" ]; then
-    self_inode=$(readlink /proc/self/ns/uts 2>/dev/null)
-    target_inode=$(readlink "/proc/$bg/ns/uts" 2>/dev/null)
-    if [ -n "$target_inode" ] && [ "$target_inode" != "$self_inode" ]; then
-        if $NS_UTS setns "/proc/$bg/ns/uts" > /dev/null 2>&1; then
-            ok "setns: entered foreign UTS namespace via ns-uts setns"
+    if [ -n "$bg" ] && [ -e "/proc/$bg/ns/uts" ]; then
+        self_inode=$(readlink /proc/self/ns/uts 2>/dev/null)
+        target_inode=$(readlink "/proc/$bg/ns/uts" 2>/dev/null)
+        if [ -n "$target_inode" ] && [ "$target_inode" != "$self_inode" ]; then
+            if $NS_UTS setns "/proc/$bg/ns/uts" > /dev/null 2>&1; then
+                ok "setns: entered foreign UTS namespace via ns-uts setns"
+            else
+                fail "setns: ns-uts setns into foreign UTS namespace failed"
+            fi
         else
-            fail "setns: ns-uts setns into foreign UTS namespace failed"
+            fail "setns: child UTS namespace is not a new one (child '$target_inode', parent '$self_inode')"
         fi
     else
-        fail "setns: child UTS namespace is not a new one (child '$target_inode', parent '$self_inode')"
+        fail "setns: background process in new UTS namespace not found (pid '$bg')"
     fi
+    [ -z "$bg" ] || /bin/kill -KILL "$bg" 2>/dev/null
 else
-    fail "setns: background process in new UTS namespace not found (pid '$bg')"
+    skip "setns: foreign UTS namespace not tested, sleep does not work on this kernel"
 fi
-[ -z "$bg" ] || /bin/kill -KILL "$bg" 2>/dev/null
 
 # ── net namespace setns: exercises a separate setns(2) code path ──────────
 

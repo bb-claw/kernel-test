@@ -48,6 +48,7 @@ No changes to: `lib/`, the Toybox pin, other VM tests.
 - **A wrapper shell records the exit status in a file.** `wait PID` is unreliable in Toybox.
   The status (128 + signal) proves which signal killed the process.
 - **Setup errors are failures, not skips**, so a broken test cannot look green again.
+  The one exception is a kernel where `sleep` itself does not work.
 - **`030_check-dmesg` greps a file** and recognises the riscv form `Oops [#1]`.
 - **CI bans** `$!`, `! function` (Toybox ignores the `!`) and `command -v` in VM tests.
 
@@ -88,6 +89,7 @@ make all NO_FETCH=1
 | a large kernel log does not hang | `tests/ci/test-KT-009-toybox-silent-tests.sh` "a log above 64 KB" | ✅ |
 | the clocksource is found | `tests/ci/test-KT-009-toybox-silent-tests.sh` "clocksource falls back" | ✅ |
 | a foreign namespace is entered | `tests/custom/360_ns-setns.sh` in the VM (needs root) | ✅ |
+| a kernel without a working sleep is not blamed | `tests/ci/test-KT-009-toybox-silent-tests.sh` "a kernel without a working sleep" | ✅ |
 | unsafe shell features stay out | `tests/ci/test-toybox-pitfalls.sh` | ✅ |
 
 ### Lens 2 — Capability coverage

@@ -49,6 +49,8 @@ BGFILE=/tmp/fork-exec-rc
 export BGFILE
 rm -f "$BGFILE"
 /bin/sh -c '/bin/sh -c "exit 7"; echo $? > $BGFILE' &
+sleep_ok=0
+if sleep 0.1 2>/dev/null; then sleep_ok=1; fi
 # shellcheck disable=SC2034  # plain retry counter
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     [ -s "$BGFILE" ] && break
@@ -58,7 +60,13 @@ rc=$(cat "$BGFILE" 2>/dev/null)
 if [ "$rc" = 7 ]; then
     ok "background child exit status"
 else
-    fail "background child exit status wrong (expected 7, got '$rc')"
+    # Without a working sleep the loop above does not wait, so an empty result
+    # proves nothing. A wrong status is always a failure.
+    if [ -z "$rc" ] && [ "$sleep_ok" -eq 0 ]; then
+        skip "background child exit status: sleep does not work on this kernel"
+    else
+        fail "background child exit status wrong (expected 7, got '$rc')"
+    fi
 fi
 
 [ $fails -eq 0 ] || exit 1
