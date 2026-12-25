@@ -33,8 +33,8 @@ sudo dmesg | tee "$F" > /dev/null
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-ISSUE_PAT='error|warn|fail|oops|panic|BUG:|call trace|hung|taint|unable|firmware.*bug|acpi bios error|ccp.*unable|bogus|unhandled wrmsr|deauthenticated|connection to ap.*lost|invalid mac|unknown.*option|unknown.*type'
-IGNORE_PAT='BIOS-e820|Reserving |nosave memory|e820: remove|Not removing|available for PCI|thermal governor|Mitigation|STIBP|IBPB|Spectre|Return thunk|usercopy|apparmor initialized|landlock: Up|yama: becoming|LSM support|mitigations:'
+ISSUE_PAT='error|warn|fail|oops|panic|\bBUG:|\bODEBUG:|call trace|hung|taint|unable|firmware.*bug|acpi bios error|ccp.*unable|bogus|unhandled wrmsr|deauthenticated|connection to ap.*lost|invalid mac|unknown.*option|unknown.*type'
+IGNORE_PAT='ODEBUG: selftest passed|BIOS-e820|Reserving |nosave memory|e820: remove|Not removing|available for PCI|thermal governor|Mitigation|STIBP|IBPB|Spectre|Return thunk|usercopy|apparmor initialized|landlock: Up|yama: becoming|LSM support|mitigations:'
 
 extract_issues() {
     grep -iE "$ISSUE_PAT" "$1" | grep -viE "$IGNORE_PAT" \
@@ -71,7 +71,8 @@ run_analysis() {
     printf '── Errors & Warnings ────────────────────────────────────────────────\n'
 
     local critical fwbugs wrmsr_n wrmsr_msrs
-    critical=$(grep -iE 'oops:|kernel panic|BUG:|call trace|general protection fault|unable to handle kernel' "$F" || true)
+    critical=$(grep -iE 'oops:|kernel panic|\bBUG:|\bODEBUG:|call trace|general protection fault|unable to handle kernel' "$F" \
+        | grep -v 'ODEBUG: selftest passed' || true)
     fwbugs=$(grep -iE '\[firmware.?bug\]|acpi bios error|acpi.*ae_not_found' "$F" || true)
     # WRMSR: deduplicate — show count + unique MSR addresses, not every line
     wrmsr_n=$(grep -c 'unhandled wrmsr' "$F" || true)

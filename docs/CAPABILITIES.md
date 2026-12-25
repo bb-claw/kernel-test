@@ -181,6 +181,14 @@ pointers to missing files.
 - **Delivered by:** KT-008 (claude-context)
 - **Covered by:** `tests/ci/test-KT-008-claude-context.sh`
 
+### cap.vm-tests.log-bug-detection
+
+The kernel log checks count a real `BUG:` line and real `ODEBUG:` errors as failures, but not
+words that only end in `BUG:` and not a passed `ODEBUG` selftest.
+
+- **Delivered by:** KT-017 (odebug-false-alarm)
+- **Covered by:** `tests/ci/test-KT-017-odebug-false-alarm.sh`
+
 ### cap.vm-tests.busybox-userland
 
 The test VMs run on a pinned static BusyBox, identical in version and build on

@@ -17,10 +17,13 @@ if [ ! -s "$KLOG" ]; then
     exit 0
 fi
 
-# BUG: — kernel assertion failure, always a hard failure
-if grep -q "BUG:" "$KLOG"; then
-    first=$(grep "BUG:" "$KLOG" | head -1)
-    count=$(grep -c "BUG:" "$KLOG")
+# BUG: — kernel assertion failure, always a hard failure. It must be a word of
+# its own: "DEBUG:" is no bug. "ODEBUG:" lines are errors of the object debugging
+# code, except the one that reports a passed selftest (KT-017).
+bug_lines() { grep -E '(^|[^A-Za-z0-9_])BUG:|ODEBUG:' "$KLOG" | grep -v 'ODEBUG: selftest passed'; }
+first=$(bug_lines | head -1)
+if [ -n "$first" ]; then
+    count=$(bug_lines | wc -l)
     fail "kernel BUG (${count}x): $first"
 else
     ok "no kernel BUG"

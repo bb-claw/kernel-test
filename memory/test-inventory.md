@@ -21,7 +21,7 @@ and run in filename-sorted order by `/init`. Protocol:
 | `001_print-dmesg` | Diagnostic dmesg dump — always passes; useful for post-failure inspection |
 | `010_check-proc` | `/proc`: cpuinfo, meminfo, uptime, cmdline, filesystems |
 | `020_check-sysfs` | `/sys`: kernel, block, class/net hierarchy |
-| `030_check-dmesg` | dmesg: no BUG/Oops; WARNINGs and call traces reported as info; kernel version string |
+| `030_check-dmesg` | dmesg: no BUG/Oops/ODEBUG error (a passed ODEBUG selftest is fine, KT-017); WARNINGs and call traces reported as info; kernel version string |
 | `040_check-devnodes` | `/dev`: null, zero, console, urandom nodes |
 | `050_check-kernel` | `/proc/version` format, UTS fields, `/proc/sys/kernel` |
 | `060_check-tmpfs` | tmpfs write/read round-trip |
