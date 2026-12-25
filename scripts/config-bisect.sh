@@ -16,6 +16,7 @@ DRY_RUN="${DRY_RUN:-0}"
 PINNED_OPTS="${PINNED_OPTS:-}"  # comma-separated options always present in test steps but not baseline
 BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build}"
 CACHE_DIR="${CACHE_DIR:-$REPO_DIR/cache}"
+DATA_REPO="${DATA_REPO:-$HOME/git/kernel-test-data}"
 KERNEL_TREE="${KERNEL_TREE:?KERNEL_TREE= is required}"
 TIMEOUT="${TIMEOUT:-60}"
 BUILD_TIMEOUT="${BUILD_TIMEOUT:-1200}"
@@ -117,6 +118,7 @@ generate_step_config() {
 # ── Single build+boot step ────────────────────────────────────────────────────
 # Builds (and optionally boots) a generated config.
 # Copies all artifacts into step_dir.
+# Dies when the step cannot be judged: a broken harness must not steer the search.
 # Returns 0 when the original failure is reproduced, 1 when the step passes.
 
 run_step() {
@@ -155,7 +157,11 @@ run_step() {
         return 1
     fi
 
-    # Boot
+    # Boot. The initramfs belongs to this (config, arch) and its .config, so it is
+    # rebuilt after every kernel build.
+    "$REPO_DIR/lib/initramfs.sh" bisect "$BISECT_ARCH" >> "$step_dir/build.log" 2>&1 \
+        || die "Could not build the initramfs — see $step_dir/build.log"
+
     TIMEOUT="$TIMEOUT" BUILD_DIR="$BUILD_DIR" \
         "$REPO_DIR/lib/vm.sh" bisect "$BISECT_ARCH" \
         >> "$step_dir/build.log" 2>&1 || true
@@ -168,6 +174,8 @@ run_step() {
                    | cut -d= -f2 || echo FAIL)"
     [[ "$boot_status" == "FAIL" ]]  # returns 0 (reproduces) or 1 (passes)
 }
+
+step_built() { grep -q '^STATUS=PASS' "$1/build.status" 2>/dev/null; }
 
 # Write the human-readable per-step summary line.
 write_step_txt() {
@@ -276,7 +284,8 @@ archive_reproducer() {
     sha256="$(sha256sum "$config_file" | cut -d' ' -f1)"
     local base_failure="${BISECT_FAILURE_TYPE:-UNKNOWN}"
     base_failure="${base_failure%%-bisect-from-*}"
-    local dest="$REPO_DIR/configs/archive_failed/kconfig-${BISECT_CONFIG}-${BISECT_ARCH}-${BISECT_VERSION:-unknown}-${sha256}-${base_failure}-bisect-from-${BISECT_SHA256}.config"
+    local dest="$DATA_REPO/configs/archive_failed/kconfig-${BISECT_CONFIG}-${BISECT_ARCH}-${BISECT_VERSION:-unknown}-${sha256}-${base_failure}-bisect-from-${BISECT_SHA256}.config"
+    mkdir -p "$DATA_REPO/configs/archive_failed"
     cp "$config_file" "$dest"
     info "Minimal reproducer archived: $(basename "$dest")" >&2
     printf '%s\n' "$dest"
@@ -285,6 +294,8 @@ archive_reproducer() {
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 parse_archive_filename "$CONFIG_FILE"
+is_boot_failure || is_build_failure || \
+    die "Cannot bisect '${BISECT_FAILURE_TYPE:-no failure}': only BOOT_FAIL, BUILD_FAIL and BUILD_TIMEOUT are supported"
 
 KERNEL_VERSION="$(cat "$BUILD_DIR/.kernel-version" 2>/dev/null || echo unknown)"
 BISECT_VERSION="$(grep -oE 'v[0-9]+\.[0-9]+(\.[0-9]+)?(-rc[0-9]+)?' <<< \
@@ -368,16 +379,14 @@ if [[ ! -f "$BASELINE_DIR/result" ]]; then
     local_seed="$BASELINE_DIR/seed.config"
     generate_step_config "$BISECT_ARCH" /dev/null "$local_seed" 0
 
-    if is_boot_failure; then
-        BUILD_DIR="$BUILD_DIR" CACHE_DIR="$CACHE_DIR" \
-            "$REPO_DIR/lib/initramfs.sh" "$BISECT_ARCH" >> "$BASELINE_DIR/build.log" 2>&1 || true
-    fi
-
     baseline_ok=1
     run_step "$BASELINE_DIR" "$local_seed" && baseline_ok=0 || true
     if [[ "$baseline_ok" -eq 0 ]]; then
         write_step_txt "$BASELINE_DIR" "Baseline" 0 "FAIL" "baseline must pass"
         die "Baseline (tinyconfig+bootability) already fails — bisect cannot proceed"
+    fi
+    if is_boot_failure && ! step_built "$BASELINE_DIR"; then
+        die "Baseline kernel does not build — see $BASELINE_DIR/build.log"
     fi
     write_step_txt "$BASELINE_DIR" "Baseline" 0 "PASS" ""
     printf 'PASS\n' > "$BASELINE_DIR/result"
@@ -394,6 +403,9 @@ if [[ ! -f "$FULL_DIR/result" ]]; then
     full_fails=0
     run_step "$FULL_DIR" "$CONFIG_FILE" && full_fails=1 || true
 
+    if is_boot_failure && ! step_built "$FULL_DIR"; then
+        die "Archived config does not build on this kernel, so its boot cannot be checked — see $FULL_DIR/build.log"
+    fi
     if [[ "$full_fails" -eq 0 ]]; then
         write_step_txt "$FULL_DIR" "Full config" "$CANDIDATE_COUNT" "PASS" \
             "failure no longer reproduces — may be fixed in current kernel"

@@ -34,6 +34,14 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   repo-relative and present, launch context ≤ 48 KB (`CLAUDE_CONTEXT_MAX_KB`), every memory file
   reachable, every rule path-scoped, with live globs and existing pointers.
 
+### Fixed
+
+- KT-012: `make bisect` and `make kconfig-build` work again. Both were broken since 2026-08-08, when
+  the initramfs became per config: bisect blamed the baseline for every boot failure, and
+  kconfig-build stopped at once. The minimal config now goes to `DATA_REPO/configs/archive_failed/`.
+  Bisect also stops with the real reason when a kernel does not compile, and refuses `TEST_FAIL`
+  and `KUNIT_FAIL` configs, which it cannot check.
+
 ### Added
 
 - release v0.1.24: bump VERSION so `ci-release` can promote dev → main
