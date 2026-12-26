@@ -82,6 +82,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 - KT-017: a kernel that logs `ODEBUG: selftest passed` no longer counts as failed. `030_check-dmesg`,
   `480_snapshot` and `make dmesg` read the end of `ODEBUG:` as `BUG:`. Real `BUG:` lines and real
   `ODEBUG:` errors still fail.
+- `make hw` and `make hw-full` no longer test an old kernel after a failed build. They skip the
+  board and write the report. `make hw-deploy` fails, and copies nothing, without a successful build.
 - KT-016: riscv ran only 29 of about 260 KUnit tests, because its defconfig switches the menu off that
   most suites sit below. `kunitconfig` and `kunitrandconfig` now switch it on. The `linear_ranges`
   suite never ran anywhere, because it was requested under a name the kernel does not have. Suites
