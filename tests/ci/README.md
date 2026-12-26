@@ -34,6 +34,7 @@ assertion helpers, runs its checks, and calls `finish` at the end.
 | `test-consolidate-index.sh` | `scripts/consolidate-index.sh` merge logic |
 | `test-diff.sh` | `lib/diff.sh` regression/fix detection |
 | `test-fetch.sh` | `lib/fetch.sh` tag selection + fallback |
+| `test-hw-deploy-dtb.sh` | `lib/build-dtb.sh` via `make hw-deploy`: `.config` unchanged, failures reported |
 | `test-init-data-repo.sh` | `scripts/init-data-repo.sh` directory skeleton |
 | `test-lint-context.sh` | `scripts/lint-context.sh` line-count enforcement |
 | `test-makefile-defaults.sh` | Makefile variable defaults and exports |

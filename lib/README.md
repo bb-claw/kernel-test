@@ -11,6 +11,7 @@ Core pipeline scripts invoked by the `Makefile`. Each script handles one stage.
 | `fetch-next.sh` | `make fetch-next` | Fetch linux-next `origin/master`; reset HEAD |
 | `checkout.sh` | `make checkout TAG=` | Fetch and checkout a specific tag or commit |
 | `build.sh` | `make build` | Kernel build with ccache, out-of-tree `O=build/<config>-<arch>/` |
+| `build-dtb.sh` | `make hw-deploy` | Device trees for a board, built with the toolchain of the kernel build |
 | `initramfs.sh` | `make initramfs` | Assemble BusyBox cpio initramfs; inject test scripts |
 | `vm.sh` | `make test` | Launch QEMU/KVM (or TCG for arm64/riscv), capture serial console, count test pass/fail + KUnit KTAP |
 | `report.sh` | `make report` | Collate results; write `summary.html`, `summary.txt`, `summary.mail.txt` |

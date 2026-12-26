@@ -79,6 +79,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- `make hw` no longer reports `FAIL` with a config `MISMATCH` for a board run that passed.
+  `make hw-deploy` built the device trees with another linker than the kernel, so Kbuild rewrote
+  `.config`. They are now built by `lib/build-dtb.sh` with the linker of the kernel build, and a
+  failed build is reported.
 - KT-017: a kernel that logs `ODEBUG: selftest passed` no longer counts as failed. `030_check-dmesg`,
   `480_snapshot` and `make dmesg` read the end of `ODEBUG:` as `BUG:`. Real `BUG:` lines and real
   `ODEBUG:` errors still fail.
