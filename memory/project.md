@@ -72,7 +72,7 @@ are subprocesses (not sourced), so they carry no shell state between stages.
 ```
 kernel-test/
 ├── Makefile
-├── lib/            core pipeline: fetch.sh fetch-next.sh fetch-stable-rc.sh checkout.sh preflight.sh build.sh initramfs.sh vm.sh report.sh diff.sh baseline.sh install.sh dmesg.sh + common.sh (shared arch helpers) + mklog.sh (Makefile orchestration log lines)
+├── lib/            core pipeline: fetch.sh fetch-next.sh fetch-stable-rc.sh checkout.sh preflight.sh build.sh build-dtb.sh initramfs.sh vm.sh report.sh diff.sh baseline.sh install.sh dmesg.sh + common.sh (shared arch helpers) + mklog.sh (Makefile orchestration log lines)
 ├── scripts/        on-demand tools: kconfig-check.sh kconfig-enumerate.sh build-kconfig.sh config-archive.sh config-bisect.sh canary-patch.sh migrate-reports.sh dev-test.sh hook-dev-test.sh verify-patch.sh
 ├── tests/
 │   ├── 001_smoke.sh
