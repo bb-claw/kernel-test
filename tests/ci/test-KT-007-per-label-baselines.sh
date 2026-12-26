@@ -176,9 +176,14 @@ setup_data_repo
 seed_run "$SRC_71"; seed_run "$SRC_73"
 ln -s "$SRC_73" "$REPORT_DIR/baseline-stable-rc"
 ln -s "$SRC_73" "$REPORT_DIR/baseline-stable-rc-7.3"
+# The legacy global links too: the run listings use `find -type d`, which
+# skips every symlink, so they need no `! -name` filter.
+ln -s "$SRC_73" "$REPORT_DIR/baseline"
+ln -s "$SRC_73" "$REPORT_DIR/warnings-baseline"
 out=$(REPORT_DIR="$REPORT_DIR" "$REPO/lib/diff.sh" 2>&1) || true
 assert_contains "$out" "$SRC_71" "bare diff pairs the two real runs"
 assert_not_contains "$out" "baseline-stable" "no baseline link in the pairing"
+assert_not_contains "$out" "warnings-baseline" "no legacy warnings-baseline link in the pairing"
 
 # ── Scenario: make targets are wired ─────────────────────────────────────────
 

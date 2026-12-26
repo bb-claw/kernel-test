@@ -53,7 +53,7 @@ while IFS= read -r d; do
         printf 'RENAMED: %s -> %s\n' "$b" "$new_b"
         [[ "$b" == "$baseline_old" ]] && baseline_new="$new_b"
     fi
-done < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d ! -name baseline | sort)
+done < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d | sort)
 
 # Update baseline symlink when its target was renamed
 if [[ $APPLY -eq 1 && -n $baseline_new ]]; then

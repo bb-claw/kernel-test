@@ -36,6 +36,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   (the user-level `CLAUDE.md` loads it). `make lint` gains `scripts/lint-claude-context.sh`: imports
   repo-relative and present, launch context ≤ 48 KB (`CLAUDE_CONTEXT_MAX_KB`), every memory file
   reachable, every rule path-scoped, with live globs and existing pointers.
+- The run listings in `lib/diff.sh`, `lib/warnings.sh`, `lib/report.sh` and
+  `scripts/migrate-reports.sh` lose their `! -name baseline` / `! -name warnings-baseline`
+  filters. Those names are only ever symlinks, which `find -type d` already skips. The KT-007
+  test now also seeds the legacy global links. No change in behaviour.
 
 ### Added
 

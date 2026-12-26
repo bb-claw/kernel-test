@@ -16,9 +16,8 @@ require_env BUILD_DIR CONFIGS ARCHS REPORT_DIR
 if [[ $# -ge 1 ]]; then
     RUN_DIR="${1%/}"
 else
-    # Most recent run by timestamp (excluding symlinks like baseline/warnings-baseline)
-    mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
-        ! -name baseline ! -name warnings-baseline | sort)
+    # Most recent run by timestamp (-type d skips the baseline symlinks)
+    mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d | sort)
     RUN_DIR=$(report_newest_run "${_runs[@]}")
 fi
 [[ -n $RUN_DIR && -d $RUN_DIR ]] || die "No report dir found in $REPORT_DIR"
@@ -115,8 +114,7 @@ done
 
 # ── Between-run diff ──────────────────────────────────────────────────────────
 
-mapfile -t _all_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
-    ! -name baseline ! -name warnings-baseline | sort)
+mapfile -t _all_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d | sort)
 _prev_run=$(report_prev_run "$RUN_DIR" "${_all_runs[@]}")
 
 # Extract version from a report dir name

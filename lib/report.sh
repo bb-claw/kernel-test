@@ -475,8 +475,7 @@ cat "$TXT"
 _DIFF="$(dirname "$0")/diff.sh"
 
 # Auto-diff vs previous run — same label, earlier stamp, same series preferred
-mapfile -t _prev_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
-    ! -name baseline | sort)
+mapfile -t _prev_runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d | sort)
 _prev=$(report_prev_run "$RUN_DIR" "${_prev_runs[@]}")
 if [[ -n $_prev ]]; then
     printf '\n'
