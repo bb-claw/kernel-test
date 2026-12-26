@@ -40,6 +40,21 @@ make verify-patch FILES=<file.o> BASE=<current-rc> ARCHS="arm64 x86_64"
 - Has the patched kernel booted (not just compiled)?
 - `make all NO_FETCH=1 CONFIGS=defconfig ARCHS=<affected-arch>` passes?
 
+- Boot bugs, all in QEMU: bad and fixed config, the `Fixes:` commit (bad) **and its parent** (good), current
+  mainline, the released version, CPU variants, UEFI/ACPI, GCC + Clang, and the server's older toolchain
+- Kconfig fixes: compare `.config` of defconfig/allmodconfig before and after; run randconfig with fixed seeds
+
+**Traps when measuring boots**
+- Check the final `.config`: `olddefconfig` silently drops options with unmet dependencies
+- Expect a marker from the *end* of the boot; `Linux version` alone hides later crashes. Add `keep_bootcon`
+  to `earlycon=sbi`, or the output stops early
+- Firmware output is not kernel output; tell "kernel silent" from "QEMU did not start"
+- One log file per VM. The known-good case must pass, or the script is wrong, not the kernel
+- riscv without a paging limit: set `mmu-type` to `riscv,sv57`; deleting it breaks the interrupt controller lookup
+- Silent hang: QEMU monitor `info registers` twice; the same `pc` = `stval` = `stvec` is an endless page fault
+- Shallow clone: `git fetch --depth=2 <url> <sha>` gets the `Fixes:` commit and its parent
+- Copy raw logs next to the patch notes before deleting temporary builds
+
 **Format**
 ```sh
 git format-patch -1 --stdout | scripts/checkpatch.pl --strict -
@@ -49,6 +64,9 @@ git format-patch -1 --stdout | scripts/get_maintainer.pl
 - `Fixes:` tag for regression fixes — verify the SHA actually introduced the bug: `git log --oneline -S '<changed-symbol>' -- <file>`; a wrong `Fixes:` causes incorrect stable backports
 - `Cc: stable@vger.kernel.org` for backportable fixes
 - To/Cc from `get_maintainer.pl` output, not addresses found elsewhere
+
+- AI assistants: never send mail, never add `Signed-off-by`; name the AI help in the changelog
+  (kernel `Documentation/process/coding-assistants.rst`, `generated-content.rst`)
 
 **Commit hygiene**
 - Read `git diff HEAD` line by line: no debug prints, no commented-out code, no unrelated whitespace
@@ -103,7 +121,7 @@ Verified with kernel-test verify-patch (<config>, <arch(s)>, <compiler(s)>, BASE
 
 **Reviewed-by** (code read and believed correct — stronger commitment than Tested-by)
 
-Send: `git send-email --in-reply-to="<msgid>" --to=<author> --to=<list>`
+Send (the user only, never an AI assistant): `git send-email --in-reply-to="<msgid>" --to=<author> --to=<list>`
 
 ---
 

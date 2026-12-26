@@ -120,6 +120,8 @@ they may rely on: `$!`, `wait`, `trap`, `elif`, `if out=$(cmd)`, `command -v`, `
 - No hardcoded paths — use `KERNEL_TREE`, `BUILD_DIR`, `REPORT_DIR` variables
 - No build artifacts, ccache, or reports committed — all gitignored
 - Never write to the kernel source tree — all build artifacts go under `build/`
+- Never send email or post to LKML — write a draft file, the user sends it
+- No kernel patch work in `KERNEL_TREE` — use a branch in `~/git/linux-dev` (see `memory/patch-workflow.md`)
 
 ---
 
