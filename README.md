@@ -368,6 +368,7 @@ After each run, `reports/<date>_<time>_<kernel>/` contains:
 - `summary.html` — pass/fail table per config × architecture × test; Overall pass/fail badge; linked file index; failed test names highlighted in red in the Notes column
 - `summary.txt` — plain-text version with LKML preamble + full results table; failed test names listed in Notes column
 - `summary.mail.txt` — preamble only (Subject line + metadata); paste as email intro without the table
+- Runs on a real board (`make hw`) add a `Hardware:` line to all three, e.g. `StarFive VisionFive 2 v1.2A, booted via U-Boot/TFTP`
 - `dmesg-<config>-<arch>.txt` — full kernel serial output per variant
 - `kconfig-<config>-<arch>.config` — exact `.config` used for that build
 - `rand-sampled-<config>-<arch>.config` — the 500 sampled lines (rand500config only)

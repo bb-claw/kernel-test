@@ -102,7 +102,7 @@ build/<config>-<arch>/
   .config-base            pre-fragment config; cached before fragment application; keyed by sha256(commit+fragments)
   .config-base-commit     plain kernel commit hash (for cross-combo sibling reuse)
   .config-cache-hash      opaque sha256 key used to validate cache hits
-  vm.status           BOOT=PASS|FAIL, TESTS_PASS, TESTS_FAIL, KUNIT_PASS, KUNIT_FAIL, FAILED_TESTS (space-sep list)
+  vm.status           BOOT=PASS|FAIL, TESTS_PASS, TESTS_FAIL, KUNIT_PASS, KUNIT_FAIL, FAILED_TESTS (space-sep list); board runs add BOARD=<model> → `Hardware:` line in the report
   dmesg.txt           serial console output
 ```
 
