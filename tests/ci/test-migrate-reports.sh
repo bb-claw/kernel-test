@@ -46,7 +46,8 @@ begin_test "baseline symlink updated after rename"
 tmpdir; rd="$_LAST_TMPDIR"
 make_old_report "$rd" "2026-01-01_10-00-00_v7.2-rc1"
 ln -s "2026-01-01_10-00-00_v7.2-rc1" "$rd/baseline"
-REPORT_DIR="$rd" "$REPO/scripts/migrate-reports.sh" --apply 2>&1
+out=$(REPORT_DIR="$rd" "$REPO/scripts/migrate-reports.sh" --apply 2>&1)
+assert_not_contains "$out" "SKIP" "baseline symlink not listed as a run"
 new_target=$(readlink "$rd/baseline")
 assert_contains "$new_target" "mainline" "baseline symlink points to renamed dir"
 

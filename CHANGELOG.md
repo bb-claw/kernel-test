@@ -39,7 +39,7 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 - The run listings in `lib/diff.sh`, `lib/warnings.sh`, `lib/report.sh` and
   `scripts/migrate-reports.sh` lose their `! -name baseline` / `! -name warnings-baseline`
   filters. Those names are only ever symlinks, which `find -type d` already skips. The KT-007
-  test now also seeds the legacy global links. No change in behaviour.
+  and migrate-reports tests now fail if a listing stops skipping them. No change in behaviour.
 
 ### Added
 
