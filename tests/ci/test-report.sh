@@ -241,4 +241,40 @@ html=$(cat "$run_dir/summary.html")
 assert_contains "$html" "failed: 480_snapshot" "HTML Notes lists failed test name"
 assert_contains "$html" "class=\"fail\""        "HTML Notes uses fail CSS class"
 
+# ── Hardware line: real boards only ──────────────────────────────────────────
+
+BOARD_TXT='StarFive VisionFive 2 v1.2A, booted via U-Boot/TFTP'
+
+begin_test "Hardware line: board run"
+setup_kernel_tree; setup_data_repo
+tmpdir; bdir="$_LAST_TMPDIR"
+make_build_dir "$bdir" vf2config riscv PASS PASS
+printf 'BOARD=%s\n' "$BOARD_TXT" >> "$bdir/vf2config-riscv/vm.status"
+run_report "$bdir" "vf2config" "riscv"
+run_dir=$(find "$DATA_REPO/reports" -maxdepth 1 -mindepth 1 -type d | head -1)
+assert_eq "$(grep -A1 '^Host:' "$run_dir/summary.mail.txt" | tail -1)" \
+    "Hardware:         $BOARD_TXT" "mail: right below Host"
+assert_eq "$(grep -c "^Hardware: .*$BOARD_TXT\$" "$run_dir/summary.txt")" "2" "summary.txt: both headers"
+assert_contains "$(cat "$run_dir/summary.html")" "<p>Hardware: $BOARD_TXT</p>" "summary.html"
+
+begin_test "Hardware line: board and QEMU results in one run"
+setup_kernel_tree; setup_data_repo
+tmpdir; bdir="$_LAST_TMPDIR"
+make_build_dir "$bdir" vf2config  riscv PASS PASS
+make_build_dir "$bdir" tinyconfig riscv PASS PASS
+printf 'BOARD=%s\n' "$BOARD_TXT" >> "$bdir/vf2config-riscv/vm.status"
+run_report "$bdir" "tinyconfig vf2config" "riscv"
+run_dir=$(find "$DATA_REPO/reports" -maxdepth 1 -mindepth 1 -type d | head -1)
+assert_eq "$(grep '^Hardware:' "$run_dir/summary.mail.txt")" \
+    "Hardware:         $BOARD_TXT (vf2config/riscv only)" "names the config that ran on the board"
+
+begin_test "Hardware line: absent for QEMU-only runs"
+setup_kernel_tree; setup_data_repo
+tmpdir; bdir="$_LAST_TMPDIR"
+make_build_dir "$bdir" vf2config riscv PASS PASS
+run_report "$bdir" "vf2config" "riscv"
+run_dir=$(find "$DATA_REPO/reports" -maxdepth 1 -mindepth 1 -type d | head -1)
+assert_file_exists "$run_dir/summary.html" "report complete"
+assert_not_contains "$(cat "$run_dir"/summary.*)" "Hardware:" "no Hardware line"
+
 finish

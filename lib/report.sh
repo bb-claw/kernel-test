@@ -82,6 +82,7 @@ fmt_time() {
 ROWS=()
 CONFIG_ROWS=()
 LINKERS=()
+BOARDS=()
 OVERALL=PASS
 
 for config in "${EXTRA_CONFIGS[@]}" $CONFIGS; do
@@ -121,6 +122,8 @@ for config in "${EXTRA_CONFIGS[@]}" $CONFIGS; do
             failed_tests=$(read_status  "$out/vm.status" FAILED_TESTS)
             vm_start=$(read_status      "$out/vm.status" START_TIME)
             vm_dur=$(read_status      "$out/vm.status" DURATION)
+            board=$(read_status       "$out/vm.status" BOARD)
+            [[ -n $board ]] && BOARDS+=("$board|$config/$arch")
             started=$(fmt_time "$vm_start")
             duration=$(fmt_dur  "$vm_dur")
         else
@@ -200,6 +203,23 @@ if [[ ${#LINKERS[@]} -gt 0 ]]; then
     LINKER_USED=$(printf '%s\n' "${LINKERS[@]}" | sort -u | paste -sd, | sed 's/,/, /g')
 fi
 
+# ── Real boards of this run (BOARD= is written by board.sh only) ──────────────
+# Name the config/arch when the run has other results too: those ran in QEMU.
+HARDWARE=()
+for _b in "${BOARDS[@]}"; do
+    if [[ ${#ROWS[@]} -gt 1 ]]; then HARDWARE+=("${_b%|*} (${_b##*|} only)")
+    else HARDWARE+=("${_b%|*}"); fi
+done
+
+# print_hardware <printf format> — one line per board, nothing for QEMU-only runs
+print_hardware() {
+    local h
+    for h in "${HARDWARE[@]}"; do
+        # shellcheck disable=SC2059  # the format is a literal at every call site
+        printf "$1" "$h"
+    done
+}
+
 # ── summary.txt ───────────────────────────────────────────────────────────────
 
 TXT="$RUN_DIR/summary.txt"
@@ -211,6 +231,7 @@ TXT="$RUN_DIR/summary.txt"
     printf 'Repository:       %s\n' "$REPO_URL"
     printf 'Commit:           %s\n' "$COMMIT_SHA"
     printf 'Host:             %s  |  %s  |  %s\n' "$HOST_ARCH" "$CPU_MODEL" "$RAM"
+    print_hardware 'Hardware:         %s\n'
     printf 'Linker:           %s\n' "$LINKER_USED"
     printf 'Tested ARCH:      %s\n' "$ARCHS"
     printf '\n'
@@ -222,6 +243,7 @@ TXT="$RUN_DIR/summary.txt"
     printf 'Repository: %s\n' "$REPO_URL"
     printf 'Commit:     %s\n' "$COMMIT_SHA"
     printf 'Host:       %s  |  %s  |  %s\n' "$HOST_ARCH" "$CPU_MODEL" "$RAM"
+    print_hardware 'Hardware:   %s\n'
     printf 'Linker:     %s\n' "$LINKER_USED"
     printf 'Started:    %s\n' "$RUN_STAMP"
     printf 'Duration:   %s\n' "$OVERALL_DURATION"
@@ -312,6 +334,7 @@ MAIL="$RUN_DIR/summary.mail.txt"
     printf 'Repository:       %s\n' "$REPO_URL"
     printf 'Commit:           %s\n' "$COMMIT_SHA"
     printf 'Host:             %s  |  %s  |  %s\n' "$HOST_ARCH" "$CPU_MODEL" "$RAM"
+    print_hardware 'Hardware:         %s\n'
     printf 'Linker:           %s\n' "$LINKER_USED"
     printf 'Tested ARCH:      %s\n' "$ARCHS"
     printf '\n'
@@ -348,7 +371,7 @@ overall_cls=$( [[ $OVERALL == PASS ]] && echo pass || echo fail )
 <h1>Linux $KERNEL_VERSION — boot test report</h1>
 <p>Repository: $REPO_URL</p>
 <p>Commit: $COMMIT_SHA</p>
-<p>Host: $HOST_ARCH | $CPU_MODEL | $RAM</p>
+<p>Host: $HOST_ARCH | $CPU_MODEL | $RAM</p>$(print_hardware '\n<p>Hardware: %s</p>')
 <p>Linker: $LINKER_USED</p>
 <p>Started: $RUN_STAMP</p>
 <p>Label: $LABEL</p>

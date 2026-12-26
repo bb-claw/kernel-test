@@ -126,6 +126,9 @@ dur=$(grep '^DURATION=' "$RBR_STATUS" | cut -d= -f2)
 if [[ "$dur" -ge 0 ]] 2>/dev/null; then pass "DURATION is a non-negative integer"
 else fail "DURATION is not numeric: '$dur'"; fi
 
+begin_test "board-serial-pass-board"
+assert_eq "$(grep '^BOARD=' "$RBR_STATUS")" "BOARD=StarFive VisionFive 2" "BOARD= from the machine model"
+
 begin_test "board-serial-pass-dmesg"
 assert_file_exists "$RBR_DMESG" "dmesg.txt written"
 assert_contains "$_dmesg_pass" "BOOT_OK:"                         "BOOT_OK marker in dmesg"
@@ -184,6 +187,21 @@ assert_not_contains "$_status_uboot" "BOOT=PASS"  "not BOOT=PASS"
 begin_test "board-serial-uboot-hang-fail-reason"
 assert_contains "$_status_uboot" "FAIL_REASON="      "FAIL_REASON set on U-Boot hang"
 assert_contains "$_status_uboot" "Timeout"           "Timeout in FAIL_REASON"
+
+begin_test "board-serial-uboot-hang-board"
+assert_contains "$_status_uboot" "BOARD=unknown board" "still marked as a board run"
+
+# ── Test group: board name for a TFTP boot, with characters unsafe in HTML ───
+
+tmpdir; _bd_tftp="$_LAST_TMPDIR"
+sed -e 's/^Loading kernel via tftp.*/TFTP from server 192.168.100.1; our IP address is 192.168.100.2/' \
+    -e 's/\(Machine model: \).*/\1Test <b>Board<\/b> v1.2A/' \
+    "$FIXTURES/transcript-pass.txt" > "$_bd_tftp/transcript.txt"
+run_board_replay "$_bd_tftp/transcript.txt" "$_bd_tftp" 30
+
+begin_test "board-serial-tftp-board"
+assert_eq "$(grep '^BOARD=' "$RBR_STATUS")" \
+    "BOARD=Test bBoard/b v1.2A, booted via U-Boot/TFTP" "TFTP boot named, markup removed"
 
 # ── Test group: Bash fallback path (SERIAL_CAPTURE absent) ───────────────────
 # Override SERIAL_CAPTURE to a nonexistent binary so board.sh uses stty+read.

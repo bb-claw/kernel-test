@@ -43,6 +43,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- Reports of real-board runs (`make hw`, `hw-full`, or `hw-test` + `report`) name the board in a
+  `Hardware:` line below `Host:`, e.g. `StarFive VisionFive 2 v1.2A, booted via U-Boot/TFTP`. The
+  model comes from the kernel's boot log. QEMU-only reports do not change.
 - release v0.1.24: bump VERSION so `ci-release` can promote dev → main
   (v0.1.23 is tagged). Ships KT-005 (`make uninstall` / `list-kernels`),
   KT-006 (report run pairing), KT-007 (per-label baselines) and KT-008

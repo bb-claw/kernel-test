@@ -67,6 +67,20 @@ board_reset() {
     info "board_reset: relay pulsed — board is resetting"
 }
 
+# board_description <dmesg_file>
+# Print "<machine model>[, booted via U-Boot/TFTP]" for the report. The text comes from
+# the serial line and ends up in summary.html, so keep only plain characters.
+board_description() {
+    local file="$1" model
+    model=$(sed -n '/^\[ *[0-9.]*\] Machine model: /{s/^.*Machine model: //p;q;}' "$file" 2>/dev/null \
+        | tr -cd 'A-Za-z0-9 ._,:/()+-' || true)
+    [[ -n $model ]] || model='unknown board (no machine model in the boot log)'
+    if grep -qF 'TFTP from server' "$file" 2>/dev/null; then
+        model+=', booted via U-Boot/TFTP'
+    fi
+    printf '%s\n' "$model"
+}
+
 # ── Capture backend selection ─────────────────────────────────────────────────
 # Prefer the C binary (proper termios: O_NOCTTY, tcflush, fdatasync, binary-safe).
 # Fall back to Bash stty+read when the binary is absent (e.g. make bootstrap not run).
@@ -215,6 +229,8 @@ VM_DURATION=$(( $(date -u +%s) - VM_START_EPOCH ))
 parse_serial_output   "$DMESG_FILE"
 determine_boot_status "$DMESG_FILE" 0 "$TIMED_OUT"
 write_run_status      "$STATUS_FILE" "$VM_START_TIME" "$VM_DURATION"
+# Tells report.sh that this result comes from real hardware; vm.sh never writes it.
+printf 'BOARD=%s\n' "$(board_description "$DMESG_FILE")" >> "$STATUS_FILE"
 
 log_run_result "$CONFIG / $ARCH (board: $BOARD_TTY)" || true
 
