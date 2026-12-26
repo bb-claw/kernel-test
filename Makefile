@@ -454,24 +454,34 @@ vf2:
 # hw-test:   open BOARD_TTY, capture serial, write vm.status  (hardware equivalent of make test).
 # hw:        build → hw-deploy → hw-test → report  (hardware equivalent of make all).
 # hw-full:   build → test → hw-deploy → hw-test → report  (QEMU + hardware combined pipeline).
+# A failed build, initramfs or deploy skips the board test: the board would boot whatever an
+# earlier run left in TFTP_DIR. The report is always written. In hw-full only the board's own
+# build counts. The old status files are removed first: `make build` can stop in preflight, and
+# the old results would then pass for new ones.
 #
 # Requires: BOARD_TTY set to a real USB-UART device (default /dev/ttyUSB0).
 # board_reset() in lib/board.sh pulses HW_RELAY; falls back to a manual-reset
 # warning when relay == BOARD_TTY (same device) or when HW_RELAY is absent.
 hw-deploy:
 	@bd="$(BUILD_DIR)/$(BOARD_CONFIG)-$(BOARD_ARCH)"; \
+	if ! grep -qx 'STATUS=PASS' "$$bd/build.status" 2>/dev/null; then \
+	    bash lib/mklog.sh "[hw-deploy] ERROR: no successful build in $$bd — nothing deployed, the board would boot an old kernel"; \
+	    exit 1; \
+	fi; \
 	mkdir -p $(TFTP_DIR) 2>/dev/null || true; \
 	img=$$(find "$$bd/arch" -name "Image" -o -name "bzImage" 2>/dev/null | head -1); \
 	if [[ -n "$$img" ]]; then \
 	    cp "$$img" "$(TFTP_DIR)/"; \
 	    bash lib/mklog.sh "[hw-deploy] kernel   → $(TFTP_DIR)/$$(basename $$img)"; \
 	else \
-	    bash lib/mklog.sh "[hw-deploy] WARN: kernel not found in $$bd/arch — run: make build CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) first"; \
+	    bash lib/mklog.sh "[hw-deploy] ERROR: kernel not found in $$bd/arch — run: make build CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) first"; \
+	    exit 1; \
 	fi; \
 	if cp "$(BUILD_DIR)/initramfs-$(BOARD_CONFIG)-$(BOARD_ARCH).cpio.gz" "$(TFTP_DIR)/initramfs-$(BOARD_ARCH).cpio.gz" 2>/dev/null; then \
 	    bash lib/mklog.sh "[hw-deploy] initramfs → $(TFTP_DIR)/initramfs-$(BOARD_ARCH).cpio.gz"; \
 	else \
-	    bash lib/mklog.sh "[hw-deploy] WARN: initramfs not found — run: make initramfs CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) first"; \
+	    bash lib/mklog.sh "[hw-deploy] ERROR: initramfs not found — run: make initramfs CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) first"; \
+	    exit 1; \
 	fi; \
 	dtb_file=$$(find "$$bd/arch" -name "$(BOARD_DTB).dtb" 2>/dev/null | head -1); \
 	if [[ -z "$$dtb_file" ]]; then \
@@ -498,21 +508,22 @@ hw-test:
 
 hw:
 	+@rc=0; \
-	 $(MAKE) NO_FETCH=1 build CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) || rc=1; \
-	 $(MAKE) initramfs CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH)             || true; \
-	 $(MAKE) hw-deploy                                                         || rc=1; \
-	 $(MAKE) hw-test                                                           || rc=1; \
+	 rm -f "$(BUILD_DIR)/$(BOARD_CONFIG)-$(BOARD_ARCH)/"{build,vm}.status; \
+	 { $(MAKE) NO_FETCH=1 build CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) \
+	   && $(MAKE) initramfs CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) \
+	   && $(MAKE) hw-deploy \
+	   && $(MAKE) hw-test; } || rc=1; \
 	 $(MAKE) report CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH); \
 	 exit $$rc
 
 hw-full:
 	+@$(MAKE) fetch
 	+@rc=0; \
+	 rm -f "$(BUILD_DIR)/$(BOARD_CONFIG)-$(BOARD_ARCH)/"{build,vm}.status; \
 	 $(MAKE) build     CONFIGS="$(sort $(CONFIGS) $(BOARD_CONFIG))" ARCHS="$(sort $(ARCHS) $(BOARD_ARCH))" || rc=1; \
 	 $(MAKE) initramfs CONFIGS="$(sort $(CONFIGS) $(BOARD_CONFIG))" ARCHS="$(sort $(ARCHS) $(BOARD_ARCH))"  || true; \
 	 $(MAKE) test                                                                                             || rc=1; \
-	 $(MAKE) hw-deploy                                                                                        || rc=1; \
-	 $(MAKE) hw-test                                                                                          || rc=1; \
+	 { $(MAKE) hw-deploy && $(MAKE) hw-test; }                                                                || rc=1; \
 	 $(MAKE) report    CONFIGS="$(sort $(CONFIGS) $(BOARD_CONFIG))" ARCHS="$(sort $(ARCHS) $(BOARD_ARCH))"; \
 	 exit $$rc
 
