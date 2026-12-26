@@ -44,15 +44,16 @@ make_build_dir() {
 }
 
 # run_report LABEL — lib/report.sh for one combo stamped 2026-01-05 10:00:00.
+# Sets RUN_DIR and REPORT_OUT (its output).
 run_report() {
     local label="$1"
     tmpdir; local bdir="$_LAST_TMPDIR"
     make_build_dir "$bdir"
-    BUILD_DIR="$bdir" DATA_REPO="$DATA_REPO" REPORT_DIR="$REPORT_DIR" \
+    REPORT_OUT=$(BUILD_DIR="$bdir" DATA_REPO="$DATA_REPO" REPORT_DIR="$REPORT_DIR" \
     KERNEL_TREE="$KERNEL_TREE" CONFIGS=tinyconfig ARCHS=x86_64 \
     BUILD_ONLY_CONFIGS="allmodconfig randconfig" RUN_STAMP="2026-01-05T10:00:00Z" \
     LABEL="$label" GCC=gcc TIMEOUT=360 \
-        "$REPO/lib/report.sh" > /dev/null 2>&1 || true
+        "$REPO/lib/report.sh" 2>&1) || true
     RUN_DIR=$(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d -name "${label}-*2026-01-05_10-00-00-*")
 }
 
@@ -179,6 +180,31 @@ ln -s "$SRC_73" "$REPORT_DIR/baseline-stable-rc-7.3"
 out=$(REPORT_DIR="$REPORT_DIR" "$REPO/lib/diff.sh" 2>&1) || true
 assert_contains "$out" "$SRC_71" "bare diff pairs the two real runs"
 assert_not_contains "$out" "baseline-stable" "no baseline link in the pairing"
+
+# The listings use `find -type d`, which skips symlinks. Only mainline runs show
+# a mistake there: a name without a stamp parses as an old mainline run, so a
+# listed link would become the previous run of the first mainline run.
+begin_test "legacy baseline links are not the previous mainline run"
+setup_data_repo
+seed_run "$SRC_73"
+SRC_ML=mainline-7.3-2026-01-03_10-00-00-v7.3-rc1
+seed_run "$SRC_ML"
+ln -s "$SRC_73" "$REPORT_DIR/baseline"
+ln -s "$SRC_73" "$REPORT_DIR/warnings-baseline"
+out=$(REPORT_DIR="$REPORT_DIR" "$REPO/lib/diff.sh" 2>&1) || true
+assert_contains "$out" "No earlier 'mainline' run" "bare diff.sh finds no previous run"
+ml_dir="$REPORT_DIR/$SRC_ML"
+rc=0; out=$(BUILD_DIR=/nonexistent CONFIGS=tinyconfig ARCHS=x86_64 REPORT_DIR="$REPORT_DIR" \
+    "$REPO/lib/warnings.sh" "$ml_dir" 2>&1) || rc=$?
+assert_eq "$rc" 0 "warnings.sh runs"
+assert_eq "$(exists "$ml_dir/warnings-diff-prev.txt")" no "warnings.sh finds no previous run"
+rm -rf "$ml_dir"
+run_report mainline
+assert_eq "$(exists "$RUN_DIR/summary.txt")" yes "report.sh runs"
+assert_not_contains "$REPORT_OUT" "Diff vs previous run" "report.sh finds no previous run"
+rm -rf "$RUN_DIR"
+out=$(pin LABEL=mainline "$REPO/lib/baseline.sh" baseline 2>&1) || true
+assert_contains "$out" "no 'mainline' runs" "baseline.sh does not pin a link"
 
 # ── Scenario: make targets are wired ─────────────────────────────────────────
 

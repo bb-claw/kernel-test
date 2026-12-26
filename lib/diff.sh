@@ -15,8 +15,7 @@ OUTPUT=''
 if [[ $# -eq 0 ]]; then
     # Newest run by timestamp (any label), and the run it follows (same label,
     # same series preferred) — the same pairing report.sh uses for diff-prev.
-    mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d \
-        ! -name baseline | sort)
+    mapfile -t _runs < <(find "$REPORT_DIR" -maxdepth 1 -mindepth 1 -type d | sort)
     [[ ${#_runs[@]} -ge 1 ]] || die "No runs found in $REPORT_DIR"
     NEW_DIR=$(report_newest_run "${_runs[@]}")
     OLD_DIR=$(report_prev_run "$NEW_DIR" "${_runs[@]}")
