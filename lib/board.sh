@@ -81,6 +81,36 @@ board_description() {
     printf '%s\n' "$model"
 }
 
+# check_booted_kernel <dmesg_file> <kernel_image>
+# Fail the run when the board booted another kernel than the one built here, e.g. because the
+# TFTP server serves another directory than TFTP_DIR. The version line of the boot log contains
+# the build time and is stored unchanged in an uncompressed Image, so it identifies the build.
+# Sets BOOT_STATUS and FAIL_REASON; call after determine_boot_status.
+check_booted_kernel() {
+    local dmesg_file="$1" image="$2" banners line booted built
+    banners=$(tr -d '\r' < "$dmesg_file" 2>/dev/null \
+        | sed -n 's/^\[ *[0-9.]*\] \(Linux version .*\)$/\1/p' || true)
+    [[ -n $banners ]] || { warn "Booted kernel not checked: no version line in the boot log"; return 0; }
+    if [[ ! -f $image || $image == *bzImage ]]; then
+        warn "Booted kernel not checked: no uncompressed kernel image at $image"
+        return 0
+    fi
+    # 001_print-dmesg prints the line again, so one copy damaged on the serial line does no harm.
+    while IFS= read -r line; do
+        if grep -qaF -- "$line" "$image"; then
+            info "Booted kernel is the one built here"
+            return 0
+        fi
+    done <<< "$banners"
+
+    # Ends up in vm.status and the HTML report: keep only plain characters.
+    booted=$(sed -n '1s/^Linux version \([^ ]*\).*\(#.*\)$/\1 (\2)/p' <<< "$banners" | tr -cd 'A-Za-z0-9 ._:#()+-')
+    built=$(grep -aom1 'Linux version [^ ]*' "$image" | head -n 1 | tr -cd 'A-Za-z0-9 ._+-' || true)
+    BOOT_STATUS=FAIL
+    # shellcheck disable=SC2034  # read by write_run_status in common.sh
+    FAIL_REASON="Wrong kernel: board booted ${booted:-an unknown version}, built here: ${built#Linux version } - does the TFTP server serve TFTP_DIR?"
+}
+
 # ── Capture backend selection ─────────────────────────────────────────────────
 # Prefer the C binary (proper termios: O_NOCTTY, tcflush, fdatasync, binary-safe).
 # Fall back to Bash stty+read when the binary is absent (e.g. make bootstrap not run).
@@ -228,6 +258,7 @@ VM_DURATION=$(( $(date -u +%s) - VM_START_EPOCH ))
 
 parse_serial_output   "$DMESG_FILE"
 determine_boot_status "$DMESG_FILE" 0 "$TIMED_OUT"
+check_booted_kernel   "$DMESG_FILE" "$OUT_DIR/arch/$ARCH/boot/$(arch_kernel_image "$ARCH")"
 write_run_status      "$STATUS_FILE" "$VM_START_TIME" "$VM_DURATION"
 # Tells report.sh that this result comes from real hardware; vm.sh never writes it.
 printf 'BOARD=%s\n' "$(board_description "$DMESG_FILE")" >> "$STATUS_FILE"
