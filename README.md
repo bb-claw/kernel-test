@@ -140,6 +140,7 @@ kernel-test/
 │   ├── common.sh         # Shared helpers + arch helpers (arch_cross_compile, arch_kernel_image, ...)
 │   ├── fetch.sh          # Fetch latest -rc tag from upstream
 │   ├── build.sh          # Kernel build (ccache, out-of-tree O=)
+│   ├── build-dtb.sh      # Device trees for make hw-deploy (same toolchain as build.sh)
 │   ├── initramfs.sh      # Build BusyBox cpio initramfs + inject tests
 │   ├── vm.sh             # QEMU/KVM launch and serial console capture
 │   ├── report.sh         # Aggregate results into HTML/text report

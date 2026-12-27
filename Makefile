@@ -476,13 +476,7 @@ hw-deploy:
 	dtb_file=$$(find "$$bd/arch" -name "$(BOARD_DTB).dtb" 2>/dev/null | head -1); \
 	if [[ -z "$$dtb_file" ]]; then \
 	    bash lib/mklog.sh "[hw-deploy] building DTBs ($(BOARD_DTB).dtb) ..."; \
-	    case "$(BOARD_ARCH)" in \
-	        riscv) cross=riscv64-linux-gnu- ;; \
-	        arm64) cross=aarch64-linux-gnu- ;; \
-	        *)     cross= ;; \
-	    esac; \
-	    $(MAKE) -C $(KERNEL_TREE) O="$(CURDIR)/$$bd" ARCH=$(BOARD_ARCH) \
-	        CROSS_COMPILE="$$cross" dtbs >/dev/null 2>&1 || true; \
+	    lib/build-dtb.sh "$(BOARD_CONFIG)" "$(BOARD_ARCH)" || true; \
 	    dtb_file=$$(find "$$bd/arch" -name "$(BOARD_DTB).dtb" 2>/dev/null | head -1); \
 	fi; \
 	if [[ -n "$$dtb_file" ]]; then \
