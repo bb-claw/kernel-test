@@ -73,7 +73,7 @@ make programs                                         # rebuild C test binaries 
 make perf-build                                       # build tools/perf; writes build/perf/build.status; NO_PERF_BUILD=1 to skip; Debian deps via make bootstrap
 make hw-bootstrap [DRY_RUN=1]                         # install dnsmasq/networkd/udev for board testing (needs sudo)
 make hw-deploy                                        # copy kernel+initramfs to TFTP_DIR (default: ./tftp/)
-make hw-test BOARD_TTY=/dev/ttyUSB0                  # capture serial; hardware equivalent of make test
+make hw-test BOARD_TTY=/dev/ttyUSB0                  # capture serial; hardware equivalent of make test; fails if the board booted another kernel than the built one
 make hw BOARD_TTY=/dev/ttyUSB0                        # build → hw-deploy → hw-test → report; a failed build skips the board
 make hw-full BOARD_TTY=/dev/ttyUSB0                   # build → test (QEMU) → hw-deploy → hw-test → report
 make ccache-init                                      # create/configure ~/git/kernel-test-ccache/ (30G, idempotent)

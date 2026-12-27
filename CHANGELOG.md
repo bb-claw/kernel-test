@@ -88,6 +88,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   `ODEBUG:` errors still fail.
 - `make hw` and `make hw-full` no longer test an old kernel after a failed build. They skip the
   board and write the report. `make hw-deploy` fails, and copies nothing, without a successful build.
+- `make hw-test` fails with `Wrong kernel` when the board booted another kernel than the one just
+  built, e.g. because the TFTP server serves another clone's `tftp/`. Before, the report said `PASS`.
 - KT-016: riscv ran only 29 of about 260 KUnit tests, because its defconfig switches the menu off that
   most suites sit below. `kunitconfig` and `kunitrandconfig` now switch it on. The `linear_ranges`
   suite never ran anywhere, because it was requested under a name the kernel does not have. Suites

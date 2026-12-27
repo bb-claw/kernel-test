@@ -203,6 +203,40 @@ begin_test "board-serial-tftp-board"
 assert_eq "$(grep '^BOARD=' "$RBR_STATUS")" \
     "BOARD=Test bBoard/b v1.2A, booted via U-Boot/TFTP" "TFTP boot named, markup removed"
 
+# ── Test group: booted kernel is compared with the built one ─────────────────
+
+BANNER=$(sed -n 's/^.*\(Linux version .*\)$/\1/p' "$FIXTURES/transcript-pass.txt" | head -n 1)
+
+# replay_with_image <version line in the image> [transcript] — sets _status_kernel
+replay_with_image() {
+    tmpdir; local bd="$_LAST_TMPDIR"
+    mkdir -p "$bd/vf2config-riscv/arch/riscv/boot"
+    printf '\0\1%s\n\0' "$1" > "$bd/vf2config-riscv/arch/riscv/boot/Image"
+    run_board_replay "${2:-$FIXTURES/transcript-pass.txt}" "$bd" 30
+    _status_kernel=$(cat "$RBR_STATUS" 2>/dev/null || true)
+}
+
+begin_test "board-serial-right-kernel"
+replay_with_image "$BANNER"
+assert_contains "$_status_kernel" "BOOT=PASS" "BOOT=PASS when the built kernel booted"
+assert_not_contains "$_status_kernel" "Wrong kernel" "no reason set"
+
+begin_test "board-serial-wrong-kernel"
+replay_with_image "Linux version 7.4.0-rc5 (gcc version 15.0.0) #1 SMP PREEMPT"
+assert_contains "$_status_kernel" "BOOT=FAIL" "BOOT=FAIL when another version booted"
+assert_contains "$_status_kernel" \
+    "FAIL_REASON=Wrong kernel: board booted 7.2.0-rc6-vf2 (#1 SMP PREEMPT), built here: 7.4.0-rc5" "both versions named"
+
+begin_test "board-serial-old-build"
+replay_with_image "${BANNER/\#1/#2}"
+assert_contains "$_status_kernel" "Wrong kernel" "same version from an earlier build is detected"
+
+begin_test "board-serial-damaged-banner"
+tmpdir; _tr="$_LAST_TMPDIR/transcript.txt"
+sed "s/^\(.*\)\(Linux version \)\(.*\)$/\1\2x\3\n&/" "$FIXTURES/transcript-pass.txt" > "$_tr"
+replay_with_image "$BANNER" "$_tr"
+assert_contains "$_status_kernel" "BOOT=PASS" "one good copy of the version line is enough"
+
 # ── Test group: Bash fallback path (SERIAL_CAPTURE absent) ───────────────────
 # Override SERIAL_CAPTURE to a nonexistent binary so board.sh uses stty+read.
 
