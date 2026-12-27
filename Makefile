@@ -458,6 +458,8 @@ vf2:
 # earlier run left in TFTP_DIR. The report is always written. In hw-full only the board's own
 # build counts. The old status files are removed first: `make build` can stop in preflight, and
 # the old results would then pass for new ones.
+# Both build the test programs, as `make all` does: `make ci-test` leaves only the x86_64 ones,
+# and the tests that need them would be skipped on the board.
 #
 # Requires: BOARD_TTY set to a real USB-UART device (default /dev/ttyUSB0).
 # board_reset() in lib/board.sh pulses HW_RELAY; falls back to a manual-reset
@@ -504,6 +506,7 @@ hw:
 	+@rc=0; \
 	 rm -f "$(BUILD_DIR)/$(BOARD_CONFIG)-$(BOARD_ARCH)/"{build,vm}.status; \
 	 { $(MAKE) NO_FETCH=1 build CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) \
+	   && { $(MAKE) programs || true; } \
 	   && $(MAKE) initramfs CONFIGS=$(BOARD_CONFIG) ARCHS=$(BOARD_ARCH) \
 	   && $(MAKE) hw-deploy \
 	   && $(MAKE) hw-test; } || rc=1; \
@@ -515,6 +518,7 @@ hw-full:
 	+@rc=0; \
 	 rm -f "$(BUILD_DIR)/$(BOARD_CONFIG)-$(BOARD_ARCH)/"{build,vm}.status; \
 	 $(MAKE) build     CONFIGS="$(sort $(CONFIGS) $(BOARD_CONFIG))" ARCHS="$(sort $(ARCHS) $(BOARD_ARCH))" || rc=1; \
+	 $(MAKE) programs                                                                                         || true; \
 	 $(MAKE) initramfs CONFIGS="$(sort $(CONFIGS) $(BOARD_CONFIG))" ARCHS="$(sort $(ARCHS) $(BOARD_ARCH))"  || true; \
 	 $(MAKE) test                                                                                             || rc=1; \
 	 { $(MAKE) hw-deploy && $(MAKE) hw-test; }                                                                || rc=1; \
