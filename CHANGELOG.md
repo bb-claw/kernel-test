@@ -90,6 +90,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   board and write the report. `make hw-deploy` fails, and copies nothing, without a successful build.
 - `make hw-test` fails with `Wrong kernel` when the board booted another kernel than the one just
   built, e.g. because the TFTP server serves another clone's `tftp/`. Before, the report said `PASS`.
+- `make hw` and `make hw-full` build the test programs first, as `make all` does. After a `make
+  ci-test` in the same clone, 12 more checks than usual were skipped on the board, and the report
+  still said 52/52.
 - KT-016: riscv ran only 29 of about 260 KUnit tests, because its defconfig switches the menu off that
   most suites sit below. `kunitconfig` and `kunitrandconfig` now switch it on. The `linear_ranges`
   suite never ran anywhere, because it was requested under a name the kernel does not have. Suites

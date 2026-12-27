@@ -38,27 +38,29 @@ assert_old_results_gone() {
 
 begin_test "hw-steps"
 steps hw none
-assert_eq "$STEPS" "build initramfs hw-deploy hw-test report" "all steps after a good build"
+assert_eq "$STEPS" "build programs initramfs hw-deploy hw-test report" "all steps after a good build"
 assert_eq "$RC" 0 "exit 0"
 old_results
 steps hw build
 assert_old_results_gone
 assert_eq "$STEPS" "build report" "failed build: board skipped, report written"
 assert_ne "$RC" 0 "failed build: exit non-zero"
+steps hw programs
+assert_eq "$STEPS" "build programs initramfs hw-deploy hw-test report" "failed programs: tests skip, run goes on"
 steps hw initramfs
-assert_eq "$STEPS" "build initramfs report" "failed initramfs: board skipped"
+assert_eq "$STEPS" "build programs initramfs report" "failed initramfs: board skipped"
 assert_ne "$RC" 0 "failed initramfs: exit non-zero"
 steps hw hw-deploy
-assert_eq "$STEPS" "build initramfs hw-deploy report" "failed deploy: board skipped"
+assert_eq "$STEPS" "build programs initramfs hw-deploy report" "failed deploy: board skipped"
 
 begin_test "hw-full-steps"
 old_results
 steps hw-full build
 assert_old_results_gone
-assert_eq "$STEPS" "fetch build initramfs test hw-deploy hw-test report" "another config may fail"
+assert_eq "$STEPS" "fetch build programs initramfs test hw-deploy hw-test report" "another config may fail"
 assert_ne "$RC" 0 "exit non-zero"
 steps hw-full hw-deploy
-assert_eq "$STEPS" "fetch build initramfs test hw-deploy report" "failed deploy: board skipped"
+assert_eq "$STEPS" "fetch build programs initramfs test hw-deploy report" "failed deploy: board skipped"
 
 # ── hw-deploy itself ──────────────────────────────────────────────────────────
 
