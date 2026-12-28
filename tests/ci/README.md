@@ -36,6 +36,7 @@ assertion helpers, runs its checks, and calls `finish` at the end.
 | `test-fetch.sh` | `lib/fetch.sh` tag selection + fallback |
 | `test-hw-deploy-dtb.sh` | `lib/build-dtb.sh` via `make hw-deploy`: `.config` unchanged, failures reported |
 | `test-init-data-repo.sh` | `scripts/init-data-repo.sh` directory skeleton |
+| `test-hw-serial-port-busy.sh` | `make hw-test` stops before the reset if another program has the serial port open |
 | `test-hw-stop-on-failed-build.sh` | `make hw`, `hw-full`, `hw-deploy`: no board test with an old kernel after a failed build |
 | `test-lint-context.sh` | `scripts/lint-context.sh` line-count enforcement |
 | `test-makefile-defaults.sh` | Makefile variable defaults and exports |

@@ -23,6 +23,27 @@ rm -f "$DMESG_FILE"
 [[ -c "$BOARD_TTY" ]] \
     || warn "BOARD_TTY=$BOARD_TTY is not a character device — proceeding (may be a socat pty symlink)"
 
+# port_users <device> — print "name (PID n)" for each process that has the device open.
+# Reads /proc, so it sees this user's processes only (all of them as root).
+# Pseudo-terminals are left out: socat, which provides one, keeps it open itself.
+port_users() {
+    local dev pid
+    dev=$(readlink -f "$1")
+    [[ $dev != /dev/pts/* ]] || return 0
+    { find /proc/[0-9]*/fd -lname "$dev" 2>/dev/null || true; } | cut -d/ -f3 | sort -un \
+        | while read -r pid; do
+            printf '%s (PID %s)\n' "$(cat "/proc/$pid/comm" 2>/dev/null || echo '?')" "$pid"
+        done
+}
+
+# A second reader takes part of the board's output: test results get lost, and the run can
+# still end with PASS. Checked before the board is reset.
+PORT_USERS=$(port_users "$BOARD_TTY" | paste -sd, | sed 's/,/, /g')
+if [[ -n $PORT_USERS ]]; then
+    rm -f "$STATUS_FILE"    # an old result must not pass for this run
+    die "$BOARD_TTY is in use by $PORT_USERS — close it first (picocom: Ctrl-A, Ctrl-X)"
+fi
+
 # ── board_reset: CH340 USB relay pulse ────────────────────────────────────────
 # Pulses the relay connected to the board's RST pin via HW_RELAY device.
 # CH340-based relay protocol: relay-1 ON = 0xa0 0x01 0x01 0xa2
