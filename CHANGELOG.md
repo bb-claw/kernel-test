@@ -11,6 +11,12 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ## [Unreleased]
 
+### Added
+
+- KT-018: optional power cycle of the test board through a Shelly. With `HW_SHELLY` set, `make hw`,
+  `hw-full` and `hw-test` switch the board off and on before the test; `make hw-power-cycle` does
+  only that. Off by default. Setup: `docs/specs/hw-shelly-setup.md`.
+
 ### Changed
 
 - KT-011: the test VMs run on BusyBox 1.38.0 instead of Toybox 0.8.14, whose unfinished `sh` let

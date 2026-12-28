@@ -3,6 +3,9 @@
 # Source this file at the top of each test script.
 set -euo pipefail
 
+# make exports HW_SHELLY from local.mk: a test must never switch off the real board.
+unset HW_SHELLY HW_SHELLY_ID HW_SHELLY_OFF_SECS HW_SHELLY_NETRC
+
 _PASS=0; _FAIL=0; _TEST_NAME='(unknown)'
 
 # Track temp dirs in a file so subshell writes are visible to teardown.

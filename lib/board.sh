@@ -23,13 +23,22 @@ rm -f "$DMESG_FILE"
 [[ -c "$BOARD_TTY" ]] \
     || warn "BOARD_TTY=$BOARD_TTY is not a character device — proceeding (may be a socat pty symlink)"
 
-# ── board_reset: CH340 USB relay pulse ────────────────────────────────────────
+# ── board_reset: Shelly power cycle (optional) or CH340 USB relay pulse ───────
+# With HW_SHELLY set, lib/shelly.sh cuts the board's power; a failure stops the run, because
+# the board would go on with an old boot. Without HW_SHELLY the relay is used:
 # Pulses the relay connected to the board's RST pin via HW_RELAY device.
 # CH340-based relay protocol: relay-1 ON = 0xa0 0x01 0x01 0xa2
 #                              relay-1 OFF = 0xa0 0x01 0x00 0xa1
 # HW_RELAY defaults to /dev/vf2-relay (stable udev symlink from make hw-bootstrap).
 # Falls back to a manual-reset warning when the device is absent.
 board_reset() {
+    if [[ -n "${HW_SHELLY:-}" ]]; then
+        if ! "$REPO_ROOT/lib/shelly.sh"; then
+            rm -f "$STATUS_FILE"    # an old result must not pass for this run
+            die "board_reset: no power cycle, board test not started"
+        fi
+        return 0
+    fi
     local relay="${HW_RELAY:-/dev/vf2-relay}"
     if [[ ! -e "$relay" ]]; then
         warn "board_reset: $relay not found — reset the board manually"
