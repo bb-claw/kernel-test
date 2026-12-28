@@ -19,6 +19,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- `make report` commits the report also without network, for example while the laptop is on the
+  Shelly's Wi-Fi. It stopped at `git pull` and left the report uncommitted.
 - `make hw-test` stops before the board reset if another program, such as `picocom`, has the serial
   port open. It took part of the board's output, and a run with lost results could still say PASS.
 

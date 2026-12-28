@@ -532,7 +532,13 @@ info "Collecting run metrics ..."
 # ── Commit report to data repo ────────────────────────────────────────────────
 
 run_name=$(basename "$RUN_DIR")
-git -C "$DATA_REPO" pull --no-rebase --autostash
+# Without network the report is still committed; the next online run merges. A failed merge
+# (conflict) still stops here: nothing may be committed into a half-merged data repo.
+if git -C "$DATA_REPO" fetch -q; then
+    git -C "$DATA_REPO" pull --no-rebase --no-edit --autostash
+else
+    warn "data repo: remote not reachable — committing the report locally only"
+fi
 git -C "$DATA_REPO" add "reports/$run_name"
 if git -C "$DATA_REPO" diff --cached --quiet; then
     info "data repo: nothing new to commit"
