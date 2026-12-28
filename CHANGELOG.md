@@ -13,6 +13,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- KT-019: `make patch-rc` checks own kernel patches on the newest stable-rc (bug without the patch, no
+  bug with it, VM tests pass) and stores the result in the data repo. `make patch-rc-status` shows how
+  many of the three good rcs each patch has. It only informs.
 - KT-018: optional power cycle of the test board through a Shelly. With `HW_SHELLY` set, `make hw`,
   `hw-full` and `hw-test` switch the board off and on before the test; `make hw-power-cycle` does
   only that. Off by default. Setup: `docs/specs/hw-shelly-setup.md`.

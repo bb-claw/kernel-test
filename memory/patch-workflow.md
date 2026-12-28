@@ -12,6 +12,14 @@ Authoring mechanics: `docs/specs/upstream-patch-workflow.md`
 
 ---
 
+## Three good stable-rcs before sending (own patches, KT-019)
+
+- Run `make patch-rc-status TOPIC=<topic>` before preparing or discussing a mail, and tell the user:
+  "not ready, needs x more good rcs". Inform only; the user decides. Replies and backport requests are exempt.
+- `make patch-rc` checks every topic in `~/git/linux-dev/.work/` that has `rc-check.conf` and `rc-repro.sh`
+  (format: head of `scripts/patch-rc.sh`). Prove a new reproducer on a known-bad kernel, without and with the patch.
+- Good rcs never expire. If the status says "older code", say so in the mail (`rc-results.txt` does).
+
 ## Pre-send quality gate (own patches)
 
 Work through every item. A "no" is a blocker.

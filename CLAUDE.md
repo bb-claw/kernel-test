@@ -55,6 +55,7 @@ make baseline [RUN=<dir>] [BASELINE_SERIES=1]  # pin a reference run per label: 
 make kconfig-check SUBSYSTEM=<name>            # static Kconfig dependency analysis
 make bisect CONFIG_FILE=<path>                 # binary-search a failing archived config
 make verify-patch FILES=... [BASE=<ref>]       # build-test a patch across arches and compilers
+make patch-rc [TOPIC=] [SERIES=] [FORCE=1]     # check own patches on the newest stable-rc; make patch-rc-status: "x of 3 good rcs"
 make hw-bootstrap [DRY_RUN=1]                  # install hardware test infra (needs sudo)
 make hw-deploy                                 # copy kernel+initramfs+DTB to TFTP_DIR
 make hw-test BOARD_TTY=/dev/ttyUSB0           # serial capture on real board (≡ make test)

@@ -201,6 +201,8 @@ kernel-test/
 | `make warnings-baseline` | Same as `make baseline`, for warnings (`reports/warnings-baseline-<label>`) |
 | `make config-archive` | Scan reports and populate `configs/archive_passed/` + `configs/archive_failed/` |
 | `make replay CONFIG_FILE=` | Replay a specific archived `.config` through the pipeline |
+| `make patch-rc [TOPIC=] [SERIES=] [FORCE=1]` | Check your own kernel patches on the newest stable-rc: bug without the patch, no bug with it, VM tests pass |
+| `make patch-rc-status [TOPIC=]` | Show per patch how many of the 3 good stable-rcs are there; read-only |
 | `make bisect CONFIG_FILE=` | Binary-search a failing archived config for the responsible option |
 | `make kconfig-build SUBSYSTEM=` | Exhaustive per-option build+boot sweep for a subsystem Kconfig |
 | `make kconfig-check SUBSYSTEM=` | Static analysis for missing Kconfig `select` dependencies |

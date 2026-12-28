@@ -40,3 +40,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-016 | shipped | riscv-kunit-suites | Every KUnit suite we ask for runs, on riscv too |
 | KT-017 | shipped | odebug-false-alarm | A passed ODEBUG selftest is not a kernel bug |
 | KT-018 | shipped | shelly-power-cycle | Optional power cycle of the test board through a Shelly |
+| KT-019 | shipped | patch-rc-check | Check own kernel patches on three stable-rc releases before sending |

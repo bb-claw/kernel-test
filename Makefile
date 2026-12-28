@@ -214,7 +214,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch patch-rc patch-rc-status verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -914,6 +914,22 @@ verify-patch:
 	@test -n "$(FILES)" || { echo "ERROR: FILES= is required — e.g. FILES=security/landlock/fs.o"; exit 1; }
 	$(Q)ARCHS="$(VERIFY_ARCHS)" CONFIG="$(CONFIG)" scripts/verify-patch.sh
 
+# Check own patches on the newest stable-rc and count the good rcs (KT-019). Informs only.
+# A patch takes part when PATCH_DIR/<topic>/ has rc-check.conf and rc-repro.sh.
+# Usage: make patch-rc [TOPIC=vdso-memcpy-os] [SERIES=7.3] [FORCE=1]
+PATCH_TREE ?= $(HOME)/git/linux-dev
+PATCH_DIR  ?= $(PATCH_TREE)/.work
+patch-rc patch-rc-status: export PATCH_TREE := $(PATCH_TREE)
+patch-rc patch-rc-status: export PATCH_DIR  := $(PATCH_DIR)
+patch-rc patch-rc-status: export TOPIC      := $(TOPIC)
+patch-rc patch-rc-status: export SERIES     := $(SERIES)
+patch-rc patch-rc-status: export FORCE      := $(FORCE)
+patch-rc:
+	+$(Q)$(MAKE) programs || true
+	$(Q)scripts/patch-rc.sh check
+patch-rc-status:
+	$(Q)scripts/patch-rc.sh status
+
 # ── Cleanup ───────────────────────────────────────────────────────────────────
 
 clean:
@@ -987,6 +1003,8 @@ Targets:
   kconfig-check    Static analysis: find missing 'select' in a subsystem Kconfig  (requires SUBSYSTEM=; opt: DRIVER= ARCHS= VERIFY=1 PASS2=1 SKIP_CFGS=CONFIG_X GATE_CFGS=CONFIG_X)
   kconfig-build    Exhaustive build+boot sweep for all options in a subsystem Kconfig  (requires SUBSYSTEM=; opt: DRIVER= ARCHS= DRY_RUN=1 GATE_CFGS=)
   verify-patch         Build FILES with GCC+Clang across VERIFY_ARCHS; optional before/after via BASE=  (requires FILES=; opt: BASE= COMPILER=gcc|clang|both VERIFY_ARCHS= CLEAN=1)
+  patch-rc             Check own patches on the newest stable-rc: bug without, no bug with the patch, VM tests (opt: TOPIC= SERIES= FORCE=1)
+  patch-rc-status      Show per patch how many of the 3 good stable-rcs are there (read-only; opt: TOPIC=)
   verify-traceability  Check story CAP ids ↔ docs/CAPABILITIES.md ↔ test files are all consistent
   verify-changelog  Fleet-standard (SH-063) CHANGELOG freshness check: VERSION must be documented via a stamped heading or a non-empty Unreleased section; SKIP_CHANGELOG=1 bypasses
   lint                 Tier 1 CI checks: shellcheck (bash + POSIX sh), bash -n, memory sizes, test-inventory, design doc, PR title
@@ -1052,6 +1070,9 @@ Variables (current values):
   BASE                = $(if $(BASE),$(BASE),(not set — git ref for before/after in: make verify-patch BASE=v7.2-rc4))
   COMPILER            = $(COMPILER)  (gcc|clang|both — compiler selection for make verify-patch; default: both)
   VERIFY_ARCHS        = $(VERIFY_ARCHS)  (architectures for make verify-patch; defaults to ARCHS so ARCHS=x86_64 works as expected)
+  TOPIC               = $(if $(TOPIC),$(TOPIC),(not set — make patch-rc checks every waiting patch))
+  SERIES              = $(if $(SERIES),$(SERIES),(not set — make patch-rc uses the newest series with an rc))
+  PATCH_DIR           = $(PATCH_DIR)  (patch notes: one folder per topic with rc-check.conf and rc-repro.sh)
   CLEAN               = $(CLEAN)  (set to 1 to force clean rebuild of each build dir in make verify-patch)
   BOARD_CONFIG        = $(BOARD_CONFIG)  (config profile for make hw / make hw-test / make hw-deploy; default: vf2config)
   BOARD_ARCH          = $(BOARD_ARCH)  (arch for make hw / make hw-test / make hw-deploy; default: riscv)

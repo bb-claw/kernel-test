@@ -218,3 +218,13 @@ really entered.
 
 - **Delivered by:** KT-009 (toybox-silent-tests)
 - **Covered by:** `tests/ci/test-KT-009-toybox-silent-tests.sh`
+
+### cap.patch.rc-check
+
+`make patch-rc` checks own kernel patches on the newest stable-rc: the bug occurs without the
+patch, is gone with it, and the patched kernel passes the VM tests. `make patch-rc-status` shows
+how many of the three good rcs each patch has. A broken test or a broken rc never counts, for or
+against a patch. Own kernel tree, build folder and ccache, so other results stay untouched.
+
+- **Delivered by:** KT-019 (patch-rc-check)
+- **Covered by:** `tests/ci/test-KT-019-patch-rc-check.sh`

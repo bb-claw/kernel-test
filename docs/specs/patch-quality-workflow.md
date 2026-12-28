@@ -65,6 +65,11 @@ grep ': warning:' build/verify-patch/logs-*/arm64-gcc-after.log
 Build-only bugs (allmodconfig failures) do not need a boot test.
 Runtime bugs and driver changes always do.
 
+### Stable-rc check
+
+`make patch-rc` repeats the before/after test and the VM tests on each new stable-rc. An own patch is
+ready after three good ones, see `make patch-rc-status` and `memory/patch-workflow.md`.
+
 ### 5. Format and metadata
 
 ```sh
