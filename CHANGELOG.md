@@ -17,6 +17,11 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
   `hw-full` and `hw-test` switch the board off and on before the test; `make hw-power-cycle` does
   only that. Off by default. Setup: `docs/specs/hw-shelly-setup.md`.
 
+### Fixed
+
+- `make hw-test` stops before the board reset if another program, such as `picocom`, has the serial
+  port open. It took part of the board's output, and a run with lost results could still say PASS.
+
 ### Changed
 
 - KT-011: the test VMs run on BusyBox 1.38.0 instead of Toybox 0.8.14, whose unfinished `sh` let
