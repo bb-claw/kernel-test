@@ -63,3 +63,4 @@ supply needs longer to drain, or the USB serial adapter feeds the board through 
 
 While the Shelly is only on its own Wi-Fi, the laptop must be connected to it when the board test
 starts, or the run stops there. It can leave again once the log says `board power is off`.
+The report is committed to the data repo also without internet.

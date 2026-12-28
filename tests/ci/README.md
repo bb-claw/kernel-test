@@ -47,6 +47,7 @@ assertion helpers, runs its checks, and calls `finish` at the end.
 | `test-ns-initramfs.sh` | `lib/initramfs.sh` ns-binary injection path |
 | `test-ns-scripts.sh` | 290–360 namespace VM scripts: structure + skip guards |
 | `test-report.sh` | `lib/report.sh` HTML/text generation |
+| `test-report-offline-commit.sh` | `lib/report.sh` commits the report when the remote of the data repo is not reachable |
 | `test-vm-parser.sh` | Serial output parser: PASS/FAIL counts, KUnit KTAP, canary |
 | `test-warnings.sh` | `lib/warnings.sh` extraction + diff logic |
 
