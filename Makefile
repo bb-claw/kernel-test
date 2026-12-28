@@ -126,6 +126,13 @@ HW_RELAY       ?= /dev/vf2-relay
 # Find your relay's IDs: udevadm info /dev/ttyUSB0 | grep ID_VENDOR_ID\|ID_MODEL_ID
 HW_RELAY_VID   ?= 1a86
 HW_RELAY_PID   ?= 7523
+# Optional: power-cycle the board through a Shelly before each board test (lib/shelly.sh).
+# Empty = off, the relay or a manual reset is used. Set per machine in local.mk;
+# `make hw HW_SHELLY=` switches it off for one run.
+HW_SHELLY          ?=
+HW_SHELLY_ID       ?= 0
+HW_SHELLY_OFF_SECS ?= 5
+HW_SHELLY_NETRC    ?=
 
 # ── Hardware board boot — U-Boot TFTP boot ────────────────────────────────────
 # HW_TIMEOUT: serial capture timeout for the board (U-Boot + kernel + tests).
@@ -192,6 +199,7 @@ export SEED_CONFIG
 export SUBSYSTEM DRIVER VERIFY DRY_RUN PASS2 SKIP_CFGS GATE_CFGS CANARY
 export FILES BASE COMPILER VERIFY_ARCHS CLEAN BOARD_CONFIG BOARD_ARCH BOARD_TTY TFTP_DIR \
        HW_IFACE HW_HOST_IP HW_DHCP_RANGE HW_RELAY HW_RELAY_VID HW_RELAY_PID \
+       HW_SHELLY HW_SHELLY_ID HW_SHELLY_OFF_SECS HW_SHELLY_NETRC \
        HW_TIMEOUT HW_PRE_BOOT_TIMEOUT BOARD_DTB
 
 # ── Shell ─────────────────────────────────────────────────────────────────────
@@ -206,7 +214,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
+.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -462,7 +470,7 @@ vf2:
 # and the tests that need them would be skipped on the board.
 #
 # Requires: BOARD_TTY set to a real USB-UART device (default /dev/ttyUSB0).
-# board_reset() in lib/board.sh pulses HW_RELAY; falls back to a manual-reset
+# board_reset() in lib/board.sh power-cycles through HW_SHELLY if set, else pulses HW_RELAY; falls back to a manual-reset
 # warning when relay == BOARD_TTY (same device) or when HW_RELAY is absent.
 hw-deploy:
 	@bd="$(BUILD_DIR)/$(BOARD_CONFIG)-$(BOARD_ARCH)"; \
@@ -501,6 +509,10 @@ hw-deploy:
 hw-test:
 	$(Q)TIMEOUT=$(HW_TIMEOUT) BUILD_DIR=$(BUILD_DIR) BOARD_TTY=$(BOARD_TTY) \
 	    bash lib/board.sh $(BOARD_CONFIG) $(BOARD_ARCH)
+
+# Power off and on through the Shelly, without a test: check the setup or recover a hung board.
+hw-power-cycle:
+	$(Q)bash lib/shelly.sh
 
 hw:
 	+@rc=0; \
@@ -945,6 +957,7 @@ Targets:
   vf2              VisionFive 2 (JH7110) QEMU validation: vf2config riscv only, no fetch
   hw-deploy        Copy kernel + initramfs to TFTP_DIR (default: ./tftp/); board fetches via U-Boot tftpboot; BOARD_CONFIG/BOARD_ARCH selectable
   hw-test          Open BOARD_TTY, capture serial, write vm.status — hardware equivalent of make test; requires BOARD_TTY
+  hw-power-cycle   Switch the board off and on through the Shelly at HW_SHELLY, without a test
   hw               Hardware pipeline: build → hw-deploy → hw-test → report — hardware equivalent of make all
   hw-full          Combined pipeline: build → test (QEMU) → hw-deploy → hw-test → report
   checkout         Fetch and checkout a specific tag or commit  (requires TAG=)
@@ -1052,6 +1065,10 @@ Variables (current values):
   HW_RELAY            = $(HW_RELAY)  (USB relay device symlink for board_reset; default: /dev/vf2-relay)
   HW_RELAY_VID        = $(HW_RELAY_VID)  (USB vendor ID of relay; CH340 default: 1a86)
   HW_RELAY_PID        = $(HW_RELAY_PID)  (USB product ID of relay; CH340 default: 7523)
+  HW_SHELLY           = $(if $(HW_SHELLY),$(HW_SHELLY),(not set — optional: address of a Shelly that power-cycles the board before each board test))
+  HW_SHELLY_ID        = $(HW_SHELLY_ID)  (output number of the Shelly; default: 0)
+  HW_SHELLY_OFF_SECS  = $(HW_SHELLY_OFF_SECS)  (seconds without power, 3-60; default: 5)
+  HW_SHELLY_NETRC     = $(if $(HW_SHELLY_NETRC),$(HW_SHELLY_NETRC),(not set — netrc file with the login of the Shelly, if it has a password))
   PARALLEL_BUILDS     = $(PARALLEL_BUILDS)  (concurrent kernel builds; per-build -j = nproc/N floor 2; lower on <8-core hosts)
   PARALLEL_VMS        = $(PARALLEL_VMS)  (concurrent QEMU VMs; each VM uses 512M–1G RAM; 4 VMs ≈ 3G; lower to 2 on <8G RAM hosts)
   SEED                = $(if $(SEED),$(SEED),(not set — make dev-test SEED=N for reproducible random draw))

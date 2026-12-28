@@ -149,6 +149,7 @@ kernel-test/
 │   ├── uninstall.sh      # Remove installed kernels; keep newest KEEP (make uninstall)
 │   ├── list-kernels.sh   # Read-only kernel overview (make list-kernels)
 │   ├── boot-kernels.sh   # Shared discovery/plan library for the two above
+│   ├── shelly.sh         # Optional power cycle of the test board (make hw-power-cycle)
 │   ├── dmesg.sh          # Capture and analyse host kernel dmesg
 │   └── bootstrap.sh      # Install build/test dependencies + BusyBox binaries
 ├── scripts/              # On-demand tools (kconfig sweep, bisect, archive, canary)
@@ -208,6 +209,8 @@ kernel-test/
 | `make install-fast` | Bisect shortcut: copy bzImage only to existing `/boot` entry; skip mkinitcpio + GRUB; `BOOT_SUFFIX=` overrides target filename |
 | `make uninstall` | Remove installed kernel-test kernels completely; no target = keep newest `KEEP` (5, running counted) + remove debris and unowned leftover `/lib/modules` dirs; `BOOT_SUFFIX=`/`KVER=` for one kernel; `[y/N]` prompt (`YES=1` skips); `DRY_RUN=1` previews |
 | `make list-kernels` | List every kernel (distro, kernel-test, debris, leftover modules) with owner, state, size, running/GRUB-default markers and the uninstall plan; read-only |
+| `make hw BOARD_TTY=/dev/ttyUSB0` | Build, deploy over TFTP, test on a real board, report |
+| `make hw-power-cycle` | Switch the board off and on through a Shelly, without a test; needs `HW_SHELLY` ([setup](docs/specs/hw-shelly-setup.md)) |
 | `make bootstrap` | Install missing build/test dependencies (distro-aware, needs sudo) + activate git hooks. Safe to repeat: keeps installed packages, refuses to change packages during a kernel build, and as root gives all files back to the owner of the clone |
 | `make hooks` | Activate git hooks only (no package install) |
 | `make ccache-init` | Create `~/git/kernel-test-ccache/` and write its `ccache.conf`: 30G cap (`SHARED_CCACHE_MAX_SIZE`), `time_macros` sloppiness, compression level 1. Safe to re-run; resets the hit statistics, keeps the cached objects. Hits across kernel trees come from `CCACHE_BASEDIR`, which `lib/build.sh` sets per build |
@@ -287,6 +290,7 @@ Override on the command line:
 | `SHARED_CCACHE_MAX_SIZE` | `30G` | Shared ccache cap (used by `ccache-init` and the shared branch); raise in `local.mk` on hosts with spare disk |
 | `CCACHE_MAX_SIZE` | `30G` (shared) / `25G` (local) | ccache size limit; auto-set based on whether `SHARED_CCACHE_DIR` exists; override on command line or in `local.mk` |
 | `TIDY_AGE_DAYS` | `14` | `make tidyup`: delete regenerable build/scratch older than N days (BusyBox always kept); `DRY_RUN=1` previews |
+| `HW_SHELLY` | _(none)_ | Optional: address of a Shelly that power-cycles the board before each board test; see [setup](docs/specs/hw-shelly-setup.md) |
 | `REPORT_DIR` | `reports` | Output directory for test reports |
 | `V` | `0` | Set to `1` for verbose output |
 
