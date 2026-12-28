@@ -30,6 +30,7 @@
 | `BASE` | _(none)_ | `BASE=v7.2-rc4` — git ref for "before" state in `make verify-patch` before/after mode |
 | `COMPILER` | `both` | `COMPILER=gcc\|clang\|both` — compiler selection for `make verify-patch` |
 | `VERIFY_ARCHS` | `$(ARCHS)` | Architectures for `make verify-patch`; defaults to `ARCHS` so `ARCHS=x86_64` works as a shorthand |
+| `TOPIC` / `SERIES` / `FORCE` / `PATCH_DIR` | _(all)_ / _(newest with an rc)_ / `0` / `~/git/linux-dev/.work` | `make patch-rc` (KT-019): one patch / `SERIES=7.3` / repeat a finished check / patch notes |
 | `CLEAN` | `0` | `CLEAN=1` — force clean rebuild of each build dir in `make verify-patch` |
 | `BOARD_CONFIG` | `vf2config` | Config profile for `make hw*` targets |
 | `BOARD_ARCH` | `riscv` | Arch for `make hw*` targets |
@@ -49,7 +50,7 @@
 | `NO_CONFIG_CACHE` | `0` | `NO_CONFIG_CACHE=1` — skip config cache check; force fresh `kmake <base-config>`; new output still written to cache (mirrors `CCACHE_RECACHE=1`) |
 | `PARALLEL_BUILDS` | `4` | `PARALLEL_BUILDS=2` — lower on <8-core hosts; tier-0 bases complete before tier-1 dependents; per-build `-j` = `nproc/min(PARALLEL_BUILDS, BUILD_TOTAL)` (floor 2) — small runs get more slots; override in `local.mk` |
 | `PARALLEL_VMS` | `4` | `PARALLEL_VMS=2` — lower on hosts with <8G RAM; each VM uses 512M–1G RAM (4 VMs ≈ 3G); override in `local.mk` |
-`KERNEL_TREE` and `DATA_REPO` are tilde-expanded and absolutified at parse time. When `STABLE_RELEASE` is set, `KERNEL_TREE` is automatically overridden to `STABLE_KERNEL_TREE`.
+`KERNEL_TREE` and `DATA_REPO` are made absolute at parse time. When `STABLE_RELEASE` is set, `KERNEL_TREE` is automatically overridden to `STABLE_KERNEL_TREE`.
 
 ## Common Workflows
 
@@ -104,8 +105,7 @@ make warnings-baseline                                # same, reports/warnings-b
 ```sh
 make config-archive   # scan DATA_REPO/reports/, populate DATA_REPO/configs/archive_{passed,failed}/; auto-commits to data repo
 ```
-### Consolidated cross-source index
-`make consolidate-index` — merge per-source `archive_failed/index.txt` → `DATA_REPO/consolidation/index.{txt,html}`. Copy each machine's index to `DATA_REPO/consolidation/<label>/archive_failed/index.txt`.
+**Cross-source index:** `make consolidate-index` — merge per-source `archive_failed/index.txt` → `DATA_REPO/consolidation/index.{txt,html}`. Copy each machine's index to `DATA_REPO/consolidation/<label>/archive_failed/index.txt`.
 
 ### Replay an archived config
 ```sh
