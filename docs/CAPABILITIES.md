@@ -63,6 +63,15 @@ into `check-docs` alongside `verify-plan-docs` and `verify-index-status`.
 - **Delivered by:** KT-003 (verify-changelog)
 - **Covered by:** `tests/ci/test-KT-003-verify-changelog.sh`
 
+### cap.hw.power-cycle
+
+With `HW_SHELLY` set, a board test starts with a power cycle through a Shelly (Gen1 or newer): one
+request switches off with an automatic switch-on, and a failure stops the run. Without `HW_SHELLY`
+nothing is sent. CI tests never switch the board.
+
+- **Delivered by:** KT-018 (shelly-power-cycle)
+- **Covered by:** `tests/ci/test-KT-018-shelly-power-cycle.sh`
+
 ### cap.install.uninstall
 
 `make uninstall` removes every artefact of an installed kernel-test kernel

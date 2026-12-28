@@ -58,6 +58,7 @@ make verify-patch FILES=... [BASE=<ref>]       # build-test a patch across arche
 make hw-bootstrap [DRY_RUN=1]                  # install hardware test infra (needs sudo)
 make hw-deploy                                 # copy kernel+initramfs+DTB to TFTP_DIR
 make hw-test BOARD_TTY=/dev/ttyUSB0           # serial capture on real board (≡ make test)
+make hw-power-cycle                            # optional: board off/on through a Shelly (HW_SHELLY=<ip> in local.mk; docs/specs/hw-shelly-setup.md)
 make hw BOARD_TTY=/dev/ttyUSB0                # build → hw-deploy → hw-test → report
 make perf-build                                # build tools/perf from KERNEL_TREE; NO_PERF_BUILD=1 to skip
 ```

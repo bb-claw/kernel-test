@@ -39,8 +39,8 @@
 | `HW_TIMEOUT` / `HW_PRE_BOOT_TIMEOUT` | `120` / `90` | Board capture timeout (U-Boot+TFTP+kernel+tests) and pre-boot U-Boot wait; both separate from `TIMEOUT` (QEMU) |
 | `HW_IFACE` | `eno1` | Ethernet interface for isolated test network (`make hw-bootstrap`) |
 | `HW_HOST_IP` / `HW_DHCP_RANGE` | `192.168.100.1` / `.100–.200` | Static IP on `HW_IFACE` (TFTP next-server); DHCP pool for the board |
-| `HW_RELAY` | `/dev/vf2-relay` | Stable udev symlink to USB relay for `board_reset` |
-| `HW_RELAY_VID`/`HW_RELAY_PID` | `1a86`/`7523` | USB VID:PID of relay (CH340 defaults); override in `local.mk` (e.g. CP210x: `10c4`/`ea60`) |
+| `HW_RELAY` / `HW_RELAY_VID` / `HW_RELAY_PID` | `/dev/vf2-relay` / `1a86` / `7523` | USB relay for `board_reset`: stable udev symlink, USB VID:PID (CH340 defaults); override in `local.mk` (e.g. CP210x: `10c4`/`ea60`) |
+| `HW_SHELLY` / `HW_SHELLY_ID` / `HW_SHELLY_OFF_SECS` / `HW_SHELLY_NETRC` | _(none)_ / `0` / `5` / _(none)_ | Optional (KT-018): Shelly that power-cycles the board before each board test, instead of the relay; a failure stops the run; `make hw-power-cycle` = only that; `HW_SHELLY=` = off for one run |
 | `SEED` / `BUDGET` | _(none)_ / `300` | `make dev-test`: SEED=N reproducible random draw; BUDGET=N overrides 300s time cap |
 | `NO_PERF_BUILD` | `0` | `NO_PERF_BUILD=1` — skip `make perf-build` on hosts where `make bootstrap` has not been run |
 | `SHARED_CCACHE_DIR` / `SHARED_CCACHE_MAX_SIZE` / `CCACHE_TUNE` / `TIDY_AGE_DAYS` | `~/git/kernel-test-ccache` / `30G` (shared; local fallback `25G`) / `1` / `14` | shared dir auto-detected; sets `CCACHE_DIR`+30G cap when present; `TUNE=0` disables `time_macros`+zstd+`CCACHE_BASEDIR`; `TIDY_AGE_DAYS`=age cutoff for `make tidyup`; override in `local.mk` |

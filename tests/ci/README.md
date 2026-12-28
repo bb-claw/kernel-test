@@ -37,6 +37,7 @@ assertion helpers, runs its checks, and calls `finish` at the end.
 | `test-hw-deploy-dtb.sh` | `lib/build-dtb.sh` via `make hw-deploy`: `.config` unchanged, failures reported |
 | `test-init-data-repo.sh` | `scripts/init-data-repo.sh` directory skeleton |
 | `test-hw-stop-on-failed-build.sh` | `make hw`, `hw-full`, `hw-deploy`: no board test with an old kernel after a failed build |
+| `test-KT-018-shelly-power-cycle.sh` | `lib/shelly.sh`, `make hw-power-cycle`: optional power cycle of the board, with a fake Shelly |
 | `test-lint-context.sh` | `scripts/lint-context.sh` line-count enforcement |
 | `test-makefile-defaults.sh` | Makefile variable defaults and exports |
 | `test-migrate-reports.sh` | `scripts/migrate-reports.sh` rename logic |
