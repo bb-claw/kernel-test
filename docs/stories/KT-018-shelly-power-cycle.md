@@ -1,7 +1,7 @@
 ---
 id: KT-018
 slug: shelly-power-cycle
-status: in-progress        # draft → ready → in-progress → shipped
+status: shipped            # draft → ready → in-progress → shipped
 created: 2026-12-28
 owner: "@bb-claw"
 branch: "feat/KT-018-shelly-power-cycle"
@@ -83,4 +83,5 @@ Scenario: CI tests leave the board alone
 - Plan: `docs/plans/KT-018-shelly-power-cycle-plan.md`
 - Setup guide: `docs/specs/hw-shelly-setup.md`
 - Acceptance test: `tests/ci/test-KT-018-shelly-power-cycle.sh`
+- PR: https://github.com/bb-claw/kernel-test/pull/205
 - Capabilities: `docs/CAPABILITIES.md`

@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-018-shelly-power-cycle.md`](../stories/KT-018-shelly-power-cycle.md)
 **Branch**: `feat/KT-018-shelly-power-cycle`
-**Status**: in-progress
+**Status**: shipped
 
 ## Situation
 
@@ -34,8 +34,8 @@ itself, which a hung or crashed kernel does not do.
 ## Rollout
 
 - [x] `README.md`, `CLAUDE.md`, `memory/workflows.md`, `docs/CAPABILITIES.md`, `CHANGELOG.md` updated
-- [ ] Tried with the real Shelly and the board
-- [ ] `docs/stories/INDEX.md` row updated to `shipped`
+- [x] Tried with the real Shelly and the board
+- [x] `docs/stories/INDEX.md` row updated to `shipped`
 
 ## Testing commands
 
@@ -65,5 +65,7 @@ make hw-power-cycle HW_SHELLY=<address>
 
 | Check | Status |
 |---|---|
-| `make hw-power-cycle` with the real Shelly: the board goes dark and boots | ❌ not done yet |
-| `make hw` with `HW_SHELLY` set | ❌ not done yet |
+| `make hw-power-cycle`, Shelly Plug S Gen3 with login: console silent, then a new U-Boot start | ✅ 2026-12-28 |
+| `make hw` with `HW_SHELLY` set, VisionFive 2 v1.2A, v7.4-rc5: 52/52, booted kernel is the built one | ✅ 2026-12-28 |
+
+Not tried with a real Gen1 Shelly.

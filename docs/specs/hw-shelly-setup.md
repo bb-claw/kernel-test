@@ -60,3 +60,6 @@ The board's LEDs must go dark. If they do not, raise `HW_SHELLY_OFF_SECS` (defau
 supply needs longer to drain, or the USB serial adapter feeds the board through its data pins.
 
 `make hw HW_SHELLY=` runs once without the Shelly.
+
+While the Shelly is only on its own Wi-Fi, the laptop must be connected to it when the board test
+starts, or the run stops there. It can leave again once the log says `board power is off`.

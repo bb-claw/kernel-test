@@ -39,4 +39,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-015 | shipped | riscv-cfi-lld | riscv builds with LLD and GCC 16, and the report names the right linker |
 | KT-016 | shipped | riscv-kunit-suites | Every KUnit suite we ask for runs, on riscv too |
 | KT-017 | shipped | odebug-false-alarm | A passed ODEBUG selftest is not a kernel bug |
-| KT-018 | in-progress | shelly-power-cycle | Optional power cycle of the test board through a Shelly |
+| KT-018 | shipped | shelly-power-cycle | Optional power cycle of the test board through a Shelly |
