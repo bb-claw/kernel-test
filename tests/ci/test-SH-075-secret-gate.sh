@@ -39,7 +39,7 @@ assert_contains "$nightly" "run: make secret-scan" "scan step scans the full his
 assert_contains "$(make -C "$REPO" -n secret-scan 2>&1)" "secret-scan.sh full" "make secret-scan uses mode full"
 
 begin_test "an exception file keeps the built-in rules"
-# Without useDefault gitleaks has no rules at all, and every scan is clean.
+# Without useDefault gitleaks has no rules. The script refuses that; this check also works without gitleaks.
 if [[ ! -f "$REPO/.gitleaks.toml" ]]; then pass "no .gitleaks.toml"
 elif grep -qE '^[[:space:]]*useDefault[[:space:]]*=[[:space:]]*true' "$REPO/.gitleaks.toml"; then pass ".gitleaks.toml has useDefault = true"
 else fail ".gitleaks.toml lacks [extend] useDefault = true"; fi
@@ -110,6 +110,17 @@ assert_eq "$rc" 0 "clean push passes"
 run git push origin :clean
 assert_eq "$rc" 0 "deleting a branch passes"
 
+begin_test "the hooks refuse an exception file without the built-in rules"
+printf '[allowlist]\nregexes = ["harmless"]\n' > .gitleaks.toml; git add .gitleaks.toml
+run git commit -m "test: config without rules"
+assert_ne "$rc" 0 "commit is blocked"
+assert_contains "$out" "useDefault = true" "the message has the fix"
+git switch -q -c no-rules
+git commit -q --no-verify -m "test: config without rules"
+run git push origin no-rules
+assert_ne "$rc" 0 "push is blocked, even without a secret"
+git switch -q clean
+
 begin_test "pre-push says what to do if origin/dev is missing"
 git update-ref -d refs/remotes/origin/dev
 run git push origin clean
@@ -133,6 +144,9 @@ git add -A
 git commit -q --no-verify -m "test: excuse my own secret"
 scan_pr
 assert_eq "$rc" 1 "PR with its own script, config and allow comment is blocked"
+git switch -q no-rules
+scan_pr
+assert_eq "$rc" 2 "PR with a config without rules is blocked, even without a secret"
 
 cd "$REPO"
 finish
