@@ -387,7 +387,7 @@ Each finding has a status: `[ ]` open, `[x]` resolved, `[-]` won't fix, `[~]` re
 
   **After fix:** replay of same config → 43/43 PASS.
 
-> Kernel bug findings moved to [kernel-test-data/FINDINGS.md](https://github.com/bb-claw/kernel-test-data/blob/main/FINDINGS.md)
+> Kernel bug findings moved to [kernel-test-data/FINDINGS.md](https://github.com/bboortz/kernel-test-data/blob/main/FINDINGS.md)
 
 ---
 

@@ -33,7 +33,7 @@ git -C "$DATA_REPO" commit -m "chore: initial data repo structure"
 info "Done. Next steps:"
 printf '\n'
 printf '  # Add the GitHub remote and push:\n'
-printf '  git -C %s remote add origin git@github.com:bb-claw/kernel-test-data.git\n' "$DATA_REPO"
+printf '  git -C %s remote add origin git@github.com:bboortz/kernel-test-data.git\n' "$DATA_REPO"
 printf '  git -C %s push -u origin main\n' "$DATA_REPO"
 printf '\n'
 printf '  # Migrate existing configs from the harness repo (see docs/plans/data-repo-plan.md)\n'

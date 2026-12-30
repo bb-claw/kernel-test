@@ -1,6 +1,6 @@
 # Transfer kernel-test from bb-claw to bboortz: plan
 
-**Status**: in progress. The repo was transferred on 2026-12-30, references are being updated
+**Status**: in progress. Both repos were transferred on 2026-12-30, references are being updated
 
 ---
 
@@ -22,8 +22,8 @@ Checked on 2026-12-30:
 
 ## Data repo
 
-`kernel-test-data` was not part of the transfer and is still at `bb-claw`. Steps marked *(data)* are open and only
-needed if it moves later.
+`kernel-test-data` was transferred later the same day. Its settings and `main` are unchanged. This covers the steps
+marked *(data)*.
 
 ## Result of the transfer
 
