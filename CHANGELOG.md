@@ -28,6 +28,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- `make hook-dev-test` had no effect: it put its block behind the final `exit` of the pre-push hook. Now `dev-test` runs
+  before a push, if the other checks passed, and a failure blocks the push. Still off unless you turn it on.
 - `make report` commits the report also without network, for example while the laptop is on the
   Shelly's Wi-Fi. It stopped at `git pull` and left the report uncommitted.
 - `make hw-test` stops before the board reset if another program, such as `picocom`, has the serial
