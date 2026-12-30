@@ -21,6 +21,18 @@ jobs:
     timeout-minutes: 120    # soft target; nightly is unbounded by contract.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0    # the secret scan needs the history (SH-075)
+
+      - name: Install gitleaks 8.30.1
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          mkdir -p gitleaks-bin
+          tar -xzf gitleaks.tar.gz -C gitleaks-bin gitleaks
+          echo "$RUNNER_TEMP/gitleaks-bin" >> "$GITHUB_PATH"
 
       # SH-024: ccache keyed by kernel ref + config + toolchain. Hot-cache
       # defconfig rebuilds drop from ~647s to ~99s (Desaulniers 2018, 4-core).

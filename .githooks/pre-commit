@@ -73,6 +73,15 @@ if [[ ${#NEW_TESTS[@]} -gt 0 ]]; then
     fi
 fi
 
+# ── 5. Secret scan of the staged content (shepherd SH-075) ───────────────────
+if ! command -v gitleaks &>/dev/null; then
+    skip "secret scan: gitleaks not installed (the PR check still scans)"
+elif "$REPO_ROOT/scripts/secret-scan.sh" staged; then
+    ok "secret scan"
+else
+    fail "secret scan"
+fi
+
 # ── Result ────────────────────────────────────────────────────────────────────
 if [[ $rc -eq 0 ]]; then
     printf '[pre-commit] all checks passed\n'

@@ -340,13 +340,17 @@ check-docs: verify-traceability verify-plan-docs verify-index-status verify-chan
 
 # secret-scan-staged (SH-065) — the COMMIT_STEPS member. Scans only STAGED
 # content so the commit gate stays fast (<=15 s) and blocks a secret before it
-# enters a commit. Commit-stage secret coverage lives here; the framework
-# gitleaks hook stays at pre-push as the `--no-verify` safety net. Fails closed
+# enters a commit. Commit-stage secret coverage lives here; pushed
+# commits are scanned by the pre-push hooks and by ci-branch (SH-075). Fails closed
 # if gitleaks is absent. Enforced with the pre-push hook by
 # `shepherd-bump --verify-secret-scan`.
 secret-scan-staged:
-	@command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan-staged: gitleaks not installed — https://github.com/gitleaks/gitleaks#installing"; exit 1; }
-	@gitleaks git . --staged --redact --no-banner
+	@scripts/secret-scan.sh staged
+
+.PHONY: secret-scan
+# secret-scan (SH-075): gitleaks scan of the full history, for the nightly.
+secret-scan:
+	@scripts/secret-scan.sh full
 
 # shellcheck only the staged *.sh files — no-op when nothing shell is staged.
 # Keeps hook-commit within the ~15 s budget by scoping to the diff.
@@ -1249,4 +1253,4 @@ ci-release: ci-release-promote       # FF dev → main + tag (SH-029); kernel-te
 	@echo "ci-release: kernel-test ships no release artifact; tag is the release marker"
 
 ci-nightly: ci-nightly-body
-ci-nightly-body: lint ci-test        # nightly: framework self-tests only (no qemu / no cross-toolchain needed; see fix for SH-024)
+ci-nightly-body: lint ci-test secret-scan        # nightly: framework self-tests only (no qemu / no cross-toolchain needed; see fix for SH-024)
