@@ -79,21 +79,20 @@ archive was not finished after 9 minutes.
 4. `make lkml-scan`.
 5. `make focus` on 7.5-rc1 (expected on 3 January 2027) and on the next 7.3.y or 7.4.y rc.
 
-## What the trial run has shown, and what not
+## What the runs have shown (2026-12-30, x86_64)
 
 | Check | Bug seen | Pass seen with the fix |
 |---|---|---|
-| io_uring seqpacket, multishot limit | yes, 7.4-rc7 and 7.3.11-rc1 | no, needs 7.5 |
-| io_uring waitid on pidfd | yes, 7.3.10 | yes, 7.3.11-rc1 |
-| Mount on `/proc/self` | old behaviour seen on both | no, needs 7.5 |
-| overlayfs attribute | yes, 7.3.10 | yes, 7.3.11-rc1 |
-| pidfd calls | skip seen | no, needs 7.5 |
-| TCP | no, passes | no kernel with the bug tried |
-| MPTCP | no, passes on 7.3.11-rc1 | no kernel with the bug tried |
-| tty | yes, on both; 0 of 20,000 in the control run | no fix exists |
-| perf | no, passes without KASAN | no |
+| io_uring seqpacket, multishot limit | 7.4-rc7, 7.3.11-rc1, 7.3.10 | 7.5 development (`f69035c81`) |
+| io_uring waitid on pidfd | 7.3.10 | 7.3.11-rc1, 7.4-rc7, 7.5 development |
+| overlayfs attribute | 7.4-rc7, 7.3.10 | 7.3.11-rc1, 7.5 development |
+| Mount on `/proc/self` | old behaviour before 7.5: skip | 7.5 development |
+| pidfd calls | skip before 7.5 | 7.5 development |
+| tty | all four, 33 to 80 % of the rounds | no fix exists; 0 of 20,000 in the control run without `TCIOFF` |
+| TCP, MPTCP, mount loop, perf | never | pass on all four; no kernel with a bug was tried |
 
-A build of 7.5 for the missing column was stopped, because the laptop was busy. Step 2 closes these gaps.
+7.4-rc7 and 7.5 development ran in `focusconfig`, the 7.3 kernels in `localconfig` with the same program. Building
+`focusconfig` took 8 minutes, `make focus-weekly` without a new kernel 72 seconds. Not tested: `focusconfig` on i386, arm64 and riscv.
 
 ## Scope
 
@@ -127,13 +126,13 @@ make dev-test && make ci-test
 
 ## Shipping evidence (fill at pre-ship audit)
 
-| Scenario (from story §8) | Planned test | Status |
+| Scenario (from story §8) | Evidence | Status |
 |---|---|---|
-| the five areas are tested | real `make focus` run on x86_64 | ❌ |
-| a check finds the bug it was written for | runs on 7.4-rc7 and 7.5-rc1, table in this plan | ❌ |
-| a known bug is a failure, with its reason | CI test with made-up logs; real run | ❌ |
-| weekly feedback | CI test: first run, new, still failing, fixed, no result | ❌ |
-| races need two CPUs | CI test of the QEMU options; `make focus VM_SMP=1` | ❌ |
-| a memory error fails the run | CI test with a recorded KASAN and lock checker log | ❌ |
-| the lists are ranked without touching the mail | CI test: fake folder, checksum and times before and after | ❌ |
-| existing profiles stay as they are | CI test: QEMU options of all old profiles have 1 CPU | ❌ |
+| the five areas are tested | `make focus` on 7.4-rc7 and 7.5 development, x86_64 | ✅ |
+| a check finds the bug it was written for | table above; TCP, MPTCP, mount loop and perf have no kernel with a bug | partly |
+| a known bug is a failure, with its reason | CI test with made-up logs; `make focus` on 7.4-rc7 | ✅ |
+| weekly feedback | CI test; `make focus-weekly` on 7.4-rc7 | ✅ |
+| races need two CPUs | CI test of the QEMU options; `make focus VM_SMP=1` prints skip | ✅ |
+| a memory error fails the run | CI test; a made-up KASAN line in the log of a real VM | ✅ |
+| the lists are ranked without touching the mail | CI test: checksums and times before and after | ✅ |
+| existing profiles stay as they are | CI test of the QEMU options; `tinyconfig` and `defconfig` pass | ✅ |
