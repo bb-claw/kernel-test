@@ -418,6 +418,7 @@ setup_data_repo() {
         info "Updating kernel-test-data ($repo)"
         git -C "$repo" pull --rebase
     fi
+    activate_data_hooks "$repo"
 }
 
 setup_data_repo "$(resolve_data_repo "$DATA_REPO")"

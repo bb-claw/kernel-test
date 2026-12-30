@@ -124,6 +124,18 @@ resolve_data_repo() {
     fi
 }
 
+# Turns on the data repo's own hooks: its pre-push scans for secrets, and no PR check does.
+activate_data_hooks() {
+    if [[ ! -d $1/.githooks ]]; then
+        warn "data repo: no .githooks/ in $1, so pushes are not scanned for secrets"
+        return 0
+    fi
+    as_owner git -C "$1" config core.hooksPath .githooks
+    info "data repo: git hooks activated"
+    command -v gitleaks >/dev/null 2>&1 \
+        || warn "data repo: gitleaks not installed, so its hook blocks every push: https://github.com/gitleaks/gitleaks#installing"
+}
+
 # Gives root-owned files in the clone back to its owner.
 restore_owner() {
     root_for_other || return 0
