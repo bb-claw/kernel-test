@@ -46,3 +46,8 @@ jobs:
 
       - name: Run ci-nightly (tinyconfig + kunitconfig smoke)
         run: make ci-nightly
+
+      # Own step, so that a red test above does not hide a finding (SH-075).
+      - name: Secret scan of the full history
+        if: ${{ !cancelled() }}
+        run: make secret-scan

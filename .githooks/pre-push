@@ -68,10 +68,14 @@ make -C "$REPO_ROOT" hook-push </dev/null || rc=1
 
 if ! command -v gitleaks &>/dev/null; then
     printf '[pre-push] skip: secret scan, gitleaks not installed (the PR check still scans)\n'
-elif [[ ! -t 0 ]]; then
+elif [[ -t 0 ]]; then
+    printf '[pre-push] skip: secret scan, no pushed refs on stdin (hook started by hand)\n'
+elif ! git rev-parse -q --verify 'origin/dev^{commit}' >/dev/null; then
+    fail "secret scan: origin/dev is missing  (fix: git fetch origin dev:refs/remotes/origin/dev)"
+else
     while read -r _ sha _; do
         [[ $sha == *[!0]* ]] || continue    # a deleted branch has only zeros
-        "$REPO_ROOT/scripts/secret-scan.sh" range origin/dev "$sha" || fail "secret scan"
+        "$REPO_ROOT/scripts/secret-scan.sh" range origin/dev "$sha" </dev/null || fail "secret scan"
     done
 fi
 

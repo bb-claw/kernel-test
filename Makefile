@@ -348,7 +348,8 @@ secret-scan-staged:
 	@scripts/secret-scan.sh staged
 
 .PHONY: secret-scan
-# secret-scan (SH-075): gitleaks scan of the full history, for the nightly.
+# secret-scan (SH-075): gitleaks scan of the full history. Heavy: 2 min on 16 threads. Own step in
+# ci-nightly.yml, so that a red test does not hide a finding.
 secret-scan:
 	@scripts/secret-scan.sh full
 
@@ -1253,4 +1254,4 @@ ci-release: ci-release-promote       # FF dev → main + tag (SH-029); kernel-te
 	@echo "ci-release: kernel-test ships no release artifact; tag is the release marker"
 
 ci-nightly: ci-nightly-body
-ci-nightly-body: lint ci-test secret-scan        # nightly: framework self-tests only (no qemu / no cross-toolchain needed; see fix for SH-024)
+ci-nightly-body: lint ci-test        # nightly: framework self-tests only (no qemu / no cross-toolchain needed; see fix for SH-024)

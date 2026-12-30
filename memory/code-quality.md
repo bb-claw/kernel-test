@@ -6,11 +6,16 @@
 
 | Hook | Trigger | Checks |
 |---|---|---|
-| `pre-commit` | every commit | shellcheck on staged `.sh` files; executable bit on staged `tests/**/*.sh`; guard against staged `build/` `cache/` `reports/` |
+| `pre-commit` | every commit | shellcheck on staged `.sh` files; executable bit on staged `tests/**/*.sh`; guard against staged `build/` `cache/` `reports/`; secret scan of the staged content |
 | `commit-msg` | every commit | conventional commit format: `<type>[(<scope>)]: <desc>` |
-| `pre-push` | every push | shellcheck on all tracked `.sh` files; executable bit on all `tests/**/*.sh`; test-inventory coverage; design doc on `feat/*`/`fix/*` branches; context size (CLAUDE.md ≤ 150 lines, memory/*.md ≤ 150 lines) + Claude context wiring (`lint-claude-context.sh`, KT-008); `awk` ban in VM test scripts |
+| `pre-push` | every push | shellcheck on all tracked `.sh` files; executable bit on all `tests/**/*.sh`; test-inventory coverage; design doc on `feat/*`/`fix/*` branches; context size (CLAUDE.md ≤ 150 lines, memory/*.md ≤ 150 lines) + Claude context wiring (`lint-claude-context.sh`, KT-008); `awk` ban in VM test scripts; secret scan of every pushed commit |
 | `ci-test` | `make ci-test` | `tests/ci/test-KT-011-busybox-userland.sh`: shell contract under the pinned BusyBox; bans `< /proc/self/...` in `tests/custom/*.sh` |
 Skip in emergencies only: `git commit --no-verify` / `git push --no-verify`
+
+**Secret gate (SH-075):** `scripts/secret-scan.sh` is an unchanged copy from shepherd: never edit it here. The hooks need
+`gitleaks` and only warn early; the PR check decides, with script and exceptions from `dev`. A real secret: rotate it,
+removing the commit is not enough. A false alarm: merge the exception first, in its own PR, as `regexes` in `.gitleaks.toml`.
+That file must have `[extend]` with `useDefault = true`: without it gitleaks has no rules and finds nothing.
 
 ---
 
