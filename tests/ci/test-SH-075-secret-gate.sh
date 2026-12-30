@@ -127,7 +127,7 @@ scan_pr
 assert_eq "$rc" 0 "clean PR passes"
 git switch -q -c tricky
 printf '#!/bin/sh\nexit 0\n' > scripts/secret-scan.sh
-printf '[allowlist]\nregexes = ["ghp_.*"]\n' > .gitleaks.toml
+printf '[extend]\nuseDefault = true\n[allowlist]\nregexes = ["ghp_.*"]\n' > .gitleaks.toml
 { fake_token | tr -d '\n'; printf ' # gitleaks:allow\n'; } > c.txt
 git add -A
 git commit -q --no-verify -m "test: excuse my own secret"
