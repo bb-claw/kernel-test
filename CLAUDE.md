@@ -32,6 +32,8 @@ make monitor                                   # live KPI dashboard (run in a se
 make smoke                                     # quick sanity: tinyconfig kunitconfig, all archs
 make ns-smoke                                  # namespace smoke: tinynsconfig kunitnsconfig
 make ns-full                                   # namespace full: defnsconfig tinynsconfig kunitnsconfig randdefnsconfig rand500nsconfig
+make focus                                     # KT-020: focusconfig (KASAN, lock checker, 2 CPUs) + tests 510-560; known kernel bugs FAIL, reason in tests/focus-checks.txt
+make focus-weekly                              # fetch newest + focus + lkml-scan (LKML_MAILDIRS in local.mk) + short feedback; make focus-feedback shows it again
 make extended                                  # perf-build first, then full + ns-full; all phases run even on partial failure; second report.sh pass merges both into one 10-config summary.txt
 make preflight                                 # validate host compiler, cross-compilers, QEMU binaries, disk space; auto-runs at make build
 make lint                                      # Tier 1 CI: shellcheck, inventory, sizes, PR title
@@ -107,7 +109,7 @@ they may rely on: `$!`, `wait`, `trap`, `elif`, `if out=$(cmd)`, `command -v`, `
 
 ## How to Add a Test
 
-1. Create `tests/custom/NNN_my-test.sh` (3-digit slot, leave gaps: 010, 020, …); **next slot: 510_**
+1. Create `tests/custom/NNN_my-test.sh` (3-digit slot, leave gaps: 010, 020, …); **next slot: 570_**
 2. `exit 0` = pass; non-zero = fail; print `ok: msg` / `FAIL: msg` / `skip: msg`
 3. Harness injects all `tests/custom/*.sh` into the initramfs and runs them sequentially in the VM
 4. Stage both the script and the updated `memory/test-inventory.md` — pre-commit enforces this

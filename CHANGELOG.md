@@ -23,6 +23,10 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- KT-020: `make focus` tests the five areas with the most relevant changes on the kernel lists: TCP/MPTCP, io_uring,
+  mounts/overlayfs/pidfd, tty and perf. The new profile `focusconfig` has KASAN, the lock checker and 2 CPUs; VM tests
+  510 to 560 run only there. Known kernel bugs fail, with a link. `make focus-weekly` fetches the newest kernel first and
+  ends with short feedback. `make lkml-scan` ranks kernel areas by the received list mails.
 - KT-019: `make patch-rc` checks own kernel patches on the newest stable-rc (bug without the patch, no
   bug with it, VM tests pass) and stores the result in the data repo. `make patch-rc-status` shows how
   many of the three good rcs each patch has. It only informs.

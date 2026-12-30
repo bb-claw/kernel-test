@@ -161,7 +161,7 @@ kernel-test/
 ├── tests/
 │   ├── 001_smoke.sh      # Boot smoke test (reaches init, no oops/panic)
 │   ├── custom/           # Functional kernel-path tests (run in NNN_ order; next: 510_)
-│   │   ├── 010_check-proc.sh  … 500_sysvipc.sh
+│   │   ├── 010_check-proc.sh  … 560_focus-kernel-log.sh
 │   └── hardware/
 │       └── verify.sh     # Real-hardware check for localconfig (run on the booted laptop)
 ├── .githooks/
@@ -201,6 +201,10 @@ kernel-test/
 | `make warnings-baseline` | Same as `make baseline`, for warnings (`reports/warnings-baseline-<label>`) |
 | `make config-archive` | Scan reports and populate `configs/archive_passed/` + `configs/archive_failed/` |
 | `make replay CONFIG_FILE=` | Replay a specific archived `.config` through the pipeline |
+| `make focus` | Test the areas the kernel lists work on now ([what and why](docs/specs/lkml-focus-2026-12-30.md)): `focusconfig` with KASAN, lock checker and 2 CPUs; x86_64 unless `ARCHS=` is given; ends with short feedback |
+| `make focus-weekly` | For a weekly run: fetch the newest kernel, `make focus`, `make lkml-scan`, feedback: new, still failing, fixed since the last run |
+| `make focus-feedback` | Show the feedback of the newest focus run again |
+| `make lkml-scan [DAYS=14]` | Rank kernel areas by patches in your kernel list mails, mark areas without a test; read-only; needs `LKML_MAILDIRS` in `local.mk` |
 | `make patch-rc [TOPIC=] [SERIES=] [FORCE=1]` | Check your own kernel patches on the newest stable-rc: bug without the patch, no bug with it, VM tests pass |
 | `make patch-rc-status [TOPIC=]` | Show per patch how many of the 3 good stable-rcs are there; read-only |
 | `make bisect CONFIG_FILE=` | Binary-search a failing archived config for the responsible option |
@@ -332,7 +336,8 @@ on a 16-core machine.
 `sha256(commit + fragments)`. On a cache hit the expensive `make tinyconfig`/`make defconfig`
 step is skipped (~0 s vs 17–29 s per arch). Several configs borrow their base from a sibling
 combo's cached `.config-base` on cold runs: `kunitconfig`/`kunitnsconfig` → `defconfig`;
-`tinynsconfig` → `tinyconfig`; `defnsconfig` → `defconfig`; `vf2config` → `defconfig` (riscv).
+`tinynsconfig` → `tinyconfig`; `defnsconfig` → `defconfig`; `vf2config` → `defconfig` (riscv);
+`focusconfig` → `defconfig`.
 Deterministic configs write their own per-combo cache after a sibling hit so subsequent runs
 skip the sibling entirely. Random configs (`rand500config`, `randdefconfig`, `kunitrandconfig`)
 also borrow from their sibling but do not write an own cache — their output changes each run.

@@ -13,6 +13,10 @@ Story: [KT-020](../stories/KT-020-lkml-focus.md) · Plan: [KT-020 plan](../plans
 | 4 | tty and pty | a race reported on 29 December has no fix yet; 214 commits in 7.5 | none | **finds the open bug** on both |
 | 5 | perf events | 5 use-after-free fixes in two weeks, one reachable without root | one counter | passes, but needs KASAN to show anything |
 
+**These checks are now VM tests 510 to 560: `make focus`, or `make focus-weekly` for a weekly run (KT-020).** A check
+that finds a bug fails, also if the bug is known; the reason and a link are in `tests/focus-checks.txt`.
+The results below are from the trial before that.
+
 **Two gaps in our setup matter more than any single test.** The VMs have one CPU, so races between CPUs
 hardly ever happen. And no profile has KASAN, so a use-after-free usually passes unseen.
 

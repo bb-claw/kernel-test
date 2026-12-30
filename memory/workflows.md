@@ -43,6 +43,7 @@
 | `HW_RELAY` / `HW_RELAY_VID` / `HW_RELAY_PID` | `/dev/vf2-relay` / `1a86` / `7523` | USB relay for `board_reset`: stable udev symlink, USB VID:PID (CH340 defaults); override in `local.mk` (e.g. CP210x: `10c4`/`ea60`) |
 | `HW_SHELLY` / `HW_SHELLY_ID` / `HW_SHELLY_OFF_SECS` / `HW_SHELLY_NETRC` | _(none)_ / `0` / `5` / _(none)_ | Optional (KT-018): Shelly that power-cycles the board before each board test, instead of the relay; a failure stops the run; `make hw-power-cycle` = only that; `HW_SHELLY=` = off for one run |
 | `SEED` / `BUDGET` | _(none)_ / `300` | `make dev-test`: SEED=N reproducible random draw; BUDGET=N overrides 300s time cap |
+| `LKML_MAILDIRS` / `DAYS` / `VM_SMP` | _(none)_ / `14` / `1` (focusconfig `2`) | `make lkml-scan`: maildir globs, set in `local.mk`; `VM_SMP` = CPUs per VM |
 | `NO_PERF_BUILD` | `0` | `NO_PERF_BUILD=1` — skip `make perf-build` on hosts where `make bootstrap` has not been run |
 | `SHARED_CCACHE_DIR` / `SHARED_CCACHE_MAX_SIZE` / `CCACHE_TUNE` / `TIDY_AGE_DAYS` | `~/git/kernel-test-ccache` / `30G` (shared; local fallback `25G`) / `1` / `14` | shared dir auto-detected; sets `CCACHE_DIR`+30G cap when present; `TUNE=0` disables `time_macros`+zstd+`CCACHE_BASEDIR`; `TIDY_AGE_DAYS`=age cutoff for `make tidyup`; override in `local.mk` |
 | `MIN_BUILD_SPACE_GB` / `MIN_CACHE_SPACE_GB` | `5` | disk space thresholds (GB) checked by `make preflight`; override in `local.mk` |
@@ -67,6 +68,7 @@ make full                                             # defconfig tinyconfig kun
 make ns-smoke                                         # tinynsconfig kunitnsconfig (requires make bootstrap)
 make ns-full                                          # defnsconfig tinynsconfig kunitnsconfig randdefnsconfig rand500nsconfig (base-first order)
 make extended                                         # perf-build first (so status is in both reports), then full + ns-full; all phases run even on partial failure; exit non-zero if any failed; report.sh sentinel merges both phases into one 10-config summary.txt
+make focus-weekly                                     # KT-020: fetch + focusconfig + lkml-scan + feedback; make focus = without fetch/scan
 make local                                            # localconfig x86_64, no build timeout; follow with make install-fast for bisect (bzImage-only copy, skips mkinitcpio)
 make all NO_FETCH=1 CONFIGS=tinyconfig ARCHS=x86_64  # single config/arch
 make all NO_FETCH=1 NO_BUILD=1 CONFIGS=tinyconfig    # fast iteration (no rebuild)
@@ -80,7 +82,6 @@ make hw-full BOARD_TTY=/dev/ttyUSB0                   # build → programs → t
 make ccache-init                                      # create/configure ~/git/kernel-test-ccache/ (30G, idempotent)
 make ccache-status                                    # show active CCACHE_DIR + --show-stats
 ```
-
 `make fetch` dispatches: `LINUX_NEXT=1` → error; `STABLE_RC_BRANCH` set → branch reset; `STABLE_RELEASE` set → stable tag; else → mainline rc tag. Falls back to local tags on TLS errors. Update `STABLE_RC_BRANCH` in `presets/kernel-test-stable-rc.mk` when the series bumps. Per-series pinned clones: `kernel-test-stable-rc-7.1` (linux-7.1.y) and `kernel-test-stable-rc-7.2` (linux-7.2.y); rolling clone tracks linux-7.2.y.
 ### Regression diff / baseline
 
@@ -112,7 +113,6 @@ make config-archive   # scan DATA_REPO/reports/, populate DATA_REPO/configs/arch
 make replay CONFIG_FILE=configs/archive_passed/kconfig-tinyconfig-x86_64-v7.2-rc2-<sha256>.config
 make replay CONFIG_FILE=configs/archive_failed/kconfig-randconfig-x86_64-v7.2-rc2-<sha256>-BUILD_FAIL.config
 ```
-
 Parses `config` and `arch` from filename; copies archived `.config`, runs `olddefconfig`, continues normal pipeline.
 
 ### Config bisect

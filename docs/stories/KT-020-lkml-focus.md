@@ -1,10 +1,10 @@
 ---
 id: KT-020
 slug: lkml-focus
-status: ready          # draft → ready → in-progress → shipped
+status: in-progress          # draft → ready → in-progress → shipped
 created: 2026-12-30
 owner: "@bboortz"
-branch: ""
+branch: "feat/KT-020-lkml-focus"
 plan: "docs/plans/KT-020-lkml-focus-plan.md"
 ---
 
@@ -20,12 +20,13 @@ The maintainer, who has just fetched a new rc or stable-rc and wants to know if 
 
 ## 2. When does the story fire?
 
-A new rc or stable-rc is out: run the focus tests. Every two weeks, or after a merge window: update the top 5.
+Once a week, or when a new rc is out: run the focus tests. After a merge window: update the top 5.
 
 ## 3. What does success look like?
 
 `make focus` boots a kernel that can show races and memory errors, runs all VM tests including the five new ones, and
-ends in the usual report. A summary in `docs/specs/lkml-focus-<date>.md` says what is tested, why and how.
+ends in the usual report. `make focus-weekly` does the same on the newest kernel and ends with short feedback: what is
+new, what still fails, what is fixed, and what is known about each failure. A summary in `docs/specs/lkml-focus-<date>.md` says what is tested, why and how.
 
 ## 4. How urgent?
 
@@ -37,9 +38,11 @@ ends in the usual report. A summary in `docs/specs/lkml-focus-<date>.md` says wh
 ## 5. Happy path
 
 ```
+make focus-weekly            # once a week: fetch, test, rank the lists, feedback
 make lkml-scan               # read-only: areas ranked by changes in the last 14 days, "no test" marked
 make focus                   # build, boot with 2 CPUs, run all tests, report
-make focus ARCHS=x86_64      # only one architecture
+make focus ARCHS=arm64       # another architecture than x86_64: emulated, slow
+make focus-feedback          # show the last feedback again
 ```
 
 Exit codes as for `make all`: 0 = pass, 1 = test failure, 2 = build or infrastructure error.
@@ -47,8 +50,8 @@ Exit codes as for `make all`: 0 = pass, 1 = test failure, 2 = build or infrastru
 ## 6. Edge cases / failure modes
 
 - The kernel does not have the feature yet (pidfd calls before 7.5) → `skip:` with the reason.
-- The bug is known and this version has no fix yet → `known:` with a link, the test still passes. As soon as the
-  version should have the fix, the same result is a failure.
+- The bug is known and this version has no fix yet → the test fails. The feedback adds the reason and a link.
+- The kernel could not be fetched, built or started → the feedback says `NOT TESTED`, never an older result.
 - Only one CPU → the race checks print `skip:`, never `ok:`.
 - KASAN or the lock checker reports something → the run fails, also if every check returned the right result.
 - `make lkml-scan` without a mail folder → says which variable to set, exit code 2.
@@ -68,7 +71,7 @@ Exit codes as for `make all`: 0 = pass, 1 = test failure, 2 = build or infrastru
 Scenario: the five areas are tested
   Given a kernel built with the focus profile
   When  make focus runs
-  Then  the results of 510 to 550 are in the report
+  Then  the results of 510 to 560 are in the report
   And   none of them is skipped completely on x86_64
 
 Scenario: a check finds the bug it was written for
@@ -76,11 +79,17 @@ Scenario: a check finds the bug it was written for
   When  the check runs on both
   Then  it reports the bug on the first and "ok" on the second
 
-Scenario: a known bug does not hide a regression
-  Given a check whose bug is fixed in version X
-  When  it finds the bug on a version before X
-  Then  it prints "known:" and the test passes
-  And   on X or later it prints "FAIL:" and the test fails
+Scenario: a known bug is a failure, with its reason
+  Given a check that finds a bug listed in tests/focus-checks.txt
+  When  the focus tests run
+  Then  the test and the run fail
+  And   the feedback shows what is known and a link
+
+Scenario: weekly feedback
+  Given a focus run and an earlier one of the same label
+  When  make focus-weekly ends
+  Then  it lists new failures, old failures and fixed checks separately
+  And   it says "NOT TESTED" when this week's kernel was not tested
 
 Scenario: races need two CPUs
   Given a VM with one CPU
