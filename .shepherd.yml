@@ -20,7 +20,7 @@ dry_run: false
 needs_human_label: needs-human
 security_fix: pr-only
 notify: ntfy
-owner: bb-claw
+owner: bboortz
 
 dependabot:
   enforce_enabled: true

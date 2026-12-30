@@ -411,7 +411,7 @@ setup_data_repo() {
     local repo="$1"
     if [[ ! -d "$repo" ]]; then
         info "Cloning kernel-test-data → $repo"
-        as_owner git clone https://github.com/bb-claw/kernel-test-data.git "$repo"
+        as_owner git clone https://github.com/bboortz/kernel-test-data.git "$repo"
     elif root_for_other; then
         info "kernel-test-data ($repo) is there; its owner updates it"
     else

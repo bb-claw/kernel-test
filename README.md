@@ -40,7 +40,7 @@ make bootstrap   # needs sudo once; also activates git hooks
 # Clone the stable kernel tree (contains both mainline rc and stable release tags)
 git clone --depth=1 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git ~/git/linux-stable
 
-git clone https://github.com/bb-claw/kernel-test.git
+git clone https://github.com/bboortz/kernel-test.git
 cd kernel-test
 make bootstrap                          # install build deps (needs sudo, once) + activate git hooks
 

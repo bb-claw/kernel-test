@@ -14,7 +14,7 @@ git clone git://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git \
     ~/git/linux-next
 
 # 2. Clone the test harness as kernel-test-next
-git clone https://github.com/bb-claw/kernel-test.git ~/git/kernel-test-next
+git clone https://github.com/bboortz/kernel-test.git ~/git/kernel-test-next
 
 # 3. Bootstrap dependencies (if not already done)
 cd ~/git/kernel-test-next
