@@ -35,10 +35,9 @@ create a handoff document for kernel-test". So the change is yours. I have chang
 
 ## What to do
 
-1. Scan the full history first, so that you know what GitHub may report:
-   `cd ~/git/kernel-test-data && scripts/secret-scan.sh full`. I have not run this. A real secret there is already
-   public: tell benni and have it rotated first.
-2. Turn both on (needs admin rights):
+1. Done on 2026-12-30: the full history is clean, see below. GitHub should have nothing real to report.
+2. Ask benni first: the kernel-test session got the answer "not necessary for kernel-test-data" the same evening.
+   Then turn both on (needs admin rights):
 
    ```bash
    echo '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}' |
@@ -58,21 +57,33 @@ create a handoff document for kernel-test". So the change is yours. I have chang
 
 The same `PATCH` worked for the three repos above. To undo it, send `disabled` instead of `enabled`.
 
+## Scan of the full history
+
+4249 commits up to `8d6e3d552`, about 2.9 GB of added text. `scripts/secret-scan.sh full` had no result after 10 minutes
+on 16 threads. Logs repeat themselves, so this scan took every distinct added line and commit message once (243 MB, without
+the kernel timestamps) and ran `gitleaks dir` on them with the repo's `.gitleaks.toml`: about 3 minutes in all.
+
+- Findings: none, apart from a fake token planted as a control.
+- Private keys span several lines, so they were searched by their `BEGIN … PRIVATE KEY` line: none.
+- Not covered: file names, and a secret split over several lines in another form.
+
 ## Good to know
 
 - GitHub uses its own patterns. It does not read `.gitleaks.toml`, so our exception has no effect there.
-- A push of reports from the laptop or `hetzner-staging` can now be refused by GitHub, even if the hook passed. Remove
-  the secret from the commits. Do not bypass the block; if it is a false alarm, ask benni.
+- Once it is on, GitHub can refuse a push of reports from the laptop, even if the hook passed. `hetzner-staging` has no
+  GitHub login and commits its reports only locally.
+- If GitHub refuses a push, remove the secret from the commits. Do not bypass the block; if it is a false alarm, ask benni.
 - It only knows certain secret types, so the hook stays necessary.
 
-## Open for you to decide
+## Decided
 
-- Whether `make bootstrap` or `scripts/init-data-repo.sh` should check these two settings. I found no such check, but
-  did not search for long.
+- `make bootstrap` and `scripts/init-data-repo.sh` do not check these two settings. It is one switch per repo on GitHub,
+  not per clone, and reading it needs a login with admin rights, which a test host does not have.
 
 ## Done when
 
-- [ ] The full history scan is clean, or its findings are with benni.
+- [x] The full history scan is clean, or its findings are with benni.
+- [ ] Benni has confirmed that this repo should have it.
 - [ ] Both settings read back as `enabled`.
 - [ ] The alerts have been looked at.
 - [ ] The request in #agents is answered with `done`.
