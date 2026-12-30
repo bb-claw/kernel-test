@@ -15,6 +15,7 @@
 #
 # `range` takes .gitleaks.toml and .gitleaksignore from BASE and ignores `gitleaks:allow`
 # comments, so a PR cannot excuse its own secret. The other modes use the checkout's files.
+# A .gitleaks.toml must keep the built-in rules ([extend] useDefault = true).
 #
 # Not scanned: file names, tag messages, commit headers such as the author, text after a NUL
 # in a commit message, the inside of archives, and other encodings than UTF-8/16.
@@ -97,7 +98,6 @@ scan() {
   leaks "$tmp/report.tmpl" "$tmp/found1" git "$src" --config "$config" $flag "$@"
 
   # The project's own exceptions still apply, except those by path or commit.
-  printf '{{ range . }}{{ .File }} {{ .StartLine }} {{ .RuleID }}\n{{ end }}' > "$tmp/lines.tmpl"
   two=$tmp/pass2.git
   (other_repo; git init -q --bare "$two") || die "cannot create a temporary repo"
   { diff_text || : > "$tmp/failed"; } | tr '\000' '\001' | { added_lines || : > "$tmp/failed"; } \
@@ -145,6 +145,31 @@ leaks() {
     die "could not scan $what (gitleaks exit $rc)"
   fi
 }
+
+# has_rules CONFIG — does this config still find secrets? One without `useDefault = true`
+# leaves gitleaks without rules, and then everything is clean. The test plants fake secrets
+# of three kinds in two forms; one kind may be missing, because a project can disable or
+# allow it. This catches rules lost by accident; a config written around it needs a reviewer.
+has_rules() {
+  what="the test of $1"
+  if [ ! -d "$tmp/fake.git" ]; then
+    letters() { LC_ALL=C tr -dc "$1" < /dev/urandom | head -c "$2"; }
+    (other_repo; git init -q --bare "$tmp/fake.git") || die "cannot create a temporary repo"
+    # A random file name, so that no .gitleaksignore can list the fakes.
+    { printf 'commit refs/heads/scan\ncommitter scan <scan@example.invalid> 0 +0000\ndata 0\n\n'
+      printf 'M 100644 inline %s\ndata <<END\n' "$(letters a-z 24)"
+      for form in 'a = ' 'a: '; do
+        printf '%sghp_%s\n' "$form" "$(letters A-Za-z0-9 36)"
+        printf '%sAKIA%s\n' "$form" "$(letters A-Z2-7 16)"
+        printf '%sglpat-%s\n' "$form" "$(letters A-Za-z0-9 20)"
+      done
+      echo END
+    } | (other_repo; git --git-dir="$tmp/fake.git" fast-import --quiet) || die "cannot store the fake secrets"
+  fi
+  (other_repo; leaks "$tmp/lines.tmpl" "$tmp/fakes" git "$tmp/fake.git" --config "$1" --log-opts="$LOG_OPTS refs/heads/scan") || return 1
+  [ "$(awk '$3 != "generic-api-key" { print $2 }' "$tmp/fakes" | sort -u | wc -l)" -ge 4 ]
+}
+no_rules() { die "$1 misses most of the fake secrets planted to test it, so a scan would prove little; it needs [extend] with useDefault = true, and no exception that allows everything"; }
 
 # diff_text — the same changes that pass 1 looks at.
 diff_text() {
@@ -214,9 +239,13 @@ need_full_clone() {
   [ "$(git rev-parse --is-shallow-repository)" = false ] || die "shallow clone, history is missing (CI: fetch-depth: 0)"
 }
 
+printf '{{ range . }}{{ .File }} {{ .StartLine }} {{ .RuleID }}\n{{ end }}' > "$tmp/lines.tmpl"
 printf '[extend]\nuseDefault = true\n' > "$tmp/default.toml"
 config=$tmp/default.toml
-[ ! -f .gitleaks.toml ] || config=$top/.gitleaks.toml
+if [ -f .gitleaks.toml ]; then
+  config=$top/.gitleaks.toml
+  case $mode in staged|push|full) has_rules "$config" || no_rules .gitleaks.toml ;; esac
+fi
 
 case $mode in
   staged)
@@ -255,8 +284,17 @@ case $mode in
         git show "$base:$f" > "$tmp/rules/$f" || die "cannot read $f from the base commit"
       fi
     done
+    [ -z "$(git ls-tree "$head" -- .gitleaks.toml)" ] \
+      || git show "$head:.gitleaks.toml" > "$tmp/head.toml" || die "cannot read .gitleaks.toml from the PR"
     other_repo
     cd "$tmp/rules"
+    # A PR may not bring or keep a config without rules. If one is on the base branch, the
+    # built-in rules take its place; otherwise the PR that repairs it could not pass either.
+    [ ! -f "$tmp/head.toml" ] || has_rules "$tmp/head.toml" || no_rules "the PR's .gitleaks.toml"
+    if [ -n "$(git -C "$common" ls-tree "$base" -- .gitleaks.toml)" ] && ! has_rules "$tmp/rules/.gitleaks.toml"; then
+      say "the base branch's .gitleaks.toml misses the fake secrets, using the built-in rules"
+      cp "$tmp/default.toml" "$tmp/rules/.gitleaks.toml"
+    fi
     range=$base..$head
     scan "$(short "$base")..$(short "$head")" "$common" "$tmp/rules/.gitleaks.toml" --ignore-gitleaks-allow "$range" ;;
 

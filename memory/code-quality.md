@@ -15,7 +15,8 @@ Skip in emergencies only: `git commit --no-verify` / `git push --no-verify`
 **Secret gate (SH-075):** `scripts/secret-scan.sh` is an unchanged copy from shepherd: never edit it here. The hooks need
 `gitleaks` and only warn early; the PR check decides, with script and exceptions from `dev`. A real secret: rotate it,
 removing the commit is not enough. A false alarm: merge the exception first, in its own PR, as `regexes` in `.gitleaks.toml`.
-That file must have `[extend]` with `useDefault = true`: without it gitleaks has no rules and finds nothing.
+That file must have `[extend]` with `useDefault = true`: without it gitleaks has no rules, and the scan refuses to run.
+An exception with `paths` and `regexes` needs `condition = "AND"`; by default the path alone excuses the whole file.
 
 ---
 
