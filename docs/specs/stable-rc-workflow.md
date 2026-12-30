@@ -21,7 +21,7 @@ This means:
 Clone the test harness into a directory named `kernel-test-stable-rc`:
 
 ```sh
-git clone https://github.com/bb-claw/kernel-test.git kernel-test-stable-rc
+git clone https://github.com/bboortz/kernel-test.git kernel-test-stable-rc
 cd kernel-test-stable-rc
 make bootstrap
 ```

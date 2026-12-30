@@ -29,6 +29,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Changed
 
+- The repository moved from `bb-claw/kernel-test` to `bboortz/kernel-test`. Old URLs redirect. Existing clones:
+  `git remote set-url origin https://github.com/bboortz/kernel-test.git`. `kernel-test-data` stays at `bb-claw`.
 - KT-011: the test VMs run on BusyBox 1.38.0 instead of Toybox 0.8.14, whose unfinished `sh` let
   tests pass without testing. Same static binary release on all four architectures, taken from the
   official BusyBox image over HTTPS (no Docker), pinned by checksum in `lib/busybox-pins.sh`. A
