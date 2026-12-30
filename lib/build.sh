@@ -300,8 +300,9 @@ elif [[ $EFFECTIVE_CONFIG == randdefconfig ]]; then
     grep '^CONFIG_[A-Z0-9_]*=[ym]$' "$PWD/$OUT_DIR/.config" | shuf -n 300 \
         | sed 's/=[ym]$/=n/' > "$OUT_DIR/randdef-disabled.config"
     cat "$OUT_DIR/randdef-disabled.config" >> "$PWD/$OUT_DIR/.config"
-elif [[ $EFFECTIVE_CONFIG == kunitconfig ]]; then
+elif [[ $EFFECTIVE_CONFIG == kunitconfig || $EFFECTIVE_CONFIG == focusconfig ]]; then
     # kunitconfig / kunitnsconfig: defconfig base + KUnit suites (applied in step 1b).
+    # focusconfig (KT-020): defconfig base + KASAN, lock checker and more, same way.
     # Deterministic: write own cache after any miss so warm runs never need the sibling.
     if _try_config_cache; then
         :

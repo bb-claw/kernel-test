@@ -48,7 +48,7 @@ See `memory/code-quality.md` for the full pitfall list.
 
 ## Adding a VM test
 
-1. Pick the next available slot from `memory/test-inventory.md` (currently **420_**)
+1. Pick the next available slot from `memory/test-inventory.md` (currently **570_**)
 2. Create `tests/custom/420_my-test.sh` using the pattern below
 3. `chmod +x tests/custom/420_my-test.sh`
 4. Update `memory/test-inventory.md` (required by pre-commit hook)

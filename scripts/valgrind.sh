@@ -32,7 +32,7 @@ command -v clang    >/dev/null || die "clang not installed — run: make bootstr
 # ── Clang static analyzer ─────────────────────────────────────────────────────
 
 info "running Clang static analyzer..."
-for prog in arena-test perf-event syscall-tests snapshot serial-capture; do
+for prog in arena-test perf-event syscall-tests snapshot serial-capture focus-tests; do
     printf '[valgrind] %-36s ' "scan/$prog"
     scan_log="$LOG_DIR/scan-${prog}-${D}.log"
     rc=0
@@ -47,7 +47,7 @@ done
 # ── Build valgrind variants ────────────────────────────────────────────────────
 
 info "building glibc/static valgrind variants..."
-for prog in arena-test perf-event syscall-tests snapshot serial-capture; do
+for prog in arena-test perf-event syscall-tests snapshot serial-capture focus-tests; do
     make -C "$PROGRAMS_DIR/$prog" valgrind-build > /dev/null
 done
 make -C "$NS_DIR" valgrind-build > /dev/null
@@ -132,6 +132,13 @@ run_vg "arena-test" "fail" \
 # Exits 1 if perf_event_open is unavailable (paranoid>2 or ENOSYS) → skip
 run_vg "perf-event" "skip" \
     "$PROGRAMS_DIR/perf-event/bin/x86_64/perf-event-valgrind"
+
+# ── focus-tests ───────────────────────────────────────────────────────────────
+# Fails on known kernel bugs of the host too, so a non-zero exit is a skip; no mounts here.
+for cmd in tcp io_uring pidfd; do
+    run_vg "focus-tests/$cmd" "skip" \
+        "$PROGRAMS_DIR/focus-tests/bin/x86_64/focus-tests-valgrind" "$cmd"
+done
 
 # ── syscall-tests ─────────────────────────────────────────────────────────────
 # Subcommands exit 0 on pass/skip; exit 1 on test failure or missing kernel feature

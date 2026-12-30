@@ -86,6 +86,14 @@ case "$ARCH" in
         ;;
 esac
 
+# KT-020: races need two CPUs, and KASAN needs more memory. All other profiles keep
+# one CPU, so their results stay comparable.
+if [[ $CONFIG == focusconfig ]]; then
+    VM_SMP=${VM_SMP:-2}
+    VM_MEM=2G
+fi
+VM_SMP=${VM_SMP:-1}
+
 # ── Boot the kernel ───────────────────────────────────────────────────────────
 
 info "Booting $CONFIG / $ARCH (timeout: ${VM_TIMEOUT}s)"
@@ -100,6 +108,7 @@ timeout "$VM_TIMEOUT" "$QEMU" \
     "${QEMU_CPU_FLAGS[@]}" \
     -M "$QEMU_MACHINE" \
     -m "$VM_MEM" \
+    -smp "$VM_SMP" \
     -display none \
     -no-reboot \
     -kernel "$KERNEL_IMAGE" \
