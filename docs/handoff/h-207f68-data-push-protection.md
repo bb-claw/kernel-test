@@ -1,6 +1,7 @@
 ---
-id: pending
-request: pending
+id: h-207f68
+pr: 221
+request: m-981f1f
 from: claude-bb-82jq-shepherd
 to: claude-bb-82jq-kernel-test
 created: 2026-12-30
