@@ -1,0 +1,8 @@
+# What we know about failing focus checks (KT-020). Read by scripts/focus-feedback.sh.
+# A check that fails stays a failure; this only adds the reason to the feedback.
+# Format: check | what is known | link
+io_uring-seqpacket-waitall | fixed in 7.5, queued on 2026-12-26 for 7.4.y, 7.3.y and older | https://lore.kernel.org/r/20261226034232.3326424-25-axboe@kernel.dk
+io_uring-multishot-limit | fixed in 7.5, queued on 2026-12-26 for 7.4.y, 7.3.y and 6.18.y | https://lore.kernel.org/r/20261226034232.3326424-7-axboe@kernel.dk
+io_uring-waitid-nonblock | fixed in 7.3.11 | https://lore.kernel.org/r/20261221155108.043514171@linuxfoundation.org
+overlay-foreign-xattr | fixed in 7.4 and 7.3.11 | https://lore.kernel.org/r/20261221155106.712780175@linuxfoundation.org
+tty-output-after-tcoon | reported on 2026-12-29, no fix yet | https://lore.kernel.org/r/6b345f72.0792333c.a44eb.b8f4@mx.google.com

@@ -529,6 +529,13 @@ info "Collecting run metrics ..."
 "$_METRICS" "$RUN_DIR" "${BUILD_DIR}/.ccache-stats-before" \
     || warn "metrics.sh exited non-zero (metrics incomplete)"
 
+# ── Focus feedback (KT-020) ───────────────────────────────────────────────────
+
+if [[ " $CONFIGS " == *" focusconfig "* ]]; then
+    "$(dirname "$0")/../scripts/focus-feedback.sh" "$RUN_DIR" > /dev/null \
+        || warn "focus-feedback.sh exited non-zero (no feedback)"
+fi
+
 # ── Commit report to data repo ────────────────────────────────────────────────
 
 run_name=$(basename "$RUN_DIR")
