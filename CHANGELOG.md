@@ -16,6 +16,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 - Secret gate from shepherd SH-075 (`scripts/secret-scan.sh`). The old pre-push hook ran `gitleaks --staged`, and nothing is
   staged at push time, so a committed secret passed. Now every pushed commit and every commit of a PR is scanned, and the
   nightly scans the full history, also when its tests fail. Shepherd is repinned to `v0.13.6-rc16`, whose fix agent may not edit the gate's files.
+- `make bootstrap` also turns on the git hooks of the data repo. Its pre-push hook scans for secrets: that repo is public
+  and gets direct pushes, so no PR check covers it.
 
 ### Added
 

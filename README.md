@@ -213,7 +213,7 @@ kernel-test/
 | `make list-kernels` | List every kernel (distro, kernel-test, debris, leftover modules) with owner, state, size, running/GRUB-default markers and the uninstall plan; read-only |
 | `make hw BOARD_TTY=/dev/ttyUSB0` | Build, deploy over TFTP, test on a real board, report |
 | `make hw-power-cycle` | Switch the board off and on through a Shelly, without a test; needs `HW_SHELLY` ([setup](docs/specs/hw-shelly-setup.md)) |
-| `make bootstrap` | Install missing build/test dependencies (distro-aware, needs sudo) + activate git hooks. Safe to repeat: keeps installed packages, refuses to change packages during a kernel build, and as root gives all files back to the owner of the clone |
+| `make bootstrap` | Install missing build/test dependencies (distro-aware, needs sudo) + activate git hooks, also in the data repo. Safe to repeat: keeps installed packages, refuses to change packages during a kernel build, and as root gives all files back to the owner of the clone |
 | `make hooks` | Activate git hooks only (no package install) |
 | `make ccache-init` | Create `~/git/kernel-test-ccache/` and write its `ccache.conf`: 30G cap (`SHARED_CCACHE_MAX_SIZE`), `time_macros` sloppiness, compression level 1. Safe to re-run; resets the hit statistics, keeps the cached objects. Hits across kernel trees come from `CCACHE_BASEDIR`, which `lib/build.sh` sets per build |
 | `make ccache-status` | Show active `CCACHE_DIR`, size limit, and full `ccache --show-stats` output |

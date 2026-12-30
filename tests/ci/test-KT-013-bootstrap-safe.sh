@@ -112,8 +112,23 @@ assert_eq "$log" "" "no chown"
 run resolve_data_repo /root/git/x
 assert_eq "$out" "/root/git/x" "path unchanged"
 
+begin_test "data repo: its secret-scan hook is turned on"
+export GIT_CONFIG_GLOBAL=/dev/null    # run sets HOME=/root, whose git config is not readable
+reset; d="$T/data"; git init -q "$d"
+run activate_data_hooks "$d"
+assert_eq "$rc" 0 "a data repo without hooks does not stop bootstrap"
+assert_contains "$out" "not scanned" "but it is reported"
+assert_eq "$(git -C "$d" config --local core.hooksPath || true)" "" "and nothing is set"
+mkdir "$d/.githooks"; run activate_data_hooks "$d"
+assert_eq "$rc" 0 "succeeds, with or without gitleaks"
+assert_eq "$(git -C "$d" config --local core.hooksPath || true)" ".githooks" "hooks are active"
+touch "$T/root"; run activate_data_hooks "$d"
+assert_contains "$log" "runuser -u kt -- env HOME=/home/kt git -C $d config" "root sets it as the owner"
+
 begin_test "bootstrap.sh uses the helpers"
 b=$(<"$REPO/lib/bootstrap.sh")
+# shellcheck disable=SC2016  # literal text
+assert_contains "$(sed -n '/^setup_data_repo()/,/^}/p' <<< "$b")" 'activate_data_hooks "$repo"' "data repo hooks are turned on"
 assert_contains "$b" "trap restore_owner EXIT" "ownership is restored on failure too"
 assert_not_contains "$(grep 'apt-get install' "$REPO/lib/bootstrap.sh" | grep -v warn | grep -v -- --no-remove || true)" "apt-get" "every apt install has --no-remove"
 

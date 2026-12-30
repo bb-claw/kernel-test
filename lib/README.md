@@ -19,7 +19,7 @@ Core pipeline scripts invoked by the `Makefile`. Each script handles one stage.
 | `install.sh` | `make install` | Install built kernel to `/boot`; update mkinitcpio + GRUB (Arch/Manjaro) |
 | `dmesg.sh` | `make dmesg` | Capture and analyse host kernel dmesg; diff warning/error lines vs previous capture |
 | `bootstrap.sh` | `make bootstrap` | Install build/test dependencies (distro-aware, needs sudo); download BusyBox binaries |
-| `bootstrap-lib.sh` | sourced by `bootstrap.sh` | Install only missing packages, refuse during a build, hand root-owned files back |
+| `bootstrap-lib.sh` | sourced by `bootstrap.sh` | Install only missing packages, refuse during a build, hand root-owned files back, turn on the data repo's hooks |
 | `common.sh` | sourced by others | Shared helpers: `log`/`info`/`warn`/`die`, `require_env`, `is_build_only`; arch helpers: `arch_cross_compile`, `arch_kernel_image`, `apply_arch_overlay` |
 
 ## Conventions
