@@ -84,6 +84,7 @@ Pre-push hook enforces all of the following — fix before pushing:
 - **shellcheck** on all tracked `.sh` files
 - **executable bit** on all `tests/**/*.sh`
 - **test-inventory coverage** — every `tests/custom/*.sh` name in `memory/test-inventory.md`
+- **secret scan** — every pushed commit; the PR check repeats it and decides (`memory/code-quality.md`)
 - **design doc** — `docs/plans/<slug>-plan.md` required for `feat/*` and `fix/*` branches
 - **memory files ≤ 150 lines** — `memory/*.md` (except `MEMORY.md`)
 - **CLAUDE.md ≤ 200 lines** — this file

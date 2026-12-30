@@ -11,6 +11,12 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ## [Unreleased]
 
+### Security
+
+- Secret gate from shepherd SH-075 (`scripts/secret-scan.sh`). The old pre-push hook ran `gitleaks --staged`, and nothing is
+  staged at push time, so a committed secret passed. Now every pushed commit and every commit of a PR is scanned, and the
+  nightly scans the full history, also when its tests fail. Shepherd is repinned to `v0.13.6-rc16`, whose fix agent may not edit the gate's files.
+
 ### Added
 
 - KT-019: `make patch-rc` checks own kernel patches on the newest stable-rc (bug without the patch, no
@@ -22,6 +28,8 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- `make hook-dev-test` had no effect: it put its block behind the final `exit` of the pre-push hook. Now `dev-test` runs
+  before a push, if the other checks passed, and a failure blocks the push. Still off unless you turn it on.
 - `make report` commits the report also without network, for example while the laptop is on the
   Shelly's Wi-Fi. It stopped at `git pull` and left the report uncommitted.
 - `make hw-test` stops before the board reset if another program, such as `picocom`, has the serial

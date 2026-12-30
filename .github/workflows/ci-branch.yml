@@ -19,6 +19,36 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0    # the secret scan needs the history (SH-075)
+
+      - name: Install gitleaks 8.30.1
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          mkdir -p gitleaks-bin
+          tar -xzf gitleaks.tar.gz -C gitleaks-bin gitleaks
+          echo "$RUNNER_TEMP/gitleaks-bin" >> "$GITHUB_PATH"
+
+      # SH-075: the secret gate that decides. It runs before any code of the PR. The scan
+      # script and the exceptions come from the default branch, not from the PR, and not
+      # from the PR's base: a PR can be moved to another base after its check passed.
+      - name: Secret scan of the PR
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          base=$(git rev-parse --verify "refs/remotes/origin/$DEFAULT_BRANCH^{commit}")
+          if [ -n "$(git ls-tree "$base" -- scripts/secret-scan.sh)" ]; then
+            git show "$base:scripts/secret-scan.sh" > "$RUNNER_TEMP/secret-scan.sh"
+          else
+            echo "::warning::scripts/secret-scan.sh is not on $DEFAULT_BRANCH yet, using the PR's own copy"
+            cp scripts/secret-scan.sh "$RUNNER_TEMP/secret-scan.sh"
+          fi
+          sh "$RUNNER_TEMP/secret-scan.sh" range "$base" "$HEAD_SHA"
 
       - name: Install dependencies
         run: |

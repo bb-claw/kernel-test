@@ -60,7 +60,24 @@ esac
 # and plan/index doc verification. Supersedes the former bespoke shellcheck /
 # test-inventory / context-size sections, which duplicated ci-lint.sh exactly.
 
-make -C "$REPO_ROOT" hook-push || rc=1
+make -C "$REPO_ROOT" hook-push </dev/null || rc=1
+
+# ── 4. Secret scan of the pushed commits (shepherd SH-075) ───────────────────
+# git passes the pushed refs on stdin: <local ref> <local sha> <remote ref> <remote sha>.
+# Same scan as the required PR check, which decides; this one only warns early.
+
+if ! command -v gitleaks &>/dev/null; then
+    printf '[pre-push] skip: secret scan, gitleaks not installed (the PR check still scans)\n'
+elif [[ -t 0 ]]; then
+    printf '[pre-push] skip: secret scan, no pushed refs on stdin (hook started by hand)\n'
+elif ! git rev-parse -q --verify 'origin/dev^{commit}' >/dev/null; then
+    fail "secret scan: origin/dev is missing  (fix: git fetch origin dev:refs/remotes/origin/dev)"
+else
+    while read -r _ sha _; do
+        [[ $sha == *[!0]* ]] || continue    # a deleted branch has only zeros
+        "$REPO_ROOT/scripts/secret-scan.sh" range origin/dev "$sha" </dev/null || fail "secret scan"
+    done
+fi
 
 # ── Result ────────────────────────────────────────────────────────────────────
 
