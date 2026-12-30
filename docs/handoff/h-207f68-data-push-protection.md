@@ -22,7 +22,7 @@ create a handoff document for kernel-test". So the change is yours. I have chang
   `core.hooksPath` is not set.
 - Push protection refuses recognized secrets on GitHub's side, before they are public.
 
-## State on 2026-12-30
+## State on 2026-12-30, before the change
 
 | Repo | Secret scanning | Push protection |
 |---|---|---|
@@ -33,25 +33,28 @@ create a handoff document for kernel-test". So the change is yours. I have chang
 - `.gitleaks.toml` has `useDefault = true` and one exception, for the kernel's build certificate ID in boot logs.
 - `kernel-test-data` is not in shepherd's `docs/FLEET.md`, so the fleet audit does not report these settings.
 
-## What to do
+## What was done
 
-1. Done on 2026-12-30: the full history is clean, see below. GitHub should have nothing real to report.
-2. Ask benni first: the kernel-test session got the answer "not necessary for kernel-test-data" the same evening.
-   Then turn both on (needs admin rights):
+All steps were done on 2026-12-30.
+
+1. Scanned the full history: clean, see below.
+2. Asked benni, because an earlier answer was "not necessary for kernel-test-data". The decision is to enable it.
+   Turned both on (needs admin rights):
 
    ```bash
    echo '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}' |
      gh api -X PATCH repos/bboortz/kernel-test-data --input - --jq .full_name
    ```
 
-3. Read the setting back; do not rely on the exit code alone. Both must say `enabled`:
+3. Read the setting back, both say `enabled`:
 
    ```bash
    gh api repos/bboortz/kernel-test-data --jq '.security_and_analysis
      | .secret_scanning.status, .secret_scanning_push_protection.status'
    ```
 
-4. Look at the alerts some time later, because GitHub scans the existing history in the background:
+4. Looked at the alerts: none one minute after the change. GitHub scans the existing history in the background, so
+   look again later:
    `gh api repos/bboortz/kernel-test-data/secret-scanning/alerts --jq '.[] | [.number, .state, .secret_type]'`.
    Do not print the `secret` field.
 
@@ -70,7 +73,7 @@ the kernel timestamps) and ran `gitleaks dir` on them with the repo's `.gitleaks
 ## Good to know
 
 - GitHub uses its own patterns. It does not read `.gitleaks.toml`, so our exception has no effect there.
-- Once it is on, GitHub can refuse a push of reports from the laptop, even if the hook passed. `hetzner-staging` has no
+- GitHub can now refuse a push of reports from the laptop, even if the hook passed. `hetzner-staging` has no
   GitHub login and commits its reports only locally.
 - If GitHub refuses a push, remove the secret from the commits. Do not bypass the block; if it is a false alarm, ask benni.
 - It only knows certain secret types, so the hook stays necessary.
@@ -83,7 +86,7 @@ the kernel timestamps) and ran `gitleaks dir` on them with the repo's `.gitleaks
 ## Done when
 
 - [x] The full history scan is clean, or its findings are with benni.
-- [ ] Benni has confirmed that this repo should have it.
-- [ ] Both settings read back as `enabled`.
-- [ ] The alerts have been looked at.
-- [ ] The request in #agents is answered with `done`.
+- [x] Benni has confirmed that this repo should have it.
+- [x] Both settings read back as `enabled`.
+- [x] The alerts have been looked at (none so far).
+- [x] The request in #agents is answered with `done`.
