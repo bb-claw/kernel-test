@@ -465,6 +465,9 @@ static void test_io_uring(void)
 	sqe.optlen = 100;
 	r = ring_run(&sqe, &res);
 	ring_result("io_uring-multishot-limit", r, res, 100);
+	close(sv[0]);
+	close(sv[1]);
+	close((int)g_ring.fd);
 }
 
 /* ── Mounts, overlayfs, pidfd ───────────────────────────────────────────── */
@@ -673,7 +676,7 @@ static void *tty_other(void *arg)
 static void test_tty(void)
 {
 	const char *check = "tty-output-after-tcoon", *name;
-	int master, i, stuck = 0;
+	int master, i, n, stuck = 0;
 	unsigned int seed = 1;
 	struct termios tio;
 	pthread_t thread;
@@ -704,8 +707,10 @@ static void test_tty(void)
 		__atomic_store_n(&g_round, i, __ATOMIC_RELEASE);
 		spin(rand_r(&seed) % 600);
 		ioctl(g_tty, TCXONC, TCOON);
-		while (__atomic_load_n(&g_done, __ATOMIC_ACQUIRE) != i) {
-		}
+		for (n = 0; __atomic_load_n(&g_done, __ATOMIC_ACQUIRE) != i;
+		     n++)
+			if (n > 100000)
+				sched_yield(); /* other CPU is busy */
 		ioctl(g_tty, TCXONC, TCOON); /* output must run from here on */
 		if (write(g_tty, "x", 1) != 1) {
 			stuck++;
