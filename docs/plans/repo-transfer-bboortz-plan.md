@@ -29,7 +29,7 @@ needed if it moves later.
 
 - Kept: all refs, PRs with their numbers, Actions history, the secret, topic, `main` protection, Actions permissions
 - **Lost: the admin bypass of both rulesets** (`bypass_actors` was empty). Restored from the backup the same day.
-  Without it `ci-release` cannot promote `dev` to `main`. Check this first when another repo moves
+  `ci-release` depends on the required check `patch`, not on this bypass (KT-004). Check it when another repo moves
 
 ## Risks
 
@@ -116,7 +116,7 @@ Order: kernel-test first, then homelab (merge, deploy while the server is idle),
 ### 6. Final check
 
 - [ ] kernel-test PR into `dev` runs all required checks
-- [ ] Next `ci-release` promotes `dev` to `main` (the ruleset bypass is the most fragile part)
+- [ ] Next `ci-release` promotes `dev` to `main` (needs an open `dev` to `main` PR with green checks, because `main` also requires `resolve-pr`)
 - [ ] The next poll on hetzner-staging runs and its Telegram report arrives
 - [ ] `git grep bb-claw/kernel-test` in the four repos finds only history
 - [ ] Update agent memory (main ruleset note) and delete the backup after the first good release
