@@ -36,6 +36,7 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Fixed
 
+- KT-020: `focus-tests` builds with gcc 14 and 15 again; their analyzer rejected a wait loop, and CI on `dev` failed.
 - `make verify-traceability` really checks the capability ids in the stories. It read only the title line of section 9, so
   a missing or misspelled id always passed.
 - `scripts/secret-scan.sh` no longer prints `tr: write error: Broken pipe` in CI and some hooks. The scan results were

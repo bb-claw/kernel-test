@@ -661,12 +661,16 @@ static void spin(int n)
 /* The threads spin: with a sleeping barrier the bug does not show. */
 static void *tty_other(void *arg)
 {
-	int k;
+	int k, n;
 
 	for (k = 1;; k++) {
-		while (__atomic_load_n(&g_round, __ATOMIC_ACQUIRE) != k)
+		for (n = 0; __atomic_load_n(&g_round, __ATOMIC_ACQUIRE) != k;
+		     n++) {
 			if (__atomic_load_n(&g_stop, __ATOMIC_RELAXED))
 				return arg;
+			if (n > 100000)
+				sched_yield(); /* other CPU is busy */
+		}
 		spin(__atomic_load_n(&g_delay, __ATOMIC_RELAXED));
 		ioctl(g_tty, TCXONC, TCIOFF);
 		__atomic_store_n(&g_done, k, __ATOMIC_RELEASE);
