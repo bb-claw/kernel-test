@@ -232,10 +232,21 @@ A run that did not test anything says so and never shows an older result.
 ### cap.dev-cycle.lkml-scan
 
 `make lkml-scan` ranks kernel areas by the number of different patches in the locally received
-kernel list mails, marks areas without a test and lists new bug reports. The mail is only read.
+kernel list mails, marks areas without a test and lists new bug reports. "Your hardware" lists the
+patches for the devices in `tests/hw/`, with our check for each. The mail is only read.
 
-- **Delivered by:** KT-020 (lkml-focus)
-- **Covered by:** `tests/ci/test-KT-020-lkml-focus.sh`
+- **Delivered by:** KT-020 (lkml-focus), KT-021 (hardware-checks)
+- **Covered by:** `tests/ci/test-KT-020-lkml-focus.sh`, `tests/ci/test-KT-021-hardware-checks.sh`
+
+### cap.hw.laptop-check
+
+`make laptop-check` tests the devices of the laptop on the running kernel, without root, and compares
+with the last check: new, still failing, fixed. A device without its driver is a failure, one that is
+not connected is shown as not tested. It never suspends the laptop. Results go to the data repo
+without host name and addresses.
+
+- **Delivered by:** KT-021 (hardware-checks)
+- **Covered by:** `tests/ci/test-KT-021-hardware-checks.sh`
 
 ### cap.patch.rc-check
 

@@ -68,3 +68,18 @@ sort -r "$tmp/mails" | awk -F'\t' '
     $2 ~ /^ *([Rr][Ee]|[Aa][Ww]|[Ff][Ww][Dd]?):/ || $2 ~ /^\[[^]]*PATCH/ || $2 ~ /^\[?GIT PULL/ || $2 ~ /^FAILED:/ { next }
     tolower($2) ~ /regression|\[bug\]|bug:|kasan|use-after-free|uaf |oops|panic|deadlock/ && !seen[$2]++ {
         if (++n <= 10) printf "  %s  %s\n", $1, substr($2, 1, 110) }'
+
+# Patches for the devices in tests/hw/*.txt; new IDs and quirks for other models are left out (KT-021)
+printf '\nYour hardware (tests/hw/):\n'
+for f in "${HW_DIR:-$REPO_ROOT/tests/hw}"/{laptop,vf2}.txt; do
+    [[ -f $f ]] || continue
+    awk -F' *; *' -v machine="$(basename "$f" .txt)" '
+        NR == FNR { if ($0 !~ /^#/ && NF >= 4) { n++; check[n] = $1; dev[n] = $2; re[n] = $4 } next }
+        { t = tolower($0); if (t ~ /quirk|fixup for|device id|new id/) next
+          for (i = 1; i <= n; i++) if (t ~ re[i]) { c[i]++; if (c[i] <= 3) title[i] = title[i] "\n             " substr($0, 1, 100) } }
+        END { for (i = 1; i <= n; i++) if (c[i]) {
+                  any = 1
+                  printf "  %-8s %3d  %s (%s)%s\n", machine, c[i], dev[i], (check[i] == "-" ? "no check" : "check: " check[i]), title[i]
+                  if (c[i] > 3) printf "             ... and %d more\n", c[i] - 3 }
+              if (!any) printf "  %-8s   no patches\n", machine }' "$f" "$tmp/titles"
+done

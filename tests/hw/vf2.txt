@@ -1,0 +1,15 @@
+# Hardware of the VisionFive 2 board, JH7110 (KT-021). Read by make lkml-scan.
+# Format: see laptop.txt. The checks come with 570_hw-vf2.sh; until then "-" = no check.
+- ; Ethernet ; starfive-dwmac ; ^net: stmmac: ([^s]|s[^u])|dwmac-starfive|motorcomm
+- ; SD card, eMMC ; dwmmc_starfive ; dw_mmc
+- ; PCIe ; pcie-starfive ; pcie-starfive|plda
+- ; USB ; cdns-usb3-starfive ; ^usb: cdns
+- ; Clocks, resets, pins ; clk-starfive-jh7110-sys ; (clk|reset|pinctrl): starfive
+- ; Power domains ; jh71xx-pmu ; pmdomain: starfive
+- ; Random numbers, crypto ; jh7110-trng ; hwrng: (starfive|jh7110)|crypto: starfive
+- ; Temperature ; sfctemp ; sfctemp
+- ; Power chip ; axp20x-i2c ; axp15060|mfd: axp20x|regulator: axp20x
+- ; Performance counters ; riscv-pmu-sbi ; perf: riscv|riscv.*pmu
+- ; Hardware clock ; starfive-rtc ; rtc.*jh7110|jh7110.*rtc
+- ; HDMI, display ; jh7110-inno-hdmi ; jh7110-(inno-hdmi|dphy)|drm.*(starfive|jh7110)
+- ; Device tree ; - ; dts: starfive

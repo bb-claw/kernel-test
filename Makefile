@@ -215,7 +215,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended focus focus-weekly focus-feedback lkml-scan local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch patch-rc patch-rc-status verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
+.PHONY: all smoke full extended focus focus-weekly focus-feedback lkml-scan laptop-check local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch patch-rc patch-rc-status verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -477,6 +477,10 @@ focus-feedback:
 # Rank kernel areas by the patches on the subscribed lists (read-only). DAYS=14
 lkml-scan:
 	$(Q)scripts/lkml-scan.sh
+
+# Devices of the laptop on the running kernel (KT-021); no root, never suspends. NO_STORE=1 only shows.
+laptop-check:
+	$(Q)NO_STORE="$(NO_STORE)" scripts/laptop-check.sh
 
 # Daily-driver build: localconfig x86_64 only (uses /proc/config.gz; no BUILD_TIMEOUT).
 local:
@@ -1002,6 +1006,7 @@ Targets:
   focus-weekly     For a weekly run: fetch the newest kernel, focus tests, list ranking, feedback (new / still failing / fixed since the last run)
   focus-feedback   Print the feedback of the newest focus run again
   lkml-scan        Rank kernel areas by patches on the subscribed lists, mark areas without a test; read-only (LKML_MAILDIRS= in local.mk, DAYS=14)
+  laptop-check     Test the laptop's devices (tests/hw/laptop.txt) on the running kernel, compare with the last check, store in DATA_REPO/laptop/; no root; NO_STORE=1 only shows
   local            Daily-driver build: localconfig x86_64 only, no fetch, no build timeout
   vf2              VisionFive 2 (JH7110) QEMU validation: vf2config riscv only, no fetch
   hw-deploy        Copy kernel + initramfs to TFTP_DIR (default: ./tftp/); board fetches via U-Boot tftpboot; BOARD_CONFIG/BOARD_ARCH selectable
