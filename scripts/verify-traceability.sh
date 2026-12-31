@@ -2,7 +2,8 @@
 # Verify bidirectional traceability: story §9 CAP ids ↔ docs/CAPABILITIES.md ↔ test files.
 #
 # Checks:
-#   T1 — Every CAP id referenced in a story's "## 9." section exists in CAPABILITIES.md
+#   T1 — Every CAP id referenced in a story's "## 9." section exists in CAPABILITIES.md.
+#        NEW ids of a draft or ready story are skipped: they are added with the implementation.
 #   T2 — Every CAP in CAPABILITIES.md has a non-empty "Covered by:" pointer
 #   T3 — Every "Covered by:" pointer in CAPABILITIES.md resolves to an existing file
 #   T4 — Every story in INDEX.md exists as a file
@@ -23,16 +24,25 @@ printf '[traceability] T1: story CAP ids → CAPABILITIES.md\n'
 while IFS= read -r story; do
     [[ $story == *_template* ]] && continue
     [[ $story == *_9-questions* ]] && continue
-    # Extract cap ids from "## 9." section: lines like `- NEW \`cap.foo\`` or `- EXT \`cap.foo\``
-    mapfile -t cap_ids < <(
-        awk '/^## 9\./,/^## /' "$story" 2>/dev/null \
-        | grep -oE '`[a-z][a-z0-9._-]+`' | tr -d '`' || true
-    )
+    name=$(basename "$story")
+    status=$(sed -n 's/^status:[[:space:]]*\([a-z-]*\).*/\1/p' "$story" | head -1)
+    # Not a /^## 9\./,/^## / range: the header matches both ends, so it would be one line long.
+    section=$(awk '/^## /{p=/^## 9\./} p' "$story")
+    if [[ -z $section ]]; then
+        fail "$name: no \"## 9.\" section"
+        continue
+    fi
+    mapfile -t cap_ids < <(grep -oE '\bcap\.[A-Za-z0-9._-]*[A-Za-z0-9]' <<< "$section" | sort -u || true)   # with or without backticks
+    if [[ ${#cap_ids[@]} -eq 0 ]]; then
+        printf '  skip %s: names no CAP\n' "$name"
+    fi
     for cap in "${cap_ids[@]}"; do
-        if grep -q "^### $cap$" "$CAPS" 2>/dev/null; then
-            pass "$(basename "$story"): CAP $cap in CAPABILITIES.md"
+        if grep -qxF "### $cap" "$CAPS"; then
+            pass "$name: CAP $cap in CAPABILITIES.md"
+        elif [[ $status == draft || $status == ready ]] && tr -d '`' <<< "$section" | grep -F -- "- NEW $cap" > /dev/null; then
+            printf '  skip %s: CAP %s is new, story is %s\n' "$name" "$cap" "$status"
         else
-            fail "$(basename "$story"): CAP $cap missing from CAPABILITIES.md"
+            fail "$name: CAP $cap missing from CAPABILITIES.md"
         fi
     done
 done < <(find "$STORIES_DIR" -maxdepth 1 -name 'KT-*.md' 2>/dev/null)

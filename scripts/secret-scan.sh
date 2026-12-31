@@ -153,7 +153,7 @@ leaks() {
 has_rules() {
   what="the test of $1"
   if [ ! -d "$tmp/fake.git" ]; then
-    letters() { LC_ALL=C tr -dc "$1" < /dev/urandom | head -c "$2"; }
+    letters() { LC_ALL=C tr -dc "$1" < /dev/urandom 2>/dev/null | head -c "$2"; }
     (other_repo; git init -q --bare "$tmp/fake.git") || die "cannot create a temporary repo"
     # A random file name, so that no .gitleaksignore can list the fakes.
     { printf 'commit refs/heads/scan\ncommitter scan <scan@example.invalid> 0 +0000\ndata 0\n\n'
@@ -315,7 +315,7 @@ case $mode in
     cd "$tmp/repo"
     git add -A; fake_commit base; from=$(git rev-parse HEAD)
     # A generated token in the form of a GitHub PAT; never stored anywhere else.
-    printf 'token = ghp_%s\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 36)" > config.env
+    printf 'token = ghp_%s\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom 2>/dev/null | head -c 36)" > config.env
     git add -A; fake_commit secret
     rc=0
     PRE_COMMIT_FROM_REF=$from PRE_COMMIT_TO_REF=$(git rev-parse HEAD) "$self" push > "$tmp/out" 2>&1 || rc=$?
