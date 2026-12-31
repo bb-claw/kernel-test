@@ -70,7 +70,14 @@ and run in filename-sorted order by `/init`. Protocol:
 | `490_bpf` | eBPF socket filter: `bpf(BPF_PROG_LOAD, SOCKET_FILTER)` with minimal 2-insn program (MOV r0=0; EXIT); verifies BPF verifier acceptance and JIT/interpreter path; skip if binary absent, CONFIG_BPF_SYSCALL=n (ENOSYS/EPERM) or CONFIG_NET=n |
 | `500_sysvipc` | System V IPC: shmget/shmat/shmdt/shmctl (write+read 4096-byte segment); semget/semop V+P/semctl; msgget/msgsnd/msgrcv/msgctl; skip if binary absent or /proc/sysvipc absent (CONFIG_SYSVIPC=n) |
 
-Next available slot: **510_** — 52 total (tests/001_smoke.sh + tests/custom/*.sh)
+| `510_focus-tcp` | `focus-tests tcp`+`mptcp`: port conflict IPv4/IPv6, congestion control of accepted sockets, 1000 connections with data, half closed by RST. **510-560 run only in `focusconfig` (KT-020)**, marker `/tests/focus-enabled` |
+| `520_focus-io-uring` | seqpacket receive gives one record, limit of a multishot receive, waitid on a running child's non-blocking pidfd |
+| `530_focus-mounts` | 500 mounts/unmounts under use; mount on `/proc/self` refused (7.5); overlayfs: other user's setxattr → EPERM, no copy-up; new pidfd calls of 7.5 |
+| `540_focus-tty` | TCIOFF against TCOON on 2 CPUs: output runs after the last TCOON |
+| `550_focus-perf` | counters attached to exiting tasks; a use-after-free is found by 560 |
+| `560_focus-kernel-log` | KASAN, lock checker, BUG, WARNING, Oops in the log after all tests; must stay the last one |
+
+Next available slot: **570_** — 58 total (tests/001_smoke.sh + tests/custom/*.sh)
 
 ---
 

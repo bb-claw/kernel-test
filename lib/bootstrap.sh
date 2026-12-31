@@ -219,6 +219,16 @@ else
     warn "tests/programs/syscall-tests/ not found — 420_–470_ tests will skip in the VM"
 fi
 
+# ── focus-tests binary ────────────────────────────────────────────────────────
+# Injected as usr/bin/focus-tests for 510_–550_ in the focus profile (KT-020).
+
+FOCUS_DIR="$(cd "$(dirname "$0")/../tests/programs/focus-tests" && pwd)"
+if make -C "$FOCUS_DIR" all; then
+    info "focus-tests binary built OK"
+else
+    warn "focus-tests binary build failed — 510_–550_ tests will skip in the VM"
+fi
+
 # ── snapshot binary ───────────────────────────────────────────────────────────
 # Build the snapshot static C binary for all 4 arches.
 # Injected into the initramfs at usr/bin/snapshot; /init runs it at boot.

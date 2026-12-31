@@ -27,7 +27,7 @@ assert_contains "$cm" "CFLAGS_\$(1)_EXTRA"        "per-arch extra flags hook pre
 # ── Each program Makefile is a thin wrapper that includes common.mk ───────────
 
 begin_test "programs-thin-makefiles"
-for prog in arena-test perf-event serial-capture snapshot syscall-tests; do
+for prog in arena-test focus-tests perf-event serial-capture snapshot syscall-tests; do
     mk_path="$PROG_DIR/$prog/Makefile"
     assert_file_exists "$mk_path" "$prog/Makefile present"
     mk=$(cat "$mk_path")
@@ -67,7 +67,7 @@ elif ! command -v gcc &>/dev/null; then
 else
     tmpdir; BUILD_LOG="$_LAST_TMPDIR/build.log"
     if make -C "$PROG_DIR" clean all ARCHES=x86_64 >"$BUILD_LOG" 2>&1; then
-        for prog in arena-test perf-event snapshot syscall-tests; do
+        for prog in arena-test focus-tests perf-event snapshot syscall-tests; do
             assert_file_exists "$PROG_DIR/$prog/bin/x86_64/$prog" \
                 "x86_64/$prog GCC binary present"
             assert_file_exists "$PROG_DIR/$prog/bin/x86_64/$prog-clang" \

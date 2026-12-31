@@ -219,6 +219,24 @@ really entered.
 - **Delivered by:** KT-009 (toybox-silent-tests)
 - **Covered by:** `tests/ci/test-KT-009-toybox-silent-tests.sh`
 
+### cap.vm-tests.focus
+
+`make focus` tests the areas the kernel lists are working on, on a kernel that shows memory errors,
+wrong locking and races between CPUs. `make focus-weekly` does it on the newest kernel and ends with
+short feedback: new failures, still failing, fixed since the last run, and what is known about each.
+A run that did not test anything says so and never shows an older result.
+
+- **Delivered by:** KT-020 (lkml-focus)
+- **Covered by:** `tests/ci/test-KT-020-lkml-focus.sh`
+
+### cap.dev-cycle.lkml-scan
+
+`make lkml-scan` ranks kernel areas by the number of different patches in the locally received
+kernel list mails, marks areas without a test and lists new bug reports. The mail is only read.
+
+- **Delivered by:** KT-020 (lkml-focus)
+- **Covered by:** `tests/ci/test-KT-020-lkml-focus.sh`
+
 ### cap.patch.rc-check
 
 `make patch-rc` checks own kernel patches on the newest stable-rc: the bug occurs without the

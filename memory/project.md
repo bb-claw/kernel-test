@@ -61,9 +61,9 @@ are subprocesses (not sourced), so they carry no shell state between stages.
 
 ## Current State
 
-- **Tests:** 52 total (1 smoke + 51 custom; see test-inventory.md); next slot: 510_
+- **Tests:** 58 total (1 smoke + 57 custom; 510-560 only in `focusconfig`; see test-inventory.md); next slot: 570_
 - **Architectures:** x86_64 + i386 (KVM); arm64 + riscv (TCG). x86 falls back to TCG (2× timeout) without `/dev/kvm`; always `-cpu max`, or kernels with `X86_NATIVE_CPU`/`MATOM` die silently (KT-014). arm64 QEMU uses `-cpu cortex-a57` (ARMv8.0-A) — LSE atomics absent from `/proc/cpuinfo Features` is expected, not a regression. BusyBox: `cache/busybox-<arch>`. Clang (`LLVM=1`) needs `clang`+`lld`+`llvm` (all three; clang alone doesn't pull in llvm on Arch or Debian). riscv needs `riscv64-linux-gnu-gcc` + `qemu-system-riscv64 ≥8.x` (bookworm-backports for B-extension).
-- **Config profiles:** 9 default + 2 extra (localconfig x86_64-only; vf2config riscv-only JH7110). Two-layer fragments: arch-neutral base + arch overlay (serial driver, FPU; absent = silently skipped).
+- **Config profiles:** 9 default + 3 extra (localconfig x86_64-only; vf2config riscv-only JH7110; focusconfig KT-020: KASAN + PROVE_LOCKING, the only one with 2 CPUs). Two-layer fragments: arch-neutral base + arch overlay (serial driver, FPU; absent = silently skipped).
 - **Fetch:** six clones (kernel-test / kernel-test-stable / kernel-test-stable-rc [rolling, 7.2.y] / kernel-test-stable-rc-7.1 [pinned] / kernel-test-stable-rc-7.2 [pinned] / kernel-test-next); preset auto-selected by directory name; kernel-test-next uses `make fetch-next`.
 - **Hardware (VF2):** Arch serial group is `uucp`; relay may be CP210x (`10c4:ea60`) not CH340 (`1a86:7523`) — set in `local.mk`; atftpd requires `--user user.group` (no `nogroup` on Arch).
 
@@ -76,10 +76,10 @@ kernel-test/
 ├── scripts/        on-demand tools: kconfig-check.sh kconfig-enumerate.sh build-kconfig.sh config-archive.sh config-bisect.sh canary-patch.sh migrate-reports.sh dev-test.sh hook-dev-test.sh verify-patch.sh
 ├── tests/
 │   ├── 001_smoke.sh
-│   ├── custom/     001_print-dmesg + 010_ … 500_ (51 scripts)
+│   ├── custom/     001_print-dmesg + 010_ … 560_ (57 scripts)
 │   ├── ci/         host-side harness self-tests (test-*.sh, lib.sh, fixtures/)
 │   ├── ns/         C binaries for namespace regression tests (ns-uts … ns-time, Makefile)
-│   └── programs/   C helper programs injected into the initramfs (perf-event, arena-test, syscall-tests, snapshot)
+│   └── programs/   C helper programs injected into the initramfs (perf-event, arena-test, syscall-tests, focus-tests, snapshot)
 ├── configs/        *.config fragments applied post-config; <profile>-<arch>.config overlays; archive_passed/ + archive_failed/ (committed config archive)
 ├── docs/
 │   ├── plans/      per-branch design plans (<slug>-plan.md); template: plan-template.md

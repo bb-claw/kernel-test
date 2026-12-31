@@ -196,6 +196,7 @@ export TIMEOUT BUILD_TIMEOUT GCC REPORT_DIR DATA_REPO V RUN_STAMP NO_FETCH NO_BU
 export STABLE_RELEASE STABLE_KERNEL_TREE STABLE_RC_BRANCH LINUX_NEXT
 export LABEL SNAPSHOT
 export SEED_CONFIG
+export LKML_MAILDIRS DAYS
 export SUBSYSTEM DRIVER VERIFY DRY_RUN PASS2 SKIP_CFGS GATE_CFGS CANARY
 export FILES BASE COMPILER VERIFY_ARCHS CLEAN BOARD_CONFIG BOARD_ARCH BOARD_TTY TFTP_DIR \
        HW_IFACE HW_HOST_IP HW_DHCP_RANGE HW_RELAY HW_RELAY_VID HW_RELAY_PID \
@@ -214,7 +215,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all smoke full extended local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch patch-rc patch-rc-status verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
+.PHONY: all smoke full extended focus focus-weekly focus-feedback lkml-scan local ns-smoke ns-full fetch fetch-stable fetch-stable-rc fetch-next build programs initramfs test report monitor diff baseline warnings warnings-baseline install install-fast uninstall list-kernels hw-power-cycle dmesg valgrind clean distclean bootstrap busybox hw-bootstrap hooks info checkout config-archive consolidate-index init-data-repo replay kconfig-check kconfig-build bisect canary-patch verify-patch patch-rc patch-rc-status verify-traceability lint lint-context shellcheck-staged hook-commit hook-push check-docs verify-plan-docs verify-index-status verify-changelog ci ci-test dev-test hook-dev-test bug-hunt ccache-init ccache-status tidyup help secret-scan-staged
 
 # ── File-producing rules (dependency tracking) ────────────────────────────────
 # Make uses these to auto-build missing or stale artifacts before 'test'.
@@ -453,6 +454,29 @@ extended:
 	 $(MAKE) full       || rc=$$?; \
 	 $(MAKE) ns-full    || rc=$$?; \
 	 exit $$rc
+
+# Tests for what the kernel lists are working on (KT-020): KASAN, lock checker, 2 CPUs.
+# x86_64 only unless ARCHS= is given: emulated architectures are very slow with KASAN.
+FOCUS_ARCHS = $(if $(findstring command,$(origin ARCHS)),$(ARCHS),x86_64)
+focus:
+	+@rc=0; $(MAKE) all NO_FETCH=1 CONFIGS=focusconfig ARCHS="$(FOCUS_ARCHS)" || rc=$$?; \
+	 printf '\n'; scripts/focus-feedback.sh --stamp "$(RUN_STAMP)" || true; exit $$rc
+
+# Once a week: newest kernel, focus tests, list ranking; the feedback comes last.
+focus-weekly:
+	+@$(MAKE) $(if $(filter 1,$(LINUX_NEXT)),fetch-next,fetch) \
+	    || { echo "NOT TESTED: the newest kernel could not be fetched"; exit 2; }; \
+	 rc=0; $(MAKE) all NO_FETCH=1 CONFIGS=focusconfig ARCHS="$(FOCUS_ARCHS)" || rc=$$?; \
+	 printf '\n════════ Weekly feedback ════════\n\n'; scripts/lkml-scan.sh || true; \
+	 printf '\n'; scripts/focus-feedback.sh --stamp "$(RUN_STAMP)" || true; exit $$rc
+
+# Feedback of the newest focus run again (read-only).
+focus-feedback:
+	$(Q)scripts/focus-feedback.sh
+
+# Rank kernel areas by the patches on the subscribed lists (read-only). DAYS=14
+lkml-scan:
+	$(Q)scripts/lkml-scan.sh
 
 # Daily-driver build: localconfig x86_64 only (uses /proc/config.gz; no BUILD_TIMEOUT).
 local:
@@ -974,6 +998,10 @@ Targets:
   ns-smoke         Namespace smoke: kunitnsconfig + tinynsconfig (mirrors smoke; requires make bootstrap)
   ns-full          Namespace full: kunitnsconfig tinynsconfig defnsconfig randdefnsconfig rand500nsconfig (mirrors full)
   extended         Full verification: perf-build first, then full + ns-full (10 configs); all phases run even on partial failure; perf status visible in both reports; exit non-zero if any phase failed
+  focus            Tests for the areas the kernel lists work on now: focusconfig (KASAN, lock checker, 2 CPUs), x86_64 unless ARCHS= is given; ends with short feedback
+  focus-weekly     For a weekly run: fetch the newest kernel, focus tests, list ranking, feedback (new / still failing / fixed since the last run)
+  focus-feedback   Print the feedback of the newest focus run again
+  lkml-scan        Rank kernel areas by patches on the subscribed lists, mark areas without a test; read-only (LKML_MAILDIRS= in local.mk, DAYS=14)
   local            Daily-driver build: localconfig x86_64 only, no fetch, no build timeout
   vf2              VisionFive 2 (JH7110) QEMU validation: vf2config riscv only, no fetch
   hw-deploy        Copy kernel + initramfs to TFTP_DIR (default: ./tftp/); board fetches via U-Boot tftpboot; BOARD_CONFIG/BOARD_ARCH selectable

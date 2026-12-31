@@ -192,6 +192,14 @@ else
     warn "snapshot binary not found ($SNAPSHOT_BIN) — run: make bootstrap  (480_snapshot will skip)"
 fi
 
+# focus-tests (KT-020): only for the focus profile. The checks fail on known kernel bugs
+# without a fix, and that must not turn every other profile red.
+if [[ $CONFIG == focusconfig ]]; then
+    install_program_binary "focus-tests" \
+        "$SCRIPT_DIR/tests/programs/focus-tests/bin/$ARCH/focus-tests" \
+        "focus-enabled" "510_–550_"
+fi
+
 # ── Write ns-enabled marker ───────────────────────────────────────────────────
 
 # ns-enabled: written when ns-* binaries are installed (make bootstrap was run)

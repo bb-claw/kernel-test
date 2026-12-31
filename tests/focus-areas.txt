@@ -1,0 +1,25 @@
+# Kernel areas for make lkml-scan (KT-020).
+# Format: patch prefixes (first word of the title, "|" between them) ; area ; our test
+# "-" as test: needs hardware or a disk, a small VM cannot test it. A prefix that is not
+# listed is shown under its own name as "no test".
+tcp|mptcp|inet|ipv4|ipv6 ; TCP, IP, MPTCP ; 510
+io_uring ; io_uring ; 520
+ovl|overlayfs|mount|namespace|nstree|nsfs|pidfd|pidfs|fs ; mounts, overlayfs, pidfd ; 530
+tty|n_tty|pty|vt ; tty ; 540
+perf ; perf events ; 550, 400
+bpf|libbpf ; BPF ; 490
+landlock ; Landlock ; 470
+seccomp ; seccomp ; 430
+ipc|mqueue ; System V IPC ; 500
+af_unix|unix ; Unix sockets ; 460
+futex|locking ; futex, locks ; 210
+sched|sched_ext ; scheduler ; 190
+cgroup ; cgroups ; 240, 340
+riscv ; RISC-V ; 370
+arm64 ; arm64 ; 380
+watchdog ; watchdog ; 390
+timers|time|hrtimer|timekeeping|posix-timers ; timers ; 180, 450
+ext4|xfs|btrfs|f2fs|ntfs|ntfs3|ceph|smb|ksmbd|nfs|nfsd|sunrpc|gfs2|ocfs2|md|dm|block|nvme|scsi|ata|ublk ; file systems, disks ; -
+kvm ; KVM ; -
+hw|target|linux-user|tcg|qemu ; QEMU ; -
+drm|accel|media|alsa|asoc|usb|wifi|bluetooth|iio|gpio|gpiolib|pinctrl|serial|clk|phy|spi|i2c|dt-bindings|arm|platform|hid|input|pci|power|regulator|mfd|dmaengine|crypto|net|rdma|misc|staging|thunderbolt|hwmon|soc|dts|mips|powerpc|s390|loongarch|x86|acpi|edac|mmc|mtd|rtc|leds|can|iommu|firmware|remoteproc|interconnect|pmdomain|reset|tee|nfc|vfio|virtio|cxl|bus|comedi|counter|cpufreq|auxdisplay|fbdev|video|xhci|ice|igc|igb|i40e|ixgbe|qcom|bnxt_en|target|w1|nvmem|fpga|coresight|memory|most|greybus|libceph|rbd|kselftest|selftests|docs|documentation|maintainers|revert ; drivers, other architectures ; -

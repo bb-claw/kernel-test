@@ -10,7 +10,7 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 VG_SCRIPT="$REPO/scripts/valgrind.sh"
 VG_SUPP="$REPO/tests/programs/valgrind.supp"
 PROGS_DIR="$REPO/tests/programs"
-PROGS=(arena-test perf-event syscall-tests snapshot serial-capture)
+PROGS=(arena-test perf-event syscall-tests snapshot serial-capture focus-tests)
 
 # ── Infrastructure files ──────────────────────────────────────────────────────
 
