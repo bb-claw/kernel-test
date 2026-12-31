@@ -42,3 +42,4 @@ so `scripts/verify-index-status.sh` (SH-056) can diff frontmatter ↔ INDEX.
 | KT-018 | shipped | shelly-power-cycle | Optional power cycle of the test board through a Shelly |
 | KT-019 | shipped | patch-rc-check | Check own kernel patches on three stable-rc releases before sending |
 | KT-020 | in-progress | lkml-focus | Test what the kernel lists are working on right now |
+| KT-021 | draft | hardware-checks | Test the drivers of the hardware we own (VisionFive 2, laptop) |
