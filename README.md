@@ -204,7 +204,8 @@ kernel-test/
 | `make focus` | Test the areas the kernel lists work on now ([what and why](docs/specs/lkml-focus-2026-12-30.md)): `focusconfig` with KASAN, lock checker and 2 CPUs; x86_64 unless `ARCHS=` is given; ends with short feedback |
 | `make focus-weekly` | For a weekly run: fetch the newest kernel, `make focus`, `make lkml-scan`, feedback: new, still failing, fixed since the last run |
 | `make focus-feedback` | Show the feedback of the newest focus run again |
-| `make lkml-scan [DAYS=14]` | Rank kernel areas by patches in your kernel list mails, mark areas without a test; read-only; needs `LKML_MAILDIRS` in `local.mk` |
+| `make lkml-scan [DAYS=14]` | Rank kernel areas by patches in your kernel list mails, mark areas without a test, list the patches for your hardware (`tests/hw/`); read-only; needs `LKML_MAILDIRS` in `local.mk` |
+| `make laptop-check` | Test the laptop's devices on the running kernel: drivers, network, disks, CPU frequency, temperatures, battery, kernel log. Compares with the last check and commits the result to `DATA_REPO/laptop/`. No root, never suspends; `NO_STORE=1` only shows |
 | `make patch-rc [TOPIC=] [SERIES=] [FORCE=1]` | Check your own kernel patches on the newest stable-rc: bug without the patch, no bug with it, VM tests pass |
 | `make patch-rc-status [TOPIC=]` | Show per patch how many of the 3 good stable-rcs are there; read-only |
 | `make bisect CONFIG_FILE=` | Binary-search a failing archived config for the responsible option |

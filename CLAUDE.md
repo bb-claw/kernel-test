@@ -33,7 +33,7 @@ make smoke                                     # quick sanity: tinyconfig kunitc
 make ns-smoke                                  # namespace smoke: tinynsconfig kunitnsconfig
 make ns-full                                   # namespace full: defnsconfig tinynsconfig kunitnsconfig randdefnsconfig rand500nsconfig
 make focus                                     # KT-020: focusconfig (KASAN, lock checker, 2 CPUs) + tests 510-560; known kernel bugs FAIL, reason in tests/focus-checks.txt
-make focus-weekly                              # fetch newest + focus + lkml-scan (LKML_MAILDIRS in local.mk) + short feedback; make focus-feedback shows it again
+make focus-weekly                              # fetch newest + focus + lkml-scan (LKML_MAILDIRS in local.mk) + short feedback; make focus-feedback shows it again; make laptop-check: laptop devices on the running kernel (KT-021)
 make extended                                  # perf-build first, then full + ns-full; all phases run even on partial failure; second report.sh pass merges both into one 10-config summary.txt
 make preflight                                 # validate host compiler, cross-compilers, QEMU binaries, disk space; auto-runs at make build
 make lint                                      # Tier 1 CI: shellcheck, inventory, sizes, PR title

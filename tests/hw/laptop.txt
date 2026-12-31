@@ -1,0 +1,22 @@
+# Hardware of the maintainer's laptop (KT-021). Read by make laptop-check and make lkml-scan.
+# Format: check ; device ; drivers, "," between alternative names ; words in patch titles (regular expression)
+# "-" as drivers: built in or without a driver directory, the check looks at the device itself.
+# "-" as check: no check. This repo is public: chips and drivers only, no model, no IDs.
+ethernet ; Ethernet ; r8169 ; r8169
+wifi ; Wi-Fi ; mt7921e ; mt7921|mt792x|mt76: |mt76_connac
+bluetooth ; Bluetooth ; btusb ; btusb|btmtk
+nvme ; NVMe disks ; nvme ; ^nvme(-pci|-core)?:
+cpufreq ; CPU frequency ; - ; amd-pstate
+cputemp ; CPU temperature ; k10temp ; k10temp
+iommu ; IOMMU ; - ; ^iommu/amd
+kvm ; KVM ; - ; ^kvm: (svm|x86)
+usb ; USB controller ; xhci_hcd ; xhci
+sata ; SATA controller ; ahci ; ^ata: (ahci|libata)|^ahci
+sound ; Sound ; snd_hda_intel ; hda[/_-]intel|hda/realtek|alc269
+camera ; Camera ; uvcvideo ; uvcvideo
+touchpad ; Touchpad ; hid-multitouch ; i2c-hid|hid-multitouch|hid: multitouch
+battery ; Battery, power supply ; - ; ^acpi: (battery|ac):
+fans ; Fans ; yogafan ; yogafan
+keys ; Laptop keys ; ideapad_acpi ; ideapad-laptop|lenovo-wmi|lenovo/
+clock ; Hardware clock ; rtc_cmos ; ^rtc: cmos
+watchdog ; Watchdog ; sp5100-tco,sp5100_tco ; sp5100|wdat_wdt

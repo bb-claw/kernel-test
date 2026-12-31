@@ -68,7 +68,7 @@ make full                                             # defconfig tinyconfig kun
 make ns-smoke                                         # tinynsconfig kunitnsconfig (requires make bootstrap)
 make ns-full                                          # defnsconfig tinynsconfig kunitnsconfig randdefnsconfig rand500nsconfig (base-first order)
 make extended                                         # perf-build first (so status is in both reports), then full + ns-full; all phases run even on partial failure; exit non-zero if any failed; report.sh sentinel merges both phases into one 10-config summary.txt
-make focus-weekly                                     # KT-020: fetch + focusconfig + lkml-scan + feedback; make focus = without fetch/scan
+make focus-weekly                                     # KT-020: fetch + focusconfig + lkml-scan + feedback; make focus = without fetch/scan; make laptop-check [NO_STORE=1] = laptop devices on the running kernel → DATA_REPO/laptop/ (KT-021; our tooling never suspends the laptop)
 make local                                            # localconfig x86_64, no build timeout; follow with make install-fast for bisect (bzImage-only copy, skips mkinitcpio)
 make all NO_FETCH=1 CONFIGS=tinyconfig ARCHS=x86_64  # single config/arch
 make all NO_FETCH=1 NO_BUILD=1 CONFIGS=tinyconfig    # fast iteration (no rebuild)

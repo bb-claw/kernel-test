@@ -1,0 +1,5 @@
+# What we know about failing hardware checks (KT-021). Read by scripts/laptop-check.sh.
+# A check that fails stays a failure; this only adds the reason.
+# Format: check | what is known | link
+ethernet-speed | after a suspend on 7.4 and later: fix sent on 2026-12-22, not merged yet | https://lore.kernel.org/r/20261223024427.8663-1-kernel@fyffe.ca
+camera-driver | the camera switch of the laptop may be off: it disconnects the camera | -

@@ -23,6 +23,9 @@ Convention: entries accrue under `## [Unreleased]` and are stamped to a
 
 ### Added
 
+- KT-021, part 1: `make laptop-check` tests the laptop's devices on the running kernel, without root and without
+  suspending it, and stores the result in the data repo. `make lkml-scan` lists the patches for our hardware
+  (`tests/hw/`). The checks for the VisionFive 2 come in part 2.
 - KT-020: `make focus` tests the five areas with the most relevant changes on the kernel lists: TCP/MPTCP, io_uring,
   mounts/overlayfs/pidfd, tty and perf. The new profile `focusconfig` has KASAN, the lock checker and 2 CPUs; VM tests
   510 to 560 run only there. Known kernel bugs fail, with a link. `make focus-weekly` fetches the newest kernel first and

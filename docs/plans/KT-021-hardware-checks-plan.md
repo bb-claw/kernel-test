@@ -2,7 +2,7 @@
 
 **Story**: [`docs/stories/KT-021-hardware-checks.md`](../stories/KT-021-hardware-checks.md)
 **Branch**: `feat/KT-021-hardware-checks`
-**Status**: ready
+**Status**: part 1 done (scan and laptop), part 2 open (board)
 
 ## Situation
 
@@ -60,7 +60,7 @@ First guard: the device tree says `starfive,visionfive-2`; otherwise `skip:`. So
 |---|---|
 | All | each driver on the list has bound its device; new or missing devices since the last kernel |
 | Wi-Fi | connected, the gateway answers |
-| Ethernet | speed equals the highest speed both sides offer; no cable: `skip:` |
+| Ethernet | speed equals the highest speed both sides offer (`ethtool`), or the speed of the last check; no cable: `skip:` |
 | NVMe | both disks there; temperature readable |
 | CPU | `amd-pstate` active, lowest frequency below the highest, temperature plausible |
 | Battery, power supply, fans, clock | values readable and plausible |
@@ -68,12 +68,12 @@ First guard: the device tree says `starfive,visionfive-2`; otherwise `skip:`. So
 | KVM | `/dev/kvm` opens |
 | Kernel log | no `BUG:`, `WARNING:` or lock report since boot, through `journalctl -k` |
 
-The number of suspends since boot is part of the result (`/sys/power/suspend_stats`). If it went up since the last check of
-the same kernel, a lower Ethernet speed is a failure and the text names the suspend.
+The number of suspends since boot is part of the result (`/sys/power/suspend_stats`), also in the text of a slow Ethernet.
+The other side still offers 1 Gbit/s when the bug shows, so no earlier check is needed to find it.
 
 ## Design decisions
 
-- **One list per machine, `tests/hw/vf2.txt` and `tests/hw/laptop.txt`.** Format: `device | driver | words in patch titles | check`.
+- **One list per machine, `tests/hw/vf2.txt` and `tests/hw/laptop.txt`.** Format: `check ; device ; drivers ; words in patch titles`.
   The scan and the checks read the same list. The repo is public: the lists name chips and drivers, no model, no IDs.
 - **The laptop is not a report of `make all`.** Its kernel was built in another clone, and there is no VM. Results go to
   `DATA_REPO/laptop/<date>-<kernel>.txt` with check names and values only, and are committed there. The data repo is public too, so a CI
@@ -126,10 +126,10 @@ make laptop-check
 
 | Scenario (from story §8) | Evidence | Status |
 |---|---|---|
-| the scan shows patches for our hardware | | ⬜ |
+| the scan shows patches for our hardware | CI test; run on the real mails of 14 days | ✅ |
 | the devices of the board are tested | | ⬜ |
-| a missing device is a failure | | ⬜ |
+| a missing device is a failure | CI test removes each driver on the laptop's list once; board: open | partly |
 | the board checks stay out of the VMs | | ⬜ |
-| the laptop check changes nothing | | ⬜ |
-| a slower network after suspend is found | | ⬜ |
-| results hold no personal data | | ⬜ |
+| the laptop check changes nothing | CI test compares all files before and after, and fails on `sudo` or `rtcwake`; run on 7.3.11-rc1: 31 passed, 1 not tested (no cable) | ✅ |
+| a slower network after suspend is found | CI test with made-up values; not seen on the real laptop | partly |
+| results hold no personal data | CI test with made-up host name, MAC and IP addresses | ✅ |
