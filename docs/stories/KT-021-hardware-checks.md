@@ -1,7 +1,7 @@
 ---
 id: KT-021
 slug: hardware-checks
-status: draft          # draft → ready → in-progress → shipped
+status: ready          # draft → ready → in-progress → shipped
 created: 2026-12-31
 owner: "@bboortz"
 branch: "feat/KT-021-hardware-checks"
@@ -43,8 +43,7 @@ The maintainer, who has just booted a new kernel on the laptop or the board and 
 ```
 make lkml-scan                          # now also: "Your hardware"
 make hw BOARD_TTY=/dev/ttyUSB0          # as before, plus the device checks of the board
-make laptop-check                       # the running kernel; no root, changes nothing
-make laptop-check SUSPEND=1             # also one suspend and resume; asks first, needs sudo
+make laptop-check                       # the running kernel; no root, changes no setting
 ```
 
 Exit codes: 0 = pass, 1 = a check failed, 2 = nothing could be tested.
@@ -56,8 +55,7 @@ Exit codes: 0 = pass, 1 = a check failed, 2 = nothing could be tested.
 - The board checks run in QEMU → `skip:`, so `make vf2` stays green.
 - `make laptop-check` runs on a distribution kernel → it works, and the result names the kernel.
 - The kernel is tainted by the NVIDIA module → the result says so. Kernel developers do not accept reports from such a kernel.
-- Suspend is asked for on battery, during a build or while a VM runs → refused with the reason.
-- The laptop does not wake up → after the restart, the next `make laptop-check` reports the unfinished suspend as a failure.
+- The laptop was suspended by its user since the last check → the result says so, and a slower network than before is a failure.
 - Known bugs fail, with reason and link, as decided for KT-020.
 
 ## 7. Out of scope
@@ -66,6 +64,7 @@ Exit codes: 0 = pass, 1 = a check failed, 2 = nothing could be tested.
 - Applying patches that are not merged, such as the RTC driver for the VF2. That is work in `~/git/linux-dev`.
 - The NVIDIA card (closed driver), HDMI, sound quality, camera pictures, Bluetooth pairing.
 - Writing to a disk or SD card, firmware updates, letting a watchdog reset the machine.
+- Suspending the laptop. Our tooling never does that (decided 2026-12-31).
 - Starting the laptop into another kernel, or a timer for the checks.
 - Sending reports.
 
@@ -96,17 +95,13 @@ Scenario: the board checks stay out of the VMs
 
 Scenario: the laptop check changes nothing
   Given a running laptop
-  When  make laptop-check runs without SUSPEND=1
-  Then  it needs no root and changes no setting
-
-Scenario: suspend needs a yes
-  Given make laptop-check SUSPEND=1
-  When  the maintainer does not answer "y"
-  Then  the laptop stays on and the exit code is 2
+  When  make laptop-check runs
+  Then  it needs no root, changes no setting and never suspends the laptop
 
 Scenario: a slower network after suspend is found
-  Given a connected network cable with a known speed
-  When  the speed after resume is lower than before
+  Given an earlier check of the same kernel that measured the network speed
+  And   the maintainer has suspended the laptop since then
+  When  make laptop-check measures a lower speed
   Then  the check fails and shows both speeds
 
 Scenario: results hold no personal data
